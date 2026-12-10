@@ -1,14 +1,17 @@
 ---
 layout: ../../components/BlogPostLayout.astro
-title: Eikogram joins the Ribose news network with a NewsML-G2 feed
 date: 2026-12-09
-description: This site now publishes a dated blog section and emits a static NewsML-G2 feed at /news-data/newsml.xml for ingestion by the Ribose network hub.
 authors:
   - Eikogram Team
+
+title: "Eikogram: the internal vector image model"
+description: "One model per format, transformers strictly between models — SVG is one serialization among several, and the drawing lives in the model."
 ---
 
-`eikogram.org` now includes a dated blog section under `/blog/` to publish project news and updates alongside the site's model-flow overview and project register.
+Vector drawings are commonly exchanged as bytes: an SVG file, an EMF stream, a PNG raster. eikogram treats each format as a projection of a common internal model — one model per format, and transformers that convert strictly between models, never bytes to bytes. The drawing lives in the model; the format is a serialization of it.
 
-As part of the static site build, the site emits a machine-readable NewsML-G2 feed at `/news-data/newsml.xml` together with per-article packages under `/news-data/articles/`.
+The design has a practical consequence: a drawing enters as EMF, SVG, or PNG/DIB, and leaves as any of the others, without byte-level shortcuts that would lose the structure of the drawing in transit. Transformers are verified between models, so a round trip through the internal model preserves the drawing rather than approximating it.
 
-The Ribose network hub (`www.ribose.com`) ingests this feed at build time, with canonical links on each item pointing back to the corresponding post URL on `https://eikogram.org`.
+This site now publishes dated news for the project as well: releases, model changes, and notes, published as dated posts and as a machine-readable feed.
+
+eikogram is developed in the open; the gem suite and the model documentation are available through the repository and this site.
