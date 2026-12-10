@@ -2,9 +2,9 @@ name: CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [feat/site]
   push:
-    branches: [main]
+    branches: [feat/site]
 
 permissions:
   contents: read
