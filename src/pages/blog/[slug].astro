@@ -1,0 +1,143 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../components/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+const fmt = (d: Date) =>
+  d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+---
+
+<BaseLayout title={`${post.data.title} — eikogram`} description={post.data.description}>
+  <article class="container post">
+    <header class="post-head">
+      <p class="post-meta">
+        <time datetime={post.data.date.toISOString()}>{fmt(post.data.date)}</time>
+        <span class="dot" aria-hidden="true">·</span>
+        {post.data.author}
+      </p>
+      <h1>{post.data.title}</h1>
+      <p class="post-desc">{post.data.description}</p>
+    </header>
+    <div class="prose">
+      <Content />
+    </div>
+    <p class="backlink">
+      <a href="/blog/">&larr; All posts</a>
+    </p>
+  </article>
+</BaseLayout>
+
+<style>
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 5rem;
+  }
+  .post-head {
+    margin: 1rem 0 2.5rem;
+    border-bottom: 1px solid var(--color-line);
+    padding-bottom: 2rem;
+  }
+  .post-meta {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--color-ink-muted);
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+  }
+  .dot {
+    color: var(--color-ink-brand);
+  }
+  .post-head h1 {
+    margin: 0.7rem 0 0.6rem;
+    font-size: clamp(1.8rem, 4vw, 2.4rem);
+    letter-spacing: -0.015em;
+  }
+  .post-desc {
+    margin: 0;
+    color: var(--color-ink-muted);
+    line-height: 1.6;
+    font-size: 1.02rem;
+  }
+  .prose {
+    line-height: 1.65;
+    font-size: 0.98rem;
+  }
+  .prose h2 {
+    margin: 2.2rem 0 0.7rem;
+    font-size: 1.35rem;
+    letter-spacing: -0.01em;
+  }
+  .prose h3 {
+    margin: 1.8rem 0 0.6rem;
+    font-size: 1.1rem;
+  }
+  .prose p {
+    margin: 0.9rem 0;
+  }
+  .prose a {
+    color: var(--color-ink-brand);
+    font-weight: 550;
+  }
+  .prose a:hover {
+    text-decoration: underline;
+  }
+  .prose ul,
+  .prose ol {
+    margin: 0.9rem 0;
+    padding-left: 1.4rem;
+  }
+  .prose li {
+    margin: 0.35rem 0;
+  }
+  .prose code {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    background: var(--color-canvas-soft);
+    border: 1px solid var(--color-line);
+    border-radius: 4px;
+    padding: 0.1rem 0.35rem;
+  }
+  .prose pre {
+    background: var(--color-canvas-soft);
+    border: 1px solid var(--color-line);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    overflow-x: auto;
+    line-height: 1.5;
+  }
+  .prose pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 0.85em;
+  }
+  .prose blockquote {
+    margin: 1.2rem 0;
+    padding: 0.3rem 1.2rem;
+    border-left: 3px solid var(--color-ink-brand);
+    color: var(--color-ink-muted);
+  }
+  .backlink {
+    margin: 3rem 0 0;
+  }
+  .backlink a {
+    color: var(--color-ink-muted);
+    font-size: 0.9rem;
+  }
+  .backlink a:hover {
+    color: var(--color-ink);
+  }
+</style>

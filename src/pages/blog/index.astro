@@ -1,0 +1,108 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../components/BaseLayout.astro';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+
+const fmt = (d: Date) =>
+  d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+---
+
+<BaseLayout
+  title="Blog — eikogram"
+  description="News from the eikogram project: releases, engines, and the vector image model in practice."
+>
+  <section class="container">
+    <header class="section-head">
+      <p class="eyebrow">News</p>
+      <h1>Blog</h1>
+      <p class="lede">
+        Releases, engine build-out, and the format-neutral vector image model
+        in practice.
+      </p>
+    </header>
+    <ul class="post-list">
+      {posts.map((post) => (
+        <li class="post-card">
+          <a href={`/blog/${post.id}/`}>
+            <p class="post-meta">
+              <time datetime={post.data.date.toISOString()}>{fmt(post.data.date)}</time>
+              <span class="dot" aria-hidden="true">·</span>
+              {post.data.author}
+            </p>
+            <h2>{post.data.title}</h2>
+            <p class="post-desc">{post.data.description}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 5rem;
+  }
+  .section-head {
+    margin: 1rem 0 2.5rem;
+  }
+  .section-head h1 {
+    margin: 0.4rem 0;
+    font-size: clamp(2rem, 4vw, 2.6rem);
+    letter-spacing: -0.015em;
+  }
+  .lede {
+    margin: 0;
+    color: var(--color-ink-muted);
+    line-height: 1.55;
+  }
+  .post-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .post-card {
+    background: var(--color-canvas-soft);
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .post-card:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in srgb, var(--color-ink-brand) 45%, var(--color-line));
+  }
+  .post-card a {
+    display: block;
+    padding: 1.3rem 1.5rem;
+    color: inherit;
+  }
+  .post-meta {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--color-ink-muted);
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+  }
+  .dot {
+    color: var(--color-ink-brand);
+  }
+  .post-card h2 {
+    margin: 0.5rem 0 0.4rem;
+    font-size: 1.25rem;
+    letter-spacing: -0.01em;
+  }
+  .post-desc {
+    margin: 0;
+    color: var(--color-ink-muted);
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+</style>
