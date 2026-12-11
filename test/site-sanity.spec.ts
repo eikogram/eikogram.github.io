@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PROJECTS } from '../src/data/projects';
+import { PROJECTS, type Format } from '../src/data/projects';
 
 /**
  * The quickstart snippets must point at projects that exist in the register,
@@ -36,6 +36,28 @@ describe('site sanity', () => {
       expect(p, `${engine} missing`).toBeDefined();
       expect(p?.status).toBe('in-build');
       expect(p?.language).toBe('rust');
+    }
+  });
+
+  it('every project declares syntaxes from the format vocabulary and a valid packaging', () => {
+    const vocabulary = new Set([
+      'WMF', 'EMF', 'EMF+', 'PostScript', 'EPS', 'SVG', 'PNG', 'APNG', 'MNG', 'JNG', 'VIM',
+    ]);
+    for (const p of PROJECTS) {
+      for (const f of p.syntaxes) {
+        expect(vocabulary.has(f), `${p.name} declares unknown format ${f}`).toBe(true);
+      }
+      expect(['pure', 'hybrid', 'native'], `${p.name} packaging`).toContain(p.packaging);
+    }
+  });
+
+  it('the core syntaxes are each provided by at least one project', () => {
+    const core: Format[] = ['WMF', 'EMF', 'EMF+', 'PostScript', 'EPS', 'SVG', 'PNG', 'VIM'];
+    for (const f of core) {
+      expect(
+        PROJECTS.some((p) => p.syntaxes.includes(f)),
+        `${f} is provided by no project`
+      ).toBe(true);
     }
   });
 });

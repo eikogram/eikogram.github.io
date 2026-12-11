@@ -7,9 +7,8 @@ const isActive = (href: string) =>
 
 const links = [
   { href: '/projects/', label: 'Projects' },
+  { href: '/about', label: 'About' },
   { href: '/blog/', label: 'Blog' },
-  { href: '/#model-flow', label: 'Model flow' },
-  { href: '/#quickstart', label: 'Quickstart' },
 ];
 ---
 
@@ -25,7 +24,7 @@ const links = [
         <a
           href={link.href}
           class:list={['nav-link', { active: isActive(link.href) }]}
-          aria-current={isActive(link.href) && link.href !== '/#model-flow' && link.href !== '/#quickstart' ? 'page' : undefined}
+          aria-current={isActive(link.href) ? 'page' : undefined}
         >
           {link.label}
         </a>
