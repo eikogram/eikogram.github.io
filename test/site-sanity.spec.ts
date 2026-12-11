@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PROJECTS } from '../src/data/projects';
+import { PROJECTS, type Format } from '../src/data/projects';
 
 /**
  * The quickstart snippets must point at projects that exist in the register,
@@ -52,7 +52,8 @@ describe('site sanity', () => {
   });
 
   it('the core syntaxes are each provided by at least one project', () => {
-    for (const f of ['WMF', 'EMF', 'EMF+', 'PostScript', 'EPS', 'SVG', 'PNG', 'VIM']) {
+    const core: Format[] = ['WMF', 'EMF', 'EMF+', 'PostScript', 'EPS', 'SVG', 'PNG', 'VIM'];
+    for (const f of core) {
       expect(
         PROJECTS.some((p) => p.syntaxes.includes(f)),
         `${f} is provided by no project`
