@@ -38,4 +38,25 @@ describe('site sanity', () => {
       expect(p?.language).toBe('rust');
     }
   });
+
+  it('every project declares syntaxes from the format vocabulary and a valid packaging', () => {
+    const vocabulary = new Set([
+      'WMF', 'EMF', 'EMF+', 'PostScript', 'EPS', 'SVG', 'PNG', 'APNG', 'MNG', 'JNG', 'VIM',
+    ]);
+    for (const p of PROJECTS) {
+      for (const f of p.syntaxes) {
+        expect(vocabulary.has(f), `${p.name} declares unknown format ${f}`).toBe(true);
+      }
+      expect(['pure', 'hybrid', 'native'], `${p.name} packaging`).toContain(p.packaging);
+    }
+  });
+
+  it('the core syntaxes are each provided by at least one project', () => {
+    for (const f of ['WMF', 'EMF', 'EMF+', 'PostScript', 'EPS', 'SVG', 'PNG', 'VIM']) {
+      expect(
+        PROJECTS.some((p) => p.syntaxes.includes(f)),
+        `${f} is provided by no project`
+      ).toBe(true);
+    }
+  });
 });
