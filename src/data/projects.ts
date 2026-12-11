@@ -8,6 +8,27 @@
 
 export type Role = 'model' | 'transformer' | 'lens' | 'rasterization' | 'engine';
 
+/** The drawing syntaxes the program works with. VIM is the eikogram vector image model itself. */
+export type Format =
+  | 'WMF'
+  | 'EMF'
+  | 'EMF+'
+  | 'PostScript'
+  | 'EPS'
+  | 'SVG'
+  | 'PNG'
+  | 'APNG'
+  | 'MNG'
+  | 'JNG'
+  | 'VIM';
+
+/**
+ * How the project ships its executable code: `pure` runs anywhere its language
+ * runtime runs, `hybrid` has an optional compiled backend, `native` ships a
+ * compiled component as per-platform packages.
+ */
+export type Packaging = 'pure' | 'hybrid' | 'native';
+
 export interface RoleMeta {
   label: string;
   token: 'ink' | 'blue' | 'violet' | 'amber' | 'green';
@@ -62,6 +83,8 @@ export interface Project {
   tagline: string;
   description: string;
   role: Role;
+  syntaxes: Format[];
+  packaging: Packaging;
   github: string;
   rubygems?: string;
   status: 'released' | 'in-build';
@@ -79,6 +102,8 @@ export const PROJECTS: Project[] = [
     description:
       'Clean-room Ruby parser that reads Microsoft metafile records into an OOP domain model and serializes back to binary — with an optional Rust native backend.',
     role: 'model',
+    syntaxes: ['WMF', 'EMF', 'EMF+'],
+    packaging: 'hybrid',
     github: 'https://github.com/claricle/emf',
     rubygems: 'https://rubygems.org/gems/emf',
     status: 'released',
@@ -94,6 +119,8 @@ export const PROJECTS: Project[] = [
     description:
       'Pure-Ruby PS/EPS parser with a typed domain model and serializer. The lower layer of postsvg — independently reusable for any tool that reads, writes, or transforms PostScript.',
     role: 'model',
+    syntaxes: ['PostScript', 'EPS'],
+    packaging: 'pure',
     github: 'https://github.com/claricle/postscript',
     rubygems: 'https://rubygems.org/gems/postscript',
     status: 'released',
@@ -109,6 +136,8 @@ export const PROJECTS: Project[] = [
     description:
       'Converts between Enhanced Metafile and SVG in both directions. Compatibility is enforced by strict byte comparisons against a pinned corpus — no GPL obligation.',
     role: 'transformer',
+    syntaxes: ['EMF', 'SVG'],
+    packaging: 'pure',
     github: 'https://github.com/claricle/emfsvg',
     rubygems: 'https://rubygems.org/gems/emfsvg',
     status: 'released',
@@ -124,6 +153,8 @@ export const PROJECTS: Project[] = [
     description:
       'A PostScript and EPS transformer supporting both directions. The same typed Program model is produced whether the source was parsed from PS or built from SVG, so round-trips are trivial.',
     role: 'transformer',
+    syntaxes: ['PostScript', 'EPS', 'SVG'],
+    packaging: 'pure',
     github: 'https://github.com/claricle/postsvg',
     rubygems: 'https://rubygems.org/gems/postsvg',
     status: 'released',
@@ -139,6 +170,8 @@ export const PROJECTS: Project[] = [
     description:
       'EPS, PS, EMF, and SVG convert pairwise, with PNG output from each. One CLI and one Ruby API over the transformer gems — a publication pipeline moves a single diagram across every format it touches.',
     role: 'transformer',
+    syntaxes: ['EPS', 'PostScript', 'EMF', 'SVG', 'PNG'],
+    packaging: 'pure',
     github: 'https://github.com/claricle/vectory',
     rubygems: 'https://rubygems.org/gems/vectory',
     status: 'released',
@@ -154,6 +187,8 @@ export const PROJECTS: Project[] = [
     description:
       'Profile-based SVG validation with automatic remediation of requirement violations. SVGCheck-compatible diagnostics; the operative profile lives with the consumer.',
     role: 'lens',
+    syntaxes: ['SVG'],
+    packaging: 'pure',
     github: 'https://github.com/claricle/svg_conform',
     rubygems: 'https://rubygems.org/gems/svg_conform',
     status: 'released',
@@ -169,6 +204,8 @@ export const PROJECTS: Project[] = [
     description:
       'Pure-Ruby PNG validator: 47 chunk validators across PNG/APNG/MNG/JNG, CRC checks, ordering rules, six profiles, and pngcheck-compatible output.',
     role: 'lens',
+    syntaxes: ['PNG', 'APNG', 'MNG', 'JNG'],
+    packaging: 'pure',
     github: 'https://github.com/claricle/png_conform',
     rubygems: 'https://rubygems.org/gems/png_conform',
     status: 'released',
@@ -184,6 +221,8 @@ export const PROJECTS: Project[] = [
     description:
       'Canonical conformance-issue rendering and profiling machinery, declared as a runtime dependency by the lenses.',
     role: 'lens',
+    syntaxes: [],
+    packaging: 'pure',
     github: 'https://github.com/claricle/lens_core',
     rubygems: 'https://rubygems.org/gems/lens_core',
     status: 'released',
@@ -199,6 +238,8 @@ export const PROJECTS: Project[] = [
     description:
       'Byte-oriented SVG → PNG rendering with explicit font selection and a pinned PNG encoder. No filesystem, network, or loader input — packaged native, per platform.',
     role: 'rasterization',
+    syntaxes: ['SVG', 'PNG'],
+    packaging: 'native',
     github: 'https://github.com/claricle/svgpng',
     rubygems: 'https://rubygems.org/gems/svgpng',
     status: 'released',
@@ -214,6 +255,8 @@ export const PROJECTS: Project[] = [
     description:
       'Rust workspace parsing EMF, EMF+, and WMF — the native core behind the emf gem, matching the Ruby backend on the valid and corrupt fixture corpora.',
     role: 'engine',
+    syntaxes: ['WMF', 'EMF', 'EMF+'],
+    packaging: 'native',
     github: 'https://github.com/claricle/emf-rs',
     status: 'in-build',
     language: 'rust',
@@ -228,6 +271,8 @@ export const PROJECTS: Project[] = [
     description:
       'Rust engine carrying the SVG model, the eikogram Vector Image Model, and the transformers between models — the native heart of the conversion program.',
     role: 'engine',
+    syntaxes: ['SVG', 'VIM'],
+    packaging: 'native',
     github: 'https://github.com/claricle/vectory-rs',
     status: 'in-build',
     language: 'rust',
