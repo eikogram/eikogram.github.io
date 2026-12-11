@@ -8,7 +8,7 @@ The public eikogram site — `eikogram.org` via GitHub Pages (CNAME in `public/C
 
 ## Workflow
 
-- The **default branch is `feat/site`** (not `main`). All work goes: branch → PR → CI (`lint`, `check`, `test`, `build`) must **pass** → rebase-merge into `feat/site`. The Pages deploy fires automatically on every `feat/site` push (the `github-pages` environment's deployment branch policy allows `feat/site`). `main` is not part of the loop.
+- The **default branch is `feat/site`** (not `main`). All work goes: branch → PR → CI (`lint`, `check`, `test`, `build`) must **pass** → rebase-merge into `feat/site`. **The Pages deploy fires from `main`** (deploy.yml triggers on `main` pushes and `workflow_dispatch`): after merging to `feat/site`, merge `feat/site` into `main` to publish. The `github-pages` environment's deployment branch policy allows `feat/site` and `main`.
 - Other sessions may work on this repo in parallel: `git fetch origin feat/site` and re-check state before branching or editing.
 - Never stage with `git add -A`; name every file.
 
