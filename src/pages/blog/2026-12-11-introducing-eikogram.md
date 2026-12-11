@@ -26,7 +26,3 @@ The Ruby libraries carry the released models of the program. The high-throughput
 ## Boundaries
 
 The program does not treat SVG as the canonical representation of a drawing; the VIM holds the drawing, and each format, including SVG, is a projection of it. This post introduces the program and its purpose; it does not document the interfaces of the libraries, which are documented in their respective repositories.
-
-## This blog
-
-This blog publishes project news and documentation summaries for the program. The posts are additionally emitted as a NewsML-G2 feed at `/news-data/newsml.xml`, which the Ribose network hub at www.ribose.com ingests at build time and from which it republishes posts with canonical links pointing back to this site. The quickstart section of the home page demonstrates the model libraries and the transformers in use.
