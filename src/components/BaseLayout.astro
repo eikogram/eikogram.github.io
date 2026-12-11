@@ -35,6 +35,15 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary" />
     <meta name="generator" content={Astro.generator} />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: 'eikogram',
+      url: Astro.site?.toString(),
+      logo: Astro.site ? new URL('/favicon.svg', Astro.site).toString() : undefined,
+      description: 'The internal vector image model: one model per format, transformers between models, runtimes across platforms.',
+      parentOrganization: { '@type': 'Organization', name: 'Ribose Inc.', url: 'https://www.ribose.com/' },
+    })} />
   </head>
   <body>
     <a href="#main" class="skip-link">Skip to content</a>
