@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-The public eikogram site — `eikogram.org` via GitHub Pages (CNAME in `public/CNAME`, apex redirects to `www.eikogram.org`). Astro 7 + Vue islands + Tailwind CSS v4; requires Node >= 22.12.
+The public eikogram site — `www.eikogram.org` via GitHub Pages (CNAME in `public/CNAME`; the apex redirects to it). Astro 7 + Vue islands + Tailwind CSS v4; requires Node >= 22.12.
 
 ## Workflow
 
