@@ -1,5 +1,5 @@
 id: eikogram
 name: Eikogram
-base: https://eikogram.org
+base: https://www.eikogram.org
 contentDir: src/pages/blog
 outDir: dist/news-data

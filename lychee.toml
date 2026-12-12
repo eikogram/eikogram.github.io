@@ -1,0 +1,16 @@
+# Lychee link-checker configuration.
+# Scans the built site (dist/) so every link users can reach is checked,
+# including the register URLs rendered as chips and matrix cells.
+
+cache = true
+max_cache_age = "1d"
+
+include = ["dist/**/*.html"]
+
+exclude = [
+  "node_modules",
+  ".git",
+  # The site's own origin is checked as local files; fetching canonicals of
+  # not-yet-published pages from production would always fail.
+  '^https://(www\.)?eikogram\.org',
+]

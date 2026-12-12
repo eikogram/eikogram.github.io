@@ -1,0 +1,19 @@
+---
+layout: ../../components/GuideLayout.astro
+title: "Rasterization"
+description: "The projection of a drawing onto the pixel surface is a conversion like any other in the program, and it is held to the same standard of determinism."
+---
+
+The `svgpng` library renders an SVG document to PNG, and it treats the projection onto pixels as a conversion with a correctness contract rather than as an incidental rendering step.
+
+## Determinism as a contract
+
+The library renders with explicit font selection and a pinned PNG encoder, and it accepts no input from the filesystem, the network or a system loader, so the bytes it produces depend on nothing outside the call. Two runs of the same drawing through the same version produce the same bytes. This is the property a publication pipeline needs when it must reproduce an image months later, and it is the same discipline the transformers follow when their output is compared byte for byte against a corpus.
+
+## Fonts
+
+Font selection is explicit because host-installed fonts are the most common source of irreproducible raster output. The caller states which fonts the render uses, and the render does not silently substitute what the machine happens to have installed.
+
+## Packaging
+
+The library ships as a packaged native component, built per platform, so that the determinism of the output does not depend on the configuration of the machine that produces it. The native component is part of the deliverable, in the same manner as the engines described on the [engines page](/guide/engines/).
