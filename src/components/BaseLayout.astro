@@ -6,12 +6,15 @@ import Footer from './Footer.astro';
 interface Props {
   title?: string;
   description?: string;
+  /** Error pages carry no canonical and stay out of the index. */
+  noindex?: boolean;
 }
 
 const {
   title = 'eikogram — the internal vector image model',
   description =
     'eikogram is the format-neutral vector drawing super-model: one model per format, transformers strictly between models. SVG is one serialization among several.',
+  noindex = false,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -24,7 +27,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#4340c8" />
     <link
@@ -52,7 +55,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:site_name" content="eikogram" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    {!noindex && <meta property="og:url" content={canonical} />}
     <meta name="twitter:card" content="summary" />
     <meta name="generator" content={Astro.generator} />
     <script type="application/ld+json" set:html={JSON.stringify({
