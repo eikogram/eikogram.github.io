@@ -1,5 +1,7 @@
 ---
 import Logo from './Logo.astro';
+import SiteSearch from './SiteSearch.astro';
+import ThemeToggle from './ThemeToggle.astro';
 
 const path = Astro.url.pathname;
 const isActive = (href: string) =>
@@ -29,6 +31,8 @@ const links = [
           {link.label}
         </a>
       ))}
+      <SiteSearch />
+      <ThemeToggle />
       <a
         href="https://github.com/eikogram"
         class="nav-icon"

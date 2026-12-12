@@ -27,8 +27,14 @@
   --shadow-card-hover: 0 2px 6px rgba(23, 23, 31, 0.08), 0 8px 24px rgba(23, 23, 31, 0.1);
 }
 
+/*
+  Dark mode is reached two ways: the system preference, and a manual choice
+  held in [data-theme]. The two blocks carry the same tokens on purpose — a
+  media query cannot be switched on by an attribute, and an attribute cannot
+  express "system says dark and the visitor has not overridden it".
+*/
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     --color-canvas: #0e0e15;
     --color-canvas-soft: #17171f;
     --color-ink: #ededf4;
@@ -46,6 +52,25 @@
     --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.4);
     --shadow-card-hover: 0 2px 6px rgba(0, 0, 0, 0.45), 0 8px 24px rgba(0, 0, 0, 0.5);
   }
+}
+
+[data-theme='dark'] {
+  --color-canvas: #0e0e15;
+  --color-canvas-soft: #17171f;
+  --color-ink: #ededf4;
+  --color-ink-muted: #9c9cab;
+  --color-line: #272736;
+
+  --color-ink-brand: #8683f0;
+  --color-ink-brand-deep: #a5a3f5;
+
+  --color-fmt-emf: #6ea3ec;
+  --color-fmt-svg: #a58ae8;
+  --color-fmt-png: #e8b055;
+  --color-fmt-raster: #5cbf8e;
+
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-card-hover: 0 2px 6px rgba(0, 0, 0, 0.45), 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 
 html {
