@@ -1,0 +1,13 @@
+# Lychee link-checker configuration.
+# Scans the built site (dist/) so every link users can reach is checked,
+# including the register URLs rendered as chips and matrix cells.
+
+cache = true
+max_cache_age = "1d"
+
+include = ["dist/**/*.html"]
+
+exclude = [
+  "node_modules",
+  ".git",
+]

@@ -60,4 +60,13 @@ describe('site sanity', () => {
       ).toBe(true);
     }
   });
+
+  it('every project link is structurally valid', () => {
+    const github = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/;
+    const rubygems = /^https:\/\/rubygems\.org\/gems\/[\w.-]+$/;
+    for (const p of PROJECTS) {
+      expect(p.github, `${p.name} github url`).toMatch(github);
+      if (p.rubygems) expect(p.rubygems, `${p.name} rubygems url`).toMatch(rubygems);
+    }
+  });
 });
