@@ -6,7 +6,7 @@ import { validateOutput } from 'newsmlg2';
 
 const POSTS_DIR = 'src/pages/blog';
 const OUT_DIR = 'dist/news-data';
-const BASE_URL = 'https://eikogram.org';
+const BASE_URL = 'https://www.eikogram.org';
 const DATED_POST_RE = /^(\d{4}-\d{2}-\d{2})-(.+)\.(md|adoc)$/;
 
 function walkFiles(dir: string): string[] {
@@ -56,7 +56,7 @@ describe('NewsML-G2 spoke emission', () => {
     const newsItems = feedXml.match(/<newsItem\b/g) ?? [];
     expect(newsItems.length).toBe(posts.length);
 
-    // 3. Every canonical equals https://eikogram.org/blog/<date>-<slug>
+    // 3. Every canonical equals https://www.eikogram.org/blog/<date>-<slug>
     //    and matching built page dist/blog/<date>-<slug>/index.html exists
     const canonicals = [...feedXml.matchAll(/<link\s+rel="irel:canonical"\s+href="([^"]+)"/g)].map(
       (m) => m[1],

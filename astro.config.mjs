@@ -5,7 +5,7 @@ import vue from '@astrojs/vue';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: 'https://eikogram.org',
+  site: 'https://www.eikogram.org',
   integrations: [vue(), sitemap()],
   vite: {
     plugins: [tailwindcss()],
