@@ -5,7 +5,7 @@ format, transformers strictly between models. SVG is one serialization among
 several.
 
 Built with [Astro](https://astro.build), Vue islands, and Tailwind CSS v4.
-Served from `eikogram.org` via GitHub Pages (see `public/CNAME`).
+Served from `www.eikogram.org` via GitHub Pages (see `public/CNAME`).
 
 ## Develop
 
