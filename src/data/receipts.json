@@ -14,9 +14,9 @@
           {
             "id": "emf_typed_records",
             "label": "EMF record types",
-            "value": 83,
+            "value": 118,
             "unit": "record types",
-            "source": "The figure counts the EMF record types that the emf-rs record model decodes into named fields."
+            "source": "The figure counts the EMF record types that the emf-rs record model decodes into named fields: 118 types, every record type of MS-EMF 2.1.1 except EMR_HEADER, which the engine consumes as the document header."
           },
           {
             "id": "wmf_typed_records",
@@ -50,28 +50,28 @@
             "label": "Files in the committed corpus",
             "value": 47,
             "unit": "files",
-            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14; the emission runs in CI on every receipt-relevant push."
+            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and vectory-rs main; the emission runs in CI on every receipt-relevant push."
           },
           {
             "id": "parsed_ok",
             "label": "Files the engine parsed",
             "value": 24,
             "unit": "files",
-            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14; the emission runs in CI on every receipt-relevant push."
+            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and vectory-rs main; the emission runs in CI on every receipt-relevant push."
           },
           {
             "id": "rejected_typed",
             "label": "Files the engine rejected",
             "value": 23,
             "unit": "files",
-            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14; the emission runs in CI on every receipt-relevant push. The rejection causes are typed: 8 unexpected ends, 6 invalid headers, 3 bad signatures, 3 invalid record sizes, 2 missing EOF markers, 1 misaligned size."
+            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and vectory-rs main; the emission runs in CI on every receipt-relevant push. The rejection causes are typed: 8 unexpected ends, 6 invalid headers, 3 bad signatures, 3 invalid record sizes, 2 missing EOF markers, 1 misaligned size."
           },
           {
             "id": "round_trip_byte_identical",
             "label": "Round trips that returned the input bytes",
             "value": 24,
             "unit": "files",
-            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14; the emission runs in CI on every receipt-relevant push."
+            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and vectory-rs main; the emission runs in CI on every receipt-relevant push."
           }
         ]
       },
@@ -132,42 +132,42 @@
             "label": "Fixture documents",
             "value": 12,
             "unit": "files",
-            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14; the emission runs in CI on every receipt-relevant push."
+            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and vectory-rs main; the emission runs in CI on every receipt-relevant push."
           },
           {
             "id": "parsed_ok",
             "label": "Documents the engine parsed",
             "value": 9,
             "unit": "files",
-            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14; the emission runs in CI on every receipt-relevant push."
+            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and vectory-rs main; the emission runs in CI on every receipt-relevant push."
           },
           {
             "id": "serialize_idempotent",
             "label": "Serializations that are idempotent",
             "value": 9,
             "unit": "of 9 parsed",
-            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14; the emission runs in CI on every receipt-relevant push."
+            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and vectory-rs main; the emission runs in CI on every receipt-relevant push."
           },
           {
             "id": "vim_round_trip_identical",
             "label": "VIM round trips that returned identical models",
             "value": 8,
             "unit": "of 8 converted",
-            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14; the emission runs in CI on every receipt-relevant push."
+            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and vectory-rs main; the emission runs in CI on every receipt-relevant push."
           },
           {
             "id": "losses_reported",
             "label": "Loss entries the ledger reported",
             "value": 16,
             "unit": "entries",
-            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14; the emission runs in CI on every receipt-relevant push. Every approximated or dropped construct is a typed ledger entry; nothing is silently lost."
+            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and vectory-rs main; the emission runs in CI on every receipt-relevant push. Every approximated or dropped construct is a typed ledger entry; nothing is silently lost."
           },
           {
             "id": "rejected_typed",
             "label": "Malformed documents rejected",
             "value": 3,
             "unit": "files",
-            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14; the emission runs in CI on every receipt-relevant push. The causes are typed: path grammar, transform grammar and XML structure, one each."
+            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and vectory-rs main; the emission runs in CI on every receipt-relevant push. The causes are typed: path grammar, transform grammar and XML structure, one each."
           }
         ]
       },
