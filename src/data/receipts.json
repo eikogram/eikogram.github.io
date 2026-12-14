@@ -66,12 +66,15 @@
             "unit": "files",
             "source": "The figure counts the parsed files whose serialization reproduced the input bytes exactly."
           }
-        ]
+        ],
+        "source": "Full emf-gem fixture corpus (231 files: 208 valid EMF, 18 WMF, 6 synthetic, 21 deliberately corrupt), verification run of 2026-12-12 documented in emf-rs's fixtures/README; the engine's committed corpus subset is re-verified byte-for-byte on every CI run."
       },
       "fuzz": {
         "title": "Fuzz targets",
         "note": "A fuzz target feeds generated input to one parse entry point, and the target fails when that entry point panics.",
-        "targets": ["parse_records"],
+        "targets": [
+          "parse_records"
+        ],
         "source": "The parse_records target is declared in the fuzz crate of emf-rs."
       }
     },
@@ -111,7 +114,10 @@
       "fuzz": {
         "title": "Fuzz targets",
         "note": "A fuzz target feeds generated input to one parse entry point, and the target fails when that entry point panics.",
-        "targets": ["parse_path", "parse_svg"],
+        "targets": [
+          "parse_path",
+          "parse_svg"
+        ],
         "source": "The parse_path and parse_svg targets are declared in the fuzz crate of vectory-rs."
       }
     }
