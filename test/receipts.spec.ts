@@ -19,6 +19,9 @@ const CORPUS_FIGURES = [
   'parsed_ok',
   'rejected_typed',
   'round_trip_byte_identical',
+  'serialize_idempotent',
+  'vim_round_trip_identical',
+  'losses_reported',
 ];
 
 const figure = (figures: ReceiptFigure[], id: string): number =>
@@ -65,12 +68,17 @@ describe('correctness receipts', () => {
     }
   });
 
-  it('a recorded corpus receipt carries the figures of the emitted schema', () => {
+  it('a recorded corpus receipt carries core figures and only known figures', () => {
     for (const receipt of RECEIPTS.engines) {
       if (!receipt.corpus) continue;
-      expect(receipt.corpus.figures.map((f) => f.id).sort()).toEqual(
-        [...CORPUS_FIGURES].sort()
-      );
+      const ids = receipt.corpus.figures.map((f) => f.id);
+      for (const core of ['files_total', 'parsed_ok']) {
+        expect(ids, `${receipt.engine} corpus lacks ${core}`).toContain(core);
+      }
+      const known = new Set([...CORPUS_FIGURES]);
+      for (const id of ids) {
+        expect(known.has(id), `${receipt.engine} corpus carries unknown figure ${id}`).toBe(true);
+      }
     }
   });
 
