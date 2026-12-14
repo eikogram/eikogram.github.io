@@ -6,7 +6,13 @@
  * published; the Rust engines are GitHub-only while they are in build-out.
  */
 
-export type Role = 'model' | 'transformer' | 'lens' | 'rasterization' | 'engine';
+export type Role =
+  | 'model'
+  | 'transformer'
+  | 'lens'
+  | 'rasterization'
+  | 'engine'
+  | 'suite';
 
 /** The drawing syntaxes the program works with. VIM is the eikogram vector image model itself. */
 export type Format =
@@ -20,7 +26,9 @@ export type Format =
   | 'APNG'
   | 'MNG'
   | 'JNG'
-  | 'VIM';
+  | 'VIM'
+  | 'PDF'
+  | 'CGM';
 
 /**
  * How the project ships its executable code: `pure` runs anywhere its language
@@ -41,6 +49,7 @@ export const ROLE_ORDER: Role[] = [
   'lens',
   'rasterization',
   'engine',
+  'suite',
 ];
 
 export const ROLE_META: Record<Role, RoleMeta> = {
@@ -73,6 +82,12 @@ export const ROLE_META: Record<Role, RoleMeta> = {
     token: 'ink',
     description:
       'Rust native cores carrying the per-format models, the eikogram VIM, and the transformers between them.',
+  },
+  suite: {
+    label: 'Test suites',
+    token: 'blue',
+    description:
+      'One cross-platform, cross-language corpus per format family, with the oracle manifest every implementation must match.',
   },
 };
 
@@ -278,6 +293,102 @@ export const PROJECTS: Project[] = [
     language: 'rust',
     featured: false,
     order: 11,
+  },
+  {
+    id: 'pdf-rs',
+    name: 'pdf-rs',
+    title: 'pdf-rs',
+    tagline: 'The Rust port of pdfrb, the Arlington-driven PDF library.',
+    description:
+      'Rust workspace mirroring the pdfrb layers — Source, Model, Serializer — grammar-faithful to the Ruby reference, conforming to the pdf-testsuite oracle manifest.',
+    role: 'engine',
+    syntaxes: ['PDF'],
+    packaging: 'native',
+    github: 'https://github.com/claricle/pdf-rs',
+    status: 'in-build',
+    language: 'rust',
+    featured: false,
+    order: 12,
+  },
+  {
+    id: 'cgm-rs',
+    name: 'cgm-rs',
+    title: 'cgm-rs',
+    tagline: 'Rust native core for CGM binary framing and precision.',
+    description:
+      'Rust engine carrying the ISO/IEC 8632 binary element framing and the precision machinery — the native core behind the cgm gem, conforming to the cgm-testsuite manifest.',
+    role: 'engine',
+    syntaxes: ['CGM'],
+    packaging: 'native',
+    github: 'https://github.com/claricle/cgm-rs',
+    status: 'in-build',
+    language: 'rust',
+    featured: false,
+    order: 13,
+  },
+  {
+    id: 'pdf-testsuite',
+    name: 'pdf-testsuite',
+    title: 'pdf-testsuite',
+    tagline: 'The shared PDF corpus, gated by the pdfrb oracle.',
+    description:
+      'Cross-platform, cross-language PDF suite: the ISO 32000-2 Annex H exemplars plus deterministic grammar fixtures, with the pdfrb oracle manifest every implementation must match.',
+    role: 'suite',
+    syntaxes: ['PDF'],
+    packaging: 'pure',
+    github: 'https://github.com/claricle/pdf-testsuite',
+    status: 'released',
+    language: 'ruby',
+    featured: false,
+    order: 14,
+  },
+  {
+    id: 'emf-testsuite',
+    name: 'emf-testsuite',
+    title: 'emf-testsuite',
+    tagline: 'The shared EMF, WMF, and EMF+ corpus, gated by the emf-rs oracle.',
+    description:
+      'Cross-platform, cross-language metafile suite: real-world and synthetic fixtures with the emf-rs measured-receipts manifest every implementation must match.',
+    role: 'suite',
+    syntaxes: ['WMF', 'EMF', 'EMF+'],
+    packaging: 'pure',
+    github: 'https://github.com/claricle/emf-testsuite',
+    status: 'released',
+    language: 'ruby',
+    featured: false,
+    order: 15,
+  },
+  {
+    id: 'cgm-testsuite',
+    name: 'cgm-testsuite',
+    title: 'cgm-testsuite',
+    tagline: 'The shared CGM binary-framing corpus.',
+    description:
+      'Cross-platform, cross-language CGM suite: byte-exact framing fixtures with element-count expectations every implementation must match.',
+    role: 'suite',
+    syntaxes: ['CGM'],
+    packaging: 'pure',
+    github: 'https://github.com/claricle/cgm-testsuite',
+    status: 'released',
+    language: 'ruby',
+    featured: false,
+    order: 16,
+  },
+  {
+    id: 'vectory-testsuite',
+    name: 'vectory-testsuite',
+    title: 'vectory-testsuite',
+    tagline: 'The shared SVG corpus, gated by the vectory-rs oracle.',
+    description:
+      'Cross-platform, cross-language SVG suite: grammar, transform, and structure fixtures with the vectory-rs measured-receipts manifest.',
+    role: 'suite',
+    syntaxes: ['SVG'],
+    packaging: 'pure',
+    github: 'https://github.com/claricle/vectory-testsuite',
+    status: 'released',
+    language: 'ruby',
+    featured: false,
+    order: 17,
   },
 ];
 

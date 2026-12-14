@@ -24,7 +24,7 @@ describe('project register', () => {
 
   it('gems marked released are published on rubygems, engines are not', () => {
     for (const p of PROJECTS) {
-      if (p.status === 'released') {
+      if (p.status === 'released' && p.role !== 'suite') {
         expect(p.rubygems, `${p.name} is released but has no rubygems link`).toBeDefined();
         expect(p.language).toBe('ruby');
       }

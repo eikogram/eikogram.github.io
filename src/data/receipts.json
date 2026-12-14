@@ -1,185 +1,317 @@
 {
-  "schema": 1,
-  "note": "The engines measure the figures and the site records them, so a figure changes when an engine measures again and not when the prose is edited.",
-  "engines": [
-    {
-      "engine": "emf-rs",
-      "title": "emf-rs",
-      "repository": "https://github.com/claricle/emf-rs",
-      "standfirst": "The emf-rs engine is the Rust native core behind the emf model. It parses EMF, EMF+ and WMF documents into typed records, and it serializes every document back to the bytes it was parsed from.",
-      "coverage": {
-        "title": "Typed record types",
-        "note": "A record is typed when the engine decodes its payload into named fields. A record whose type the model holds no layout for is kept as a generic record with its type, its size and its payload bytes intact, which is what allows the document to round-trip.",
-        "figures": [
-          {
-            "id": "emf_typed_records",
-            "label": "EMF record types",
-            "value": 118,
-            "unit": "record types",
-            "source": "The figure counts the EMF record types that the emf-rs record model decodes into named fields: 118 types, every record type of MS-EMF 2.1.1 except EMR_HEADER, which the engine consumes as the document header."
-          },
-          {
-            "id": "wmf_typed_records",
-            "label": "WMF record types",
-            "value": 24,
-            "unit": "record types",
-            "source": "The figure counts the WMF record types that the emf-rs record model decodes into named fields."
-          },
-          {
-            "id": "emfplus_typed_records",
-            "label": "EMF+ record types",
-            "value": 16,
-            "unit": "record types",
-            "source": "The figure counts the EMF+ record types that the emf-rs record model decodes from their frames on demand."
-          },
-          {
-            "id": "emf_records_decoded",
-            "label": "EMF corpus records decoded into typed fields",
-            "value": 1908,
-            "unit": "of 1949 records",
-            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14; the emission runs in CI on every receipt-relevant push. The corpus carries 1949 EMF records across 50 distinct types; the engine decodes 1908 of them into typed payloads and holds 41 as generic records, all of which serialize back."
-          }
-        ]
-      },
-      "corpus": {
-        "title": "The engine's committed corpus",
-        "note": "The corpus is the fixture set the engine commits with its own tests: 47 files covering EMF, EMF+ and WMF, each held to a recorded digest. The engine parses each file, serializes the document it obtained and compares the serialization with the bytes it was given. A separate verification pass ran the same rules over the full fixture corpus of the emf gem (231 files); that dated run is recorded in the engine's fixtures README.",
-        "figures": [
-          {
-            "id": "files_total",
-            "label": "Files in the committed corpus",
-            "value": 47,
-            "unit": "files",
-            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and vectory-rs main; the emission runs in CI on every receipt-relevant push."
-          },
-          {
-            "id": "parsed_ok",
-            "label": "Files the engine parsed",
-            "value": 24,
-            "unit": "files",
-            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and vectory-rs main; the emission runs in CI on every receipt-relevant push."
-          },
-          {
-            "id": "rejected_typed",
-            "label": "Files the engine rejected",
-            "value": 23,
-            "unit": "files",
-            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and vectory-rs main; the emission runs in CI on every receipt-relevant push. The rejection causes are typed: 8 unexpected ends, 6 invalid headers, 3 bad signatures, 3 invalid record sizes, 2 missing EOF markers, 1 misaligned size."
-          },
-          {
-            "id": "round_trip_byte_identical",
-            "label": "Round trips that returned the input bytes",
-            "value": 24,
-            "unit": "files",
-            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and vectory-rs main; the emission runs in CI on every receipt-relevant push."
-          }
-        ]
-      },
-      "fuzz": {
-        "title": "Fuzz targets",
-        "note": "A fuzz target feeds generated input to one parse entry point, and the target fails when that entry point panics.",
-        "targets": [
-          "parse_records"
-        ],
-        "source": "The parse_records target is declared in the fuzz crate of emf-rs."
-      }
-    },
-    {
-      "engine": "vectory-rs",
-      "title": "vectory-rs",
-      "repository": "https://github.com/claricle/vectory-rs",
-      "standfirst": "The vectory-rs engine carries the SVG model, the eikogram Vector Image Model (VIM) and the transformers between models. Its coverage is counted over the grammar it implements and over the tests its own crates carry.",
-      "coverage": {
-        "title": "Grammar and model coverage",
-        "note": "The engine implements the whole of the SVG path grammar rather than a subset of it, and the figures below are counted from its own crates.",
-        "figures": [
-          {
-            "id": "path_commands",
-            "label": "Command letters of the SVG path grammar",
-            "value": 20,
-            "unit": "of 20",
-            "source": "The figure counts the command letters of SVG 1.1 section 8.3 and SVG 2 section 9.5, all of which the vectory-rs path grammar implements."
-          },
-          {
-            "id": "named_colors",
-            "label": "CSS named colors in the color table",
-            "value": 148,
-            "unit": "colors",
-            "source": "The figure counts the entries of the named color table that the vectory-rs model resolves paint against."
-          },
-          {
-            "id": "tests",
-            "label": "Tests in the engine's own suite",
-            "value": 119,
-            "unit": "tests",
-            "source": "The figure counts the test functions of the vectory-rs crates, which run on every platform of the engine's CI matrix."
-          },
-          {
-            "id": "svg_elements_typed",
-            "label": "SVG element kinds with typed models",
-            "value": 15,
-            "unit": "element kinds",
-            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14; the emission runs in CI on every receipt-relevant push. The typed kinds are svg, g, path, rect, circle, ellipse, line, polyline, polygon, defs, use, symbol, style, title and desc."
-          }
-        ]
-      },
-      "corpus": {
-        "title": "The engine's committed fixture set",
-        "note": "The fixture set covers valid documents, documents that fail parsing, and documents whose conversion records losses. Each fixture is parsed, serialized, converted to the VIM and converted back; the figures below are the outcome counts.",
-        "figures": [
-          {
-            "id": "files_total",
-            "label": "Fixture documents",
-            "value": 12,
-            "unit": "files",
-            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and vectory-rs main; the emission runs in CI on every receipt-relevant push."
-          },
-          {
-            "id": "parsed_ok",
-            "label": "Documents the engine parsed",
-            "value": 9,
-            "unit": "files",
-            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and vectory-rs main; the emission runs in CI on every receipt-relevant push."
-          },
-          {
-            "id": "serialize_idempotent",
-            "label": "Serializations that are idempotent",
-            "value": 9,
-            "unit": "of 9 parsed",
-            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and vectory-rs main; the emission runs in CI on every receipt-relevant push."
-          },
-          {
-            "id": "vim_round_trip_identical",
-            "label": "VIM round trips that returned identical models",
-            "value": 8,
-            "unit": "of 8 converted",
-            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and vectory-rs main; the emission runs in CI on every receipt-relevant push."
-          },
-          {
-            "id": "losses_reported",
-            "label": "Loss entries the ledger reported",
-            "value": 16,
-            "unit": "entries",
-            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and vectory-rs main; the emission runs in CI on every receipt-relevant push. Every approximated or dropped construct is a typed ledger entry; nothing is silently lost."
-          },
-          {
-            "id": "rejected_typed",
-            "label": "Malformed documents rejected",
-            "value": 3,
-            "unit": "files",
-            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and vectory-rs main; the emission runs in CI on every receipt-relevant push. The causes are typed: path grammar, transform grammar and XML structure, one each."
-          }
-        ]
-      },
-      "fuzz": {
-        "title": "Fuzz targets",
-        "note": "A fuzz target feeds generated input to one parse entry point, and the target fails when that entry point panics.",
-        "targets": [
-          "parse_path",
-          "parse_svg"
-        ],
-        "source": "The parse_path and parse_svg targets are declared in the fuzz crate of vectory-rs."
-      }
-    }
-  ]
+ "schema": 1,
+ "note": "The engines measure the figures and the site records them, so a figure changes when an engine measures again and not when the prose is edited.",
+ "engines": [
+  {
+   "engine": "cgm-rs",
+   "title": "cgm-rs",
+   "repository": "https://github.com/claricle/cgm-rs",
+   "standfirst": "The cgm-rs engine is the Rust native core for the CGM binary encoding (ISO/IEC 8632). It carries the element framing and the precision machinery \u2014 the header decode, the long-form escape, the pad octet rule, and the big-endian parameter readers at switchable precision.",
+   "coverage": {
+    "title": "Framing and precision coverage",
+    "note": "The engine implements the binary element framing and the precision state machine rather than the named element inventory, which lands once it is verified against the ISO/IEC 8632-3 tables. The figures below are counted from its own crates and from the shared corpus run.",
+    "figures": [
+     {
+      "id": "tests",
+      "label": "Tests in the engine's own suite",
+      "value": 15,
+      "unit": "tests",
+      "source": "The figure counts the test functions of the cgm-rs crates, which run on every platform of the engine's CI matrix."
+     },
+     {
+      "id": "element_classes",
+      "label": "Element classes of the binary header",
+      "value": 4,
+      "unit": "of 4",
+      "source": "The figure counts the element classes the two-bit header field encodes: delimiters, metafile descriptors, picture descriptors, and control elements."
+     },
+     {
+      "id": "precisions_tracked",
+      "label": "Precision switches the state machinery tracks",
+      "value": 5,
+      "unit": "switches",
+      "source": "The figure counts the precision kinds the parser state tracks: integer, real, index, colour, and colour-index precision."
+     }
+    ]
+   },
+   "corpus": {
+    "title": "Shared corpus",
+    "note": "The cgm-testsuite corpus carries byte-exact framing fixtures with element-count expectations, generated from the ISO/IEC 8632-3 framing rules.",
+    "figures": [
+     {
+      "id": "files_total",
+      "label": "Fixtures in the shared corpus",
+      "value": 7,
+      "unit": "fixtures",
+      "source": "The figure counts the fixtures of the claricle/cgm-testsuite corpus that the engine's conformance test walks."
+     },
+     {
+      "id": "parsed_ok",
+      "label": "Fixtures that frame cleanly",
+      "value": 4,
+      "unit": "fixtures",
+      "source": "The figure counts the corpus fixtures the engine frames into exactly the element count the generator recorded."
+     },
+     {
+      "id": "rejected_typed",
+      "label": "Fixtures rejected with a typed error",
+      "value": 3,
+      "unit": "fixtures",
+      "source": "The figure counts the truncated fixtures the engine rejects with a typed error rather than a panic."
+     }
+    ]
+   },
+   "fuzz": {
+    "title": "Fuzzing",
+    "note": "The engine carries no fuzz targets yet; the fuzz slice follows the typed element inventory.",
+    "targets": [],
+    "source": "The engine currently runs no fuzz targets, which the empty target list records."
+   }
+  },
+  {
+   "engine": "emf-rs",
+   "title": "emf-rs",
+   "repository": "https://github.com/claricle/emf-rs",
+   "standfirst": "The emf-rs engine is the Rust native core behind the emf model. It parses EMF, EMF+ and WMF documents into typed records, and it serializes every document back to the bytes it was parsed from.",
+   "coverage": {
+    "title": "Typed record types",
+    "note": "A record is typed when the engine decodes its payload into named fields. A record whose type the model holds no layout for is kept as a generic record with its type, its size and its payload bytes intact, which is what allows the document to round-trip.",
+    "figures": [
+     {
+      "id": "emf_typed_records",
+      "label": "EMF record types",
+      "value": 118,
+      "unit": "record types",
+      "source": "The figure counts the EMF record types that the emf-rs record model decodes into named fields: 118 types, every record type of MS-EMF 2.1.1 except EMR_HEADER, which the engine consumes as the document header."
+     },
+     {
+      "id": "wmf_typed_records",
+      "label": "WMF record types",
+      "value": 24,
+      "unit": "record types",
+      "source": "The figure counts the WMF record types that the emf-rs record model decodes into named fields."
+     },
+     {
+      "id": "emfplus_typed_records",
+      "label": "EMF+ record types",
+      "value": 16,
+      "unit": "record types",
+      "source": "The figure counts the EMF+ record types that the emf-rs record model decodes from their frames on demand."
+     },
+     {
+      "id": "emf_records_decoded",
+      "label": "EMF corpus records decoded into typed fields",
+      "value": 1908,
+      "unit": "of 1949 records",
+      "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14; the emission runs in CI on every receipt-relevant push. The corpus carries 1949 EMF records across 50 distinct types; the engine decodes 1908 of them into typed payloads and holds 41 as generic records, all of which serialize back."
+     }
+    ]
+   },
+   "corpus": {
+    "title": "The engine's committed corpus",
+    "note": "The corpus is the fixture set the engine commits with its own tests: 47 files covering EMF, EMF+ and WMF, each held to a recorded digest. The engine parses each file, serializes the document it obtained and compares the serialization with the bytes it was given. A separate verification pass ran the same rules over the full fixture corpus of the emf gem (231 files); that dated run is recorded in the engine's fixtures README.",
+    "figures": [
+     {
+      "id": "files_total",
+      "label": "Files in the committed corpus",
+      "value": 47,
+      "unit": "files",
+      "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and vectory-rs main; the emission runs in CI on every receipt-relevant push."
+     },
+     {
+      "id": "parsed_ok",
+      "label": "Files the engine parsed",
+      "value": 24,
+      "unit": "files",
+      "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and vectory-rs main; the emission runs in CI on every receipt-relevant push."
+     },
+     {
+      "id": "rejected_typed",
+      "label": "Files the engine rejected",
+      "value": 23,
+      "unit": "files",
+      "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and vectory-rs main; the emission runs in CI on every receipt-relevant push. The rejection causes are typed: 8 unexpected ends, 6 invalid headers, 3 bad signatures, 3 invalid record sizes, 2 missing EOF markers, 1 misaligned size."
+     },
+     {
+      "id": "round_trip_byte_identical",
+      "label": "Round trips that returned the input bytes",
+      "value": 24,
+      "unit": "files",
+      "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and vectory-rs main; the emission runs in CI on every receipt-relevant push."
+     }
+    ]
+   },
+   "fuzz": {
+    "title": "Fuzz targets",
+    "note": "A fuzz target feeds generated input to one parse entry point, and the target fails when that entry point panics.",
+    "targets": [
+     "parse_records"
+    ],
+    "source": "The parse_records target is declared in the fuzz crate of emf-rs."
+   }
+  },
+  {
+   "engine": "pdf-rs",
+   "title": "pdf-rs",
+   "repository": "https://github.com/claricle/pdf-rs",
+   "standfirst": "The pdf-rs engine is the Rust port of pdfrb, the pure-Ruby Arlington-driven PDF library. It mirrors the pdfrb layers \u2014 Source, Model, Serializer \u2014 grammar-faithful to the Ruby reference, and it conforms to the shared pdf-testsuite corpus that the pdfrb oracle gates.",
+   "coverage": {
+    "title": "Grammar and structure coverage",
+    "note": "The engine implements the PDF lexical grammar, the recursive-descent parser, the classic cross-reference walk with incremental updates, and the COS serializer. The figures below are counted from its own crates and from the shared corpus run.",
+    "figures": [
+     {
+      "id": "tests",
+      "label": "Tests in the engine's own suite",
+      "value": 45,
+      "unit": "tests",
+      "source": "The figure counts the test functions of the pdf-rs crates, which run on every platform of the engine's CI matrix."
+     },
+     {
+      "id": "cos_value_kinds",
+      "label": "COS value kinds the model carries",
+      "value": 11,
+      "unit": "kinds",
+      "source": "The figure counts the kinds of the COS value model: booleans, integers, reals, names, literal strings, hexadecimal strings, nulls, arrays, dictionaries, streams, and indirect references."
+     },
+     {
+      "id": "oracle_conformance",
+      "label": "Shared-corpus fixtures matching the pdfrb oracle",
+      "value": 24,
+      "unit": "of 24",
+      "source": "The figure counts the pdf-testsuite fixtures whose header version, cross-reference entries, and error outcome match the pdfrb oracle manifest when the engine parses them."
+     }
+    ]
+   },
+   "corpus": {
+    "title": "Shared corpus",
+    "note": "The pdf-testsuite corpus carries the ISO 32000-2 Annex H exemplar files and deterministic grammar fixtures; the manifest records what the pdfrb oracle observes for each one.",
+    "figures": [
+     {
+      "id": "files_total",
+      "label": "Fixtures in the shared corpus",
+      "value": 24,
+      "unit": "fixtures",
+      "source": "The figure counts the fixtures of the claricle/pdf-testsuite corpus that the engine's conformance test walks."
+     },
+     {
+      "id": "parsed_ok",
+      "label": "Fixtures the oracle reads",
+      "value": 21,
+      "unit": "fixtures",
+      "source": "The figure counts the corpus fixtures the pdfrb oracle parses successfully, all of which the engine reads with matching structure."
+     },
+     {
+      "id": "rejected_typed",
+      "label": "Fixtures rejected with a typed error",
+      "value": 3,
+      "unit": "fixtures",
+      "source": "The figure counts the corpus fixtures the oracle rejects, each of which the engine rejects with a typed error rather than a panic."
+     }
+    ]
+   },
+   "fuzz": {
+    "title": "Fuzzing",
+    "note": "The engine carries no fuzz targets yet; the fuzz slice follows the parser hardening work.",
+    "targets": [],
+    "source": "The engine currently runs no fuzz targets, which the empty target list records."
+   }
+  },
+  {
+   "engine": "vectory-rs",
+   "title": "vectory-rs",
+   "repository": "https://github.com/claricle/vectory-rs",
+   "standfirst": "The vectory-rs engine carries the SVG model, the eikogram Vector Image Model (VIM) and the transformers between models. Its coverage is counted over the grammar it implements and over the tests its own crates carry.",
+   "coverage": {
+    "title": "Grammar and model coverage",
+    "note": "The engine implements the whole of the SVG path grammar rather than a subset of it, and the figures below are counted from its own crates.",
+    "figures": [
+     {
+      "id": "path_commands",
+      "label": "Command letters of the SVG path grammar",
+      "value": 20,
+      "unit": "of 20",
+      "source": "The figure counts the command letters of SVG 1.1 section 8.3 and SVG 2 section 9.5, all of which the vectory-rs path grammar implements."
+     },
+     {
+      "id": "named_colors",
+      "label": "CSS named colors in the color table",
+      "value": 148,
+      "unit": "colors",
+      "source": "The figure counts the entries of the named color table that the vectory-rs model resolves paint against."
+     },
+     {
+      "id": "tests",
+      "label": "Tests in the engine's own suite",
+      "value": 119,
+      "unit": "tests",
+      "source": "The figure counts the test functions of the vectory-rs crates, which run on every platform of the engine's CI matrix."
+     },
+     {
+      "id": "svg_elements_typed",
+      "label": "SVG element kinds with typed models",
+      "value": 15,
+      "unit": "element kinds",
+      "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14; the emission runs in CI on every receipt-relevant push. The typed kinds are svg, g, path, rect, circle, ellipse, line, polyline, polygon, defs, use, symbol, style, title and desc."
+     }
+    ]
+   },
+   "corpus": {
+    "title": "The engine's committed fixture set",
+    "note": "The fixture set covers valid documents, documents that fail parsing, and documents whose conversion records losses. Each fixture is parsed, serialized, converted to the VIM and converted back; the figures below are the outcome counts.",
+    "figures": [
+     {
+      "id": "files_total",
+      "label": "Fixture documents",
+      "value": 12,
+      "unit": "files",
+      "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and vectory-rs main; the emission runs in CI on every receipt-relevant push."
+     },
+     {
+      "id": "parsed_ok",
+      "label": "Documents the engine parsed",
+      "value": 9,
+      "unit": "files",
+      "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and vectory-rs main; the emission runs in CI on every receipt-relevant push."
+     },
+     {
+      "id": "serialize_idempotent",
+      "label": "Serializations that are idempotent",
+      "value": 9,
+      "unit": "of 9 parsed",
+      "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and vectory-rs main; the emission runs in CI on every receipt-relevant push."
+     },
+     {
+      "id": "vim_round_trip_identical",
+      "label": "VIM round trips that returned identical models",
+      "value": 8,
+      "unit": "of 8 converted",
+      "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and vectory-rs main; the emission runs in CI on every receipt-relevant push."
+     },
+     {
+      "id": "losses_reported",
+      "label": "Loss entries the ledger reported",
+      "value": 16,
+      "unit": "entries",
+      "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and vectory-rs main; the emission runs in CI on every receipt-relevant push. Every approximated or dropped construct is a typed ledger entry; nothing is silently lost."
+     },
+     {
+      "id": "rejected_typed",
+      "label": "Malformed documents rejected",
+      "value": 3,
+      "unit": "files",
+      "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and vectory-rs main; the emission runs in CI on every receipt-relevant push. The causes are typed: path grammar, transform grammar and XML structure, one each."
+     }
+    ]
+   },
+   "fuzz": {
+    "title": "Fuzz targets",
+    "note": "A fuzz target feeds generated input to one parse entry point, and the target fails when that entry point panics.",
+    "targets": [
+     "parse_path",
+     "parse_svg"
+    ],
+    "source": "The parse_path and parse_svg targets are declared in the fuzz crate of vectory-rs."
+   }
+  }
+ ]
 }
