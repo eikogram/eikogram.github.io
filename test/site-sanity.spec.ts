@@ -41,7 +41,7 @@ describe('site sanity', () => {
 
   it('every project declares syntaxes from the format vocabulary and a valid packaging', () => {
     const vocabulary = new Set([
-      'WMF', 'EMF', 'EMF+', 'PostScript', 'EPS', 'SVG', 'PNG', 'APNG', 'MNG', 'JNG', 'VIM',
+      'WMF', 'EMF', 'EMF+', 'PostScript', 'EPS', 'SVG', 'PNG', 'APNG', 'MNG', 'JNG', 'VIM', 'PDF', 'CGM',
     ]);
     for (const p of PROJECTS) {
       for (const f of p.syntaxes) {
