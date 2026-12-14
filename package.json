@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && pagefind --site dist && node scripts/emit-newsml.mjs",
+    "check:conformance": "node scripts/site-conformance-check.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "lint": "eslint .",
