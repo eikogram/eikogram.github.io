@@ -1,0 +1,370 @@
+---
+import BaseLayout from '../components/BaseLayout.astro';
+import { RECEIPTS } from '../data/receipts';
+
+const BOUNDS = [
+  'A receipt reports a measurement over a named corpus, and it does not report conformance to a standard.',
+  'A receipt reports the record types an engine decodes today, and it does not report that the record model is complete.',
+  'A receipt reports the runs an engine has made, and it does not change the status of the engine in the project register.',
+];
+---
+
+<BaseLayout
+  title="Receipts — eikogram"
+  description="The receipts page publishes the figures the eikogram engines measured: the corpus each engine ran, the files it parsed and rejected, the round trips it compared byte for byte, and the coverage it reported for that corpus."
+>
+  <section class="container">
+    <header class="section-head">
+      <p class="eyebrow">Receipts</p>
+      <h1>Correctness receipts</h1>
+      <p class="page-lede">
+        Every figure on this page is measured by the engine that claims it. Each
+        engine records the corpus it ran, the files it parsed, the files it
+        rejected and the round trips it compared byte for byte, and this page
+        renders those records as they stand, with the provenance of each figure
+        beside the figure.
+      </p>
+    </header>
+  </section>
+
+  <section class="container">
+    <h2 class="claim-title">A receipt in place of a claim</h2>
+    <p class="claim-body">
+      A statement that a parser handles a format carries no evidence with it, so
+      a reader who wants the evidence has nothing to check and must take the
+      statement on trust. The program treats such a statement as a claim that a
+      measurement has to replace, and the measurement is made by the engine the
+      claim is about rather than by the site that publishes it.
+    </p>
+    <p class="claim-body">
+      The engine runs its own corpus, counts the files it parsed and the files
+      it rejected, serializes every document it obtained and compares the
+      serialization with the bytes it was given. The counts that come out of
+      that run are the receipt, and the receipt is data rather than prose, which
+      allows the same figures to be published, compared with a previous run and
+      measured again.
+    </p>
+    <p class="claim-body">
+      This page publishes no figure of its own. Where an engine has recorded no
+      receipt for a measure, the page states the absence instead of leaving the
+      reader to infer a number.
+    </p>
+  </section>
+
+  {RECEIPTS.engines.map((receipt) => (
+    <section class="container engine">
+      <header class="engine-head">
+        <h2>{receipt.title}</h2>
+        <a class="engine-repo" href={receipt.repository} rel="noopener" target="_blank">
+          {receipt.engine} on GitHub
+        </a>
+      </header>
+      <p class="engine-standfirst">{receipt.standfirst}</p>
+
+      <h3 class="group-title">{receipt.coverage.title}</h3>
+      <p class="group-note">{receipt.coverage.note}</p>
+      <div class="stats">
+        {receipt.coverage.figures.map((figure) => (
+          <div class="stat">
+            <p class="stat-value">
+              {figure.value} <span class="stat-unit">{figure.unit}</span>
+            </p>
+            <p class="stat-label">{figure.label}</p>
+            <p class="stat-source">{figure.source}</p>
+          </div>
+        ))}
+      </div>
+
+      {receipt.corpus ? (
+        <>
+          <h3 class="group-title">{receipt.corpus.title}</h3>
+          <p class="group-note">{receipt.corpus.note}</p>
+          <div class="matrix-scroll">
+            <table class="matrix">
+              <caption class="sr-only">
+                Corpus receipt of {receipt.title}: every figure of the corpus run
+                and the sentence that states where the figure comes from.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Measure</th>
+                  <th scope="col">Files</th>
+                  <th scope="col">Where the figure comes from</th>
+                </tr>
+              </thead>
+              <tbody>
+                {receipt.corpus.figures.map((figure) => (
+                  <tr>
+                    <th scope="row">{figure.label}</th>
+                    <td class="figure-value">{figure.value}</td>
+                    <td class="figure-source-cell">{figure.source}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      ) : (
+        <>
+          <h3 class="group-title">The corpus</h3>
+          <p class="group-note">
+            The {receipt.title} engine has recorded no corpus receipt, so this
+            page states the absence rather than a figure.
+          </p>
+        </>
+      )}
+
+      <h3 class="group-title">{receipt.fuzz.title}</h3>
+      <p class="group-note">{receipt.fuzz.note}</p>
+      <ul class="targets">
+        {receipt.fuzz.targets.map((target) => (
+          <li><code>{target}</code></li>
+        ))}
+      </ul>
+      <p class="figure-source">{receipt.fuzz.source}</p>
+    </section>
+  ))}
+
+  <section class="container">
+    <h2 class="bounds-title">What a receipt does not claim</h2>
+    <p class="bounds-body">{RECEIPTS.note}</p>
+    <ul class="legend">
+      {BOUNDS.map((bound) => (
+        <li>{bound}</li>
+      ))}
+    </ul>
+    <p class="matrix-more">
+      The syntax matrix on the <a href="/about">About page</a> states which
+      project provides each capability, and the status of every project is
+      stated on the <a href="/projects/">projects page</a>.
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  .container {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+  .section-head {
+    text-align: center;
+    margin: 4rem 0 3rem;
+  }
+  .section-head h1 {
+    margin: 0.5rem 0;
+  }
+  .page-lede {
+    margin: 0 auto;
+    max-width: 640px;
+    color: var(--color-ink-muted);
+    line-height: 1.6;
+  }
+  .claim-title {
+    margin: 0 0 0.9rem;
+  }
+  .claim-body {
+    margin: 0 0 1rem;
+    line-height: 1.65;
+    max-width: 64ch;
+  }
+  .engine {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--color-line);
+  }
+  .engine-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 1rem;
+  }
+  .engine-head h2 {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 1.2rem;
+    letter-spacing: -0.01em;
+  }
+  .engine-repo {
+    font-size: 0.85rem;
+    color: var(--color-ink-muted);
+    transition: color 0.15s ease;
+  }
+  .engine-repo:hover {
+    color: var(--color-ink-brand);
+  }
+  .engine-standfirst {
+    margin: 0.75rem 0 0;
+    line-height: 1.65;
+    max-width: 64ch;
+  }
+  .group-title {
+    margin: 2.2rem 0 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--color-ink-brand);
+    line-height: 1.4;
+  }
+  .group-note {
+    margin: 0 0 1.25rem;
+    color: var(--color-ink-muted);
+    line-height: 1.6;
+    max-width: 64ch;
+    font-size: 0.95rem;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.9rem;
+  }
+  .stat {
+    padding: 1.1rem 1.2rem;
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+    background: var(--color-canvas-soft);
+  }
+  .stat-value {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 1.65rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-unit {
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--color-ink-muted);
+  }
+  .stat-label {
+    margin: 0.4rem 0 0;
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+  .stat-source {
+    margin: 0.45rem 0 0;
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: var(--color-ink-muted);
+  }
+  .matrix-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+    background: var(--color-canvas-soft);
+  }
+  .matrix {
+    width: 100%;
+    min-width: 620px;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+  .matrix thead th {
+    padding: 0.8rem 0.9rem;
+    text-align: left;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-ink-muted);
+    border-bottom: 1px solid var(--color-line);
+  }
+  .matrix tbody th,
+  .matrix tbody td {
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid var(--color-line);
+    text-align: left;
+    vertical-align: top;
+  }
+  .matrix tbody tr:last-child th,
+  .matrix tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .matrix tbody tr {
+    transition: background 0.15s ease;
+  }
+  .matrix tbody tr:hover {
+    background: color-mix(in srgb, var(--color-ink-brand) 5%, transparent);
+  }
+  .matrix tbody th {
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .figure-value {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .figure-source-cell {
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: var(--color-ink-muted);
+  }
+  .targets {
+    list-style: none;
+    margin: 0 0 0.6rem;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .targets code {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    padding: 0.2rem 0.65rem;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: var(--color-canvas-soft);
+  }
+  .figure-source {
+    margin: 0;
+    max-width: 64ch;
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: var(--color-ink-muted);
+  }
+  .bounds-title {
+    margin: 4rem 0 0.5rem;
+  }
+  .bounds-body {
+    margin: 0 0 1.25rem;
+    line-height: 1.65;
+    max-width: 64ch;
+  }
+  .legend {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.4rem;
+    color: var(--color-ink-muted);
+    font-size: 0.88rem;
+    line-height: 1.55;
+    max-width: 64ch;
+  }
+  .matrix-more {
+    margin: 1.5rem 0 5rem;
+    font-size: 0.9rem;
+  }
+  .matrix-more a {
+    color: var(--color-ink-brand);
+    font-weight: 550;
+  }
+  .matrix-more a:hover {
+    text-decoration: underline;
+  }
+  @media (max-width: 720px) {
+    .section-head {
+      margin: 3rem 0 2.5rem;
+    }
+    .stats {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
