@@ -31,43 +31,49 @@
             "value": 16,
             "unit": "record types",
             "source": "The figure counts the EMF+ record types that the emf-rs record model decodes from their frames on demand."
+          },
+          {
+            "id": "emf_records_decoded",
+            "label": "EMF corpus records decoded into typed fields",
+            "value": 1908,
+            "unit": "of 1949 records",
+            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14; the emission runs in CI on every receipt-relevant push. The corpus carries 1949 EMF records across 50 distinct types; the engine decodes 1908 of them into typed payloads and holds 41 as generic records, all of which serialize back."
           }
         ]
       },
       "corpus": {
-        "title": "The emf fixture corpus",
-        "note": "The corpus is the fixture corpus of the emf gem, in which every file is held to a recorded digest and length. The engine parses each file, serializes the document it obtained and compares the serialization with the bytes it was given.",
+        "title": "The engine's committed corpus",
+        "note": "The corpus is the fixture set the engine commits with its own tests: 47 files covering EMF, EMF+ and WMF, each held to a recorded digest. The engine parses each file, serializes the document it obtained and compares the serialization with the bytes it was given. A separate verification pass ran the same rules over the full fixture corpus of the emf gem (231 files); that dated run is recorded in the engine's fixtures README.",
         "figures": [
           {
             "id": "files_total",
-            "label": "Files in the corpus",
-            "value": 231,
+            "label": "Files in the committed corpus",
+            "value": 47,
             "unit": "files",
-            "source": "The figure counts the fixture files of the corpus, each of which carries a recorded digest and length."
+            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14; the emission runs in CI on every receipt-relevant push."
           },
           {
             "id": "parsed_ok",
             "label": "Files the engine parsed",
-            "value": 221,
+            "value": 24,
             "unit": "files",
-            "source": "The figure counts the corpus files that the engine parsed without returning a typed error."
+            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14; the emission runs in CI on every receipt-relevant push."
           },
           {
             "id": "rejected_typed",
             "label": "Files the engine rejected",
-            "value": 10,
+            "value": 23,
             "unit": "files",
-            "source": "The figure counts the corpus files that the engine rejected, each with a typed error that names the cause and the offset."
+            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14; the emission runs in CI on every receipt-relevant push. The rejection causes are typed: 8 unexpected ends, 6 invalid headers, 3 bad signatures, 3 invalid record sizes, 2 missing EOF markers, 1 misaligned size."
           },
           {
             "id": "round_trip_byte_identical",
             "label": "Round trips that returned the input bytes",
-            "value": 221,
+            "value": 24,
             "unit": "files",
-            "source": "The figure counts the parsed files whose serialization reproduced the input bytes exactly."
+            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14; the emission runs in CI on every receipt-relevant push."
           }
-        ],
-        "source": "Full emf-gem fixture corpus (231 files: 208 valid EMF, 18 WMF, 6 synthetic, 21 deliberately corrupt), verification run of 2026-12-12 documented in emf-rs's fixtures/README; the engine's committed corpus subset is re-verified byte-for-byte on every CI run."
+        ]
       },
       "fuzz": {
         "title": "Fuzz targets",
@@ -107,10 +113,64 @@
             "value": 119,
             "unit": "tests",
             "source": "The figure counts the test functions of the vectory-rs crates, which run on every platform of the engine's CI matrix."
+          },
+          {
+            "id": "svg_elements_typed",
+            "label": "SVG element kinds with typed models",
+            "value": 15,
+            "unit": "element kinds",
+            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14; the emission runs in CI on every receipt-relevant push. The typed kinds are svg, g, path, rect, circle, ellipse, line, polyline, polygon, defs, use, symbol, style, title and desc."
           }
         ]
       },
-      "corpus": null,
+      "corpus": {
+        "title": "The engine's committed fixture set",
+        "note": "The fixture set covers valid documents, documents that fail parsing, and documents whose conversion records losses. Each fixture is parsed, serialized, converted to the VIM and converted back; the figures below are the outcome counts.",
+        "figures": [
+          {
+            "id": "files_total",
+            "label": "Fixture documents",
+            "value": 12,
+            "unit": "files",
+            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14; the emission runs in CI on every receipt-relevant push."
+          },
+          {
+            "id": "parsed_ok",
+            "label": "Documents the engine parsed",
+            "value": 9,
+            "unit": "files",
+            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14; the emission runs in CI on every receipt-relevant push."
+          },
+          {
+            "id": "serialize_idempotent",
+            "label": "Serializations that are idempotent",
+            "value": 9,
+            "unit": "of 9 parsed",
+            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14; the emission runs in CI on every receipt-relevant push."
+          },
+          {
+            "id": "vim_round_trip_identical",
+            "label": "VIM round trips that returned identical models",
+            "value": 8,
+            "unit": "of 8 converted",
+            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14; the emission runs in CI on every receipt-relevant push."
+          },
+          {
+            "id": "losses_reported",
+            "label": "Loss entries the ledger reported",
+            "value": 16,
+            "unit": "entries",
+            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14; the emission runs in CI on every receipt-relevant push. Every approximated or dropped construct is a typed ledger entry; nothing is silently lost."
+          },
+          {
+            "id": "rejected_typed",
+            "label": "Malformed documents rejected",
+            "value": 3,
+            "unit": "files",
+            "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14; the emission runs in CI on every receipt-relevant push. The causes are typed: path grammar, transform grammar and XML structure, one each."
+          }
+        ]
+      },
       "fuzz": {
         "title": "Fuzz targets",
         "note": "A fuzz target feeds generated input to one parse entry point, and the target fails when that entry point panics.",
