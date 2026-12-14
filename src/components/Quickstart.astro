@@ -106,10 +106,10 @@ const entries: QuickstartEntry[] = [
         <p class="qs-blurb">{entry.blurb}</p>
         <pre class="qs-install"><code>{entry.install}</code></pre>
         <pre class="qs-snippet"><code class:list={[`lang-${entry.lang}`]}>{entry.snippet}</code></pre>
-        <footer class="qs-links">
+        <div class="qs-links">
           <a href={entry.github} target="_blank" rel="noopener">GitHub</a>
           <a href={entry.rubygems} target="_blank" rel="noopener">RubyGems</a>
-        </footer>
+        </div>
       </article>
     ))}
   </div>

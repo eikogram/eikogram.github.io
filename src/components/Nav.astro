@@ -22,7 +22,43 @@ const links = [
       <span class="brand-name">eikogram</span>
     </a>
 
-    <nav class="nav-links" aria-label="Primary">
+    <button
+      type="button"
+      class="nav-toggle"
+      aria-label="Toggle navigation menu"
+      aria-expanded="false"
+      aria-controls="primary-nav"
+      data-nav-toggle
+    >
+      <svg
+        class="icon-menu"
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M4 6h16M4 12h16M4 18h16"></path>
+      </svg>
+      <svg
+        class="icon-close"
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M6 6l12 12M18 6L6 18"></path>
+      </svg>
+    </button>
+
+    <nav id="primary-nav" class="nav-links" aria-label="Primary" data-nav-menu>
       {links.map((link) => (
         <a
           href={link.href}
@@ -122,13 +158,86 @@ const links = [
     color: var(--color-ink);
     background: var(--color-canvas-soft);
   }
+  .nav-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    background: transparent;
+    border: 1px solid var(--color-line);
+    border-radius: 8px;
+    color: var(--color-ink-muted);
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .nav-toggle:hover {
+    color: var(--color-ink);
+    border-color: var(--color-ink-muted);
+    background: var(--color-canvas-soft);
+  }
+  .nav-toggle .icon-close {
+    display: none;
+  }
+  .nav-toggle[aria-expanded='true'] .icon-menu {
+    display: none;
+  }
+  .nav-toggle[aria-expanded='true'] .icon-close {
+    display: block;
+  }
   @media (max-width: 640px) {
+    .nav-inner {
+      flex-wrap: wrap;
+    }
+    .nav-toggle {
+      display: inline-flex;
+    }
+    .nav-links {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.25rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--color-line);
+    }
+    .nav-links.is-open {
+      display: flex;
+    }
     .nav-link {
-      padding: 0.4rem 0.45rem;
-      font-size: 0.85rem;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.95rem;
     }
     .brand-name {
       font-size: 1rem;
     }
   }
 </style>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+  const menu = document.querySelector<HTMLElement>('[data-nav-menu]');
+
+  const setOpen = (open: boolean) => {
+    if (!toggle || !menu) return;
+    toggle.setAttribute('aria-expanded', String(open));
+    menu.classList.toggle('is-open', open);
+  };
+
+  toggle?.addEventListener('click', () => {
+    const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+    setOpen(!isOpen);
+  });
+
+  menu?.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => setOpen(false));
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && toggle?.getAttribute('aria-expanded') === 'true') {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+</script>
