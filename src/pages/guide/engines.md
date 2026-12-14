@@ -18,6 +18,10 @@ The `vectory-rs` engine carries the SVG model, the eikogram Vector Image Model (
 
 Pure Ruby packages run wherever a Ruby runtime exists. Native components do not pretend to be portable; they are compiled and packaged per platform, and the packaging is part of the deliverable. The program spans platforms and architectures by explicit packaging rather than by hope, and the project index states, for each project, which arrangement it uses.
 
+## Measured coverage
+
+Each engine records the figures it was measured against, and the [receipts page](/receipts/) publishes those figures with a provenance sentence beside each one. The page states the corpus an engine ran, the files it parsed and rejected, the round trips it compared byte for byte, and the record types or grammar it decodes, and it states the absence where an engine has recorded no receipt for a measure.
+
 ## Status
 
 Both engines are registered as in-build in the project index, and their repositories are linked from the [projects page](/projects/). The status of every project is stated there rather than inferred, and it changes when the release evidence exists, not before.

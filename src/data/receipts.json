@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "note": "The engines measure the figures and the site records them, so a figure changes when an engine measures again and not when the prose is edited.",
+  "engines": [
+    {
+      "engine": "emf-rs",
+      "title": "emf-rs",
+      "repository": "https://github.com/claricle/emf-rs",
+      "standfirst": "The emf-rs engine is the Rust native core behind the emf model. It parses EMF, EMF+ and WMF documents into typed records, and it serializes every document back to the bytes it was parsed from.",
+      "coverage": {
+        "title": "Typed record types",
+        "note": "A record is typed when the engine decodes its payload into named fields. A record whose type the model holds no layout for is kept as a generic record with its type, its size and its payload bytes intact, which is what allows the document to round-trip.",
+        "figures": [
+          {
+            "id": "emf_typed_records",
+            "label": "EMF record types",
+            "value": 83,
+            "unit": "record types",
+            "source": "The figure counts the EMF record types that the emf-rs record model decodes into named fields."
+          },
+          {
+            "id": "wmf_typed_records",
+            "label": "WMF record types",
+            "value": 24,
+            "unit": "record types",
+            "source": "The figure counts the WMF record types that the emf-rs record model decodes into named fields."
+          },
+          {
+            "id": "emfplus_typed_records",
+            "label": "EMF+ record types",
+            "value": 16,
+            "unit": "record types",
+            "source": "The figure counts the EMF+ record types that the emf-rs record model decodes from their frames on demand."
+          }
+        ]
+      },
+      "corpus": {
+        "title": "The emf fixture corpus",
+        "note": "The corpus is the fixture corpus of the emf gem, in which every file is held to a recorded digest and length. The engine parses each file, serializes the document it obtained and compares the serialization with the bytes it was given.",
+        "figures": [
+          {
+            "id": "files_total",
+            "label": "Files in the corpus",
+            "value": 231,
+            "unit": "files",
+            "source": "The figure counts the fixture files of the corpus, each of which carries a recorded digest and length."
+          },
+          {
+            "id": "parsed_ok",
+            "label": "Files the engine parsed",
+            "value": 221,
+            "unit": "files",
+            "source": "The figure counts the corpus files that the engine parsed without returning a typed error."
+          },
+          {
+            "id": "rejected_typed",
+            "label": "Files the engine rejected",
+            "value": 10,
+            "unit": "files",
+            "source": "The figure counts the corpus files that the engine rejected, each with a typed error that names the cause and the offset."
+          },
+          {
+            "id": "round_trip_byte_identical",
+            "label": "Round trips that returned the input bytes",
+            "value": 221,
+            "unit": "files",
+            "source": "The figure counts the parsed files whose serialization reproduced the input bytes exactly."
+          }
+        ],
+        "source": "Full emf-gem fixture corpus (231 files: 208 valid EMF, 18 WMF, 6 synthetic, 21 deliberately corrupt), verification run of 2026-12-12 documented in emf-rs's fixtures/README; the engine's committed corpus subset is re-verified byte-for-byte on every CI run."
+      },
+      "fuzz": {
+        "title": "Fuzz targets",
+        "note": "A fuzz target feeds generated input to one parse entry point, and the target fails when that entry point panics.",
+        "targets": [
+          "parse_records"
+        ],
+        "source": "The parse_records target is declared in the fuzz crate of emf-rs."
+      }
+    },
+    {
+      "engine": "vectory-rs",
+      "title": "vectory-rs",
+      "repository": "https://github.com/claricle/vectory-rs",
+      "standfirst": "The vectory-rs engine carries the SVG model, the eikogram Vector Image Model (VIM) and the transformers between models. Its coverage is counted over the grammar it implements and over the tests its own crates carry.",
+      "coverage": {
+        "title": "Grammar and model coverage",
+        "note": "The engine implements the whole of the SVG path grammar rather than a subset of it, and the figures below are counted from its own crates.",
+        "figures": [
+          {
+            "id": "path_commands",
+            "label": "Command letters of the SVG path grammar",
+            "value": 20,
+            "unit": "of 20",
+            "source": "The figure counts the command letters of SVG 1.1 section 8.3 and SVG 2 section 9.5, all of which the vectory-rs path grammar implements."
+          },
+          {
+            "id": "named_colors",
+            "label": "CSS named colors in the color table",
+            "value": 148,
+            "unit": "colors",
+            "source": "The figure counts the entries of the named color table that the vectory-rs model resolves paint against."
+          },
+          {
+            "id": "tests",
+            "label": "Tests in the engine's own suite",
+            "value": 119,
+            "unit": "tests",
+            "source": "The figure counts the test functions of the vectory-rs crates, which run on every platform of the engine's CI matrix."
+          }
+        ]
+      },
+      "corpus": null,
+      "fuzz": {
+        "title": "Fuzz targets",
+        "note": "A fuzz target feeds generated input to one parse entry point, and the target fails when that entry point panics.",
+        "targets": [
+          "parse_path",
+          "parse_svg"
+        ],
+        "source": "The parse_path and parse_svg targets are declared in the fuzz crate of vectory-rs."
+      }
+    }
+  ]
+}
