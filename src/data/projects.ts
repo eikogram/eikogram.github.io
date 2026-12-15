@@ -1,13 +1,20 @@
 /**
  * The eikogram project register.
  *
- * Every entry here describes a real repository in the claricle or eikogram
- * organization. RubyGems links are only present for gems that are actually
- * published; the Rust engines are GitHub-only while they are in build-out.
+ * The namespace is the final package map: claricle (the hub) · claricle-<format>
+ * (the format models) · eikogram (the vector super-model, the Eikogram Drawing
+ * Model) · eikopixel (the raster super-model, the Eikogram Pixel Model).
+ *
+ * Every entry here describes a real repository in the claricle, eikogram, or
+ * eikopixel organization. Registry links are only present for packages that
+ * are actually published; the Rust crates are GitHub-only while they are in
+ * build-out.
  */
 
 export type Role =
-  | 'model'
+  | 'super-model'
+  | 'hub'
+  | 'format-model'
   | 'transformer'
   | 'lens'
   | 'rasterization'
@@ -44,7 +51,9 @@ export interface RoleMeta {
 }
 
 export const ROLE_ORDER: Role[] = [
-  'model',
+  'super-model',
+  'hub',
+  'format-model',
   'transformer',
   'lens',
   'rasterization',
@@ -53,8 +62,20 @@ export const ROLE_ORDER: Role[] = [
 ];
 
 export const ROLE_META: Record<Role, RoleMeta> = {
-  model: {
-    label: 'Models',
+  'super-model': {
+    label: 'Super-models',
+    token: 'violet',
+    description:
+      'Format-free projection models — eikogram, the Eikogram Drawing Model (EKM), for vector drawings, and eikopixel, the Eikogram Pixel Model, for pixel surfaces. Every conversion composes through them.',
+  },
+  hub: {
+    label: 'Hub',
+    token: 'ink',
+    description:
+      'The single entry point over the package map: the claricle façade and CLI, composing the format models through the super-models.',
+  },
+  'format-model': {
+    label: 'Format models',
     token: 'blue',
     description:
       'Typed domain models that make a format programmable — parse the bytes, walk the records, serialize back.',
@@ -81,7 +102,7 @@ export const ROLE_META: Record<Role, RoleMeta> = {
     label: 'Engines · in build-out',
     token: 'ink',
     description:
-      'Rust native cores carrying the per-format models, the eikogram VIM, and the transformers between them.',
+      'Rust native cores carrying the byte-faithful parsers and serializers beneath the format models.',
   },
   suite: {
     label: 'Test suites',
@@ -101,7 +122,13 @@ export interface Project {
   syntaxes: Format[];
   packaging: Packaging;
   github: string;
+  /** The sibling site of the project, where one exists (e.g. eikopixel.org). */
+  site?: string;
   rubygems?: string;
+  /** The crates.io crate name, where the project is a Rust package. */
+  crate?: string;
+  /** The retired name this project carried before the claricle package map. */
+  previousName?: string;
   status: 'released' | 'in-build';
   language: 'ruby' | 'rust';
   featured: boolean;
@@ -116,7 +143,7 @@ export const PROJECTS: Project[] = [
     tagline: 'Typed model for WMF, EMF, and EMF+ metafiles.',
     description:
       'Clean-room Ruby parser that reads Microsoft metafile records into an OOP domain model and serializes back to binary — with an optional Rust native backend.',
-    role: 'model',
+    role: 'format-model',
     syntaxes: ['WMF', 'EMF', 'EMF+'],
     packaging: 'hybrid',
     github: 'https://github.com/claricle/emf',
@@ -133,7 +160,7 @@ export const PROJECTS: Project[] = [
     tagline: 'Typed model for PostScript and EPS source.',
     description:
       'Pure-Ruby PS/EPS parser with a typed domain model and serializer. The lower layer of postsvg — independently reusable for any tool that reads, writes, or transforms PostScript.',
-    role: 'model',
+    role: 'format-model',
     syntaxes: ['PostScript', 'EPS'],
     packaging: 'pure',
     github: 'https://github.com/claricle/postscript',
@@ -178,17 +205,18 @@ export const PROJECTS: Project[] = [
     order: 4,
   },
   {
-    id: 'vectory',
-    name: 'vectory',
-    title: 'vectory',
-    tagline: 'Pairwise conversion across every vector format.',
+    id: 'claricle',
+    name: 'claricle',
+    title: 'claricle',
+    tagline: 'The hub: one API and one CLI over the package map.',
     description:
-      'EPS, PS, EMF, and SVG convert pairwise, with PNG output from each. One CLI and one Ruby API over the transformer gems — a publication pipeline moves a single diagram across every format it touches.',
-    role: 'transformer',
-    syntaxes: ['EPS', 'PostScript', 'EMF', 'SVG', 'PNG'],
+      'The façade and single entry point over the package map: the claricle gem and its command-line tool give one API for detection, inspection, conformance, and conversion, and the claricle hub crate composes the format models through the super-models.',
+    role: 'hub',
+    syntaxes: ['WMF', 'EMF', 'EMF+', 'PostScript', 'EPS', 'SVG', 'PDF', 'CGM', 'PNG', 'APNG', 'MNG', 'JNG'],
     packaging: 'pure',
-    github: 'https://github.com/claricle/vectory',
-    rubygems: 'https://rubygems.org/gems/vectory',
+    github: 'https://github.com/claricle/claricle',
+    rubygems: 'https://rubygems.org/gems/claricle',
+    previousName: 'vectory',
     status: 'released',
     language: 'ruby',
     featured: true,
@@ -279,20 +307,59 @@ export const PROJECTS: Project[] = [
     order: 10,
   },
   {
-    id: 'vectory-rs',
-    name: 'vectory-rs',
-    title: 'vectory-rs',
-    tagline: 'The SVG model, the eikogram VIM, and the transformers.',
+    id: 'claricle-svg',
+    name: 'claricle-svg',
+    title: 'claricle-svg',
+    tagline: 'The SVG format model: parse, walk, serialize, project.',
     description:
-      'Rust engine carrying the SVG model, the eikogram Vector Image Model, and the transformers between models — the native heart of the conversion program.',
-    role: 'engine',
-    syntaxes: ['SVG', 'VIM'],
+      'Typed model of Scalable Vector Graphics with an owned serializer, implementing the eikogram ToDrawing and FromDrawing projections. Published on crates.io at 0.1.0 as the first format model of the package map.',
+    role: 'format-model',
+    syntaxes: ['SVG'],
     packaging: 'native',
     github: 'https://github.com/claricle/vectory-rs',
+    crate: 'claricle-svg',
+    previousName: 'vectory-rs',
+    status: 'released',
+    language: 'rust',
+    featured: true,
+    order: 11,
+  },
+  {
+    id: 'eikogram',
+    name: 'eikogram',
+    title: 'eikogram',
+    tagline: 'The vector super-model: the Eikogram Drawing Model.',
+    description:
+      'The format-free vector super-model — the Eikogram Drawing Model (EKM): canvas, shapes, paths, paint, text, and clip, with the ToDrawing and FromDrawing projection traits and the shared LossReport. Every vector conversion composes through it; it imports nothing format-specific.',
+    role: 'super-model',
+    syntaxes: ['WMF', 'EMF', 'EMF+', 'PostScript', 'EPS', 'SVG', 'PDF', 'CGM', 'VIM'],
+    packaging: 'native',
+    github: 'https://github.com/claricle/vectory-rs',
+    crate: 'eikogram',
+    previousName: 'vectory-vim',
     status: 'in-build',
     language: 'rust',
-    featured: false,
-    order: 11,
+    featured: true,
+    order: 19,
+  },
+  {
+    id: 'eikopixel',
+    name: 'eikopixel',
+    title: 'eikopixel',
+    tagline: 'The raster super-model: the Eikogram Pixel Model.',
+    description:
+      'The format-free raster super-model — the Eikogram Pixel Model: pixel surfaces, palettes, colour spaces, and alpha, with the ToSurface and FromSurface projection traits. The raster peer of eikogram; it imports nothing format-specific.',
+    role: 'super-model',
+    syntaxes: ['PNG', 'APNG', 'MNG', 'JNG'],
+    packaging: 'native',
+    github: 'https://github.com/eikopixel',
+    site: 'https://www.eikopixel.org/',
+    crate: 'eikopixel',
+    previousName: 'pixel-surface',
+    status: 'in-build',
+    language: 'rust',
+    featured: true,
+    order: 20,
   },
   {
     id: 'pdf-rs',
@@ -317,7 +384,7 @@ export const PROJECTS: Project[] = [
     tagline: 'Typed model for CGM, the ISO/IEC 8632 metafile.',
     description:
       'Pure-Ruby reader for the binary encoding of CGM (ISO/IEC 8632-3), the metafile standard underlying the WebCGM profile used for S1000D illustrations. Parses the elements into a typed model and serializes back byte-identically.',
-    role: 'model',
+    role: 'format-model',
     syntaxes: ['CGM'],
     packaging: 'pure',
     github: 'https://github.com/claricle/cgm',
@@ -391,16 +458,17 @@ export const PROJECTS: Project[] = [
     order: 16,
   },
   {
-    id: 'vectory-testsuite',
-    name: 'vectory-testsuite',
-    title: 'vectory-testsuite',
-    tagline: 'The shared SVG corpus, gated by the vectory-rs oracle.',
+    id: 'claricle-svg-testsuite',
+    name: 'claricle-svg-testsuite',
+    title: 'claricle-svg-testsuite',
+    tagline: 'The shared SVG corpus, gated by the claricle-svg oracle.',
     description:
-      'Cross-platform, cross-language SVG suite: grammar, transform, and structure fixtures with the vectory-rs measured-receipts manifest.',
+      'Cross-platform, cross-language SVG suite: grammar, transform, and structure fixtures with the claricle-svg measured-receipts manifest.',
     role: 'suite',
     syntaxes: ['SVG'],
     packaging: 'pure',
     github: 'https://github.com/claricle/vectory-testsuite',
+    previousName: 'vectory-testsuite',
     status: 'released',
     language: 'ruby',
     featured: false,

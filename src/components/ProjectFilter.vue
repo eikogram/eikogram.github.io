@@ -9,7 +9,10 @@ interface ProjectLite {
   description: string;
   role: string;
   github: string;
+  site?: string;
   rubygems?: string;
+  crate?: string;
+  previousName?: string;
   status: string;
   language: string;
 }
@@ -129,10 +132,21 @@ watch(active, syncUrl);
           <p class="card-desc">{{ p.description }}</p>
           <div class="card-meta">
             <span class="lang">{{ p.language }}</span>
+            <span v-if="p.previousName" class="prev-name" title="Retired name from before the claricle package map">
+              formerly {{ p.previousName }}
+            </span>
           </div>
           <div class="card-links">
             <a :href="p.github" target="_blank" rel="noopener" class="link-primary">GitHub</a>
+            <a v-if="p.site" :href="p.site" target="_blank" rel="noopener" class="link-secondary">Site</a>
             <a v-if="p.rubygems" :href="p.rubygems" target="_blank" rel="noopener" class="link-secondary">RubyGems</a>
+            <a
+              v-if="p.crate && p.status === 'released'"
+              :href="`https://crates.io/crates/${p.crate}`"
+              target="_blank"
+              rel="noopener"
+              class="link-secondary"
+            >crates.io</a>
           </div>
         </div>
       </article>
@@ -232,6 +246,7 @@ watch(active, syncUrl);
 .card-tagline { margin: 0; color: var(--color-ink); font-size: 0.95rem; font-weight: 500; line-height: 1.4; }
 .card-desc { margin: 0; color: var(--color-ink-muted); font-size: 0.88rem; line-height: 1.55; flex: 1; }
 .card-meta { display: flex; gap: 0.5rem; }
+.prev-name { align-self: center; font-size: 0.72rem; color: var(--color-ink-muted); }
 .lang {
   font-family: var(--font-mono);
   font-size: 0.7rem;
