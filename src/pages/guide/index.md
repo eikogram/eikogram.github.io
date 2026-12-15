@@ -21,3 +21,5 @@ The program assigns every project exactly one role. The model libraries parse fo
 ## Where to start
 
 The getting-started page covers installation and the first conversion. Readers who want the conversion model itself begin with the models page; readers who validate documents begin with the lenses page. The complete register, with status and links for every project, is on the [projects page](/projects/).
+
+The [document pipeline](/guide/document-pipeline/) follows one EMF figure from an Asciidoctor or Metanorma source document through Vectory to SVG, EPS and PNG, with the emitted files and their conformance receipts together.
