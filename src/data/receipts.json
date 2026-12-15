@@ -14,16 +14,16 @@
      {
       "id": "tests",
       "label": "Tests in the engine's own suite",
-      "value": 15,
+      "value": 19,
       "unit": "tests",
       "source": "The figure counts the test functions of the cgm-rs crates, which run on every platform of the engine's CI matrix."
      },
      {
       "id": "element_classes",
       "label": "Element classes of the binary header",
-      "value": 4,
-      "unit": "of 4",
-      "source": "The figure counts the element classes the two-bit header field encodes: delimiters, metafile descriptors, picture descriptors, and control elements."
+      "value": 8,
+      "unit": "of 8",
+      "source": "The figure counts the element classes the four class bits encode: delimiters, metafile descriptors, picture descriptors, control, graphical primitive, attribute, escape, and external elements."
      },
      {
       "id": "precisions_tracked",
@@ -31,6 +31,13 @@
       "value": 5,
       "unit": "switches",
       "source": "The figure counts the precision kinds the parser state tracks: integer, real, index, colour, and colour-index precision."
+     },
+     {
+      "id": "catalogue_elements",
+      "label": "Elements of the ISO/IEC 8632-1 inventory",
+      "value": 116,
+      "unit": "elements",
+      "source": "The figure counts the named elements the catalogue carries, ported from the claricle/cgm gem's verified inventory."
      }
     ]
    },
