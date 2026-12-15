@@ -1,0 +1,60 @@
+= One figure, three publication formats
+:imagesdir: .
+
+This text-free diagram connects a blue square to a green circle.
+The EMF is the publication input; SVG serves HTML, while EPS and PNG serve print.
+
+.A square connected to a circle
+image::figure.emf[Square connected to a circle]
+
+== Published files
+
+* link:figure.emf[EMF input]
+* link:figure.svg[SVG output]
+* link:figure.eps[EPS output]
+* link:figure.png[PNG output]
+* link:receipt.json[Publisher receipt]
+
+The receipt records SHA-256 hashes of the emitted bytes.
+It also records validator versions and finding counts for SVG and PNG.
+PNG passed the `png_conform` strict profile.
+
+SVG failed the `svg_conform` 0.2.13 base profile.
+The link:https://github.com/claricle/emfsvg[emfsvg] 0.1.5 converter omitted
+`viewBox` from the root SVG element.
+Both findings concern that missing attribute.
+
+. `SVG root element must have a viewBox attribute`
+. `Trying to put in the attribute with value '0 0 240.0 120.0'`
+
+The second message gives the validator's proposed value.
+The published SVG retains the converter's original output.
+
+EPS carries no conformance verdict: its status is `unchecked`, with reason
+`no EPS/PS conformance basis exists (claricle D22)`.
+A hash is an integrity check, not evidence of EPS conformance.
+PNG output containing text requires explicit fonts through the Ruby API;
+this diagram needs none.
+
+== Reproduce
+
+Generated with Vectory branch commit
+`615950aad0b17fec0973c308747c6bf5dd66185f` (version `0.13.6`, including
+the publish CLI). Use that checkout's `lib` directory on `RUBYLIB` and
+its `exe` directory on `PATH`, with its dependencies installed via
+`bundle install`. Set `BUNDLE_GEMFILE` to that checkout's `Gemfile`.
+From this example directory, run:
+
+[source,shell]
+----
+bundle exec ruby generate.rb
+bundle exec vectory publish figure.emf --targets html,print --out .
+----
+
+`generate.rb` creates the original geometric artwork as EMF using Vectory.
+The second command writes all three outputs and the unmodified receipt.
+Receipt paths are relative to this directory.
+The publish command exits with status 4 when a conformance check fails,
+as the SVG check did in this run; it still writes the receipt.
+Regenerate these files with the commands above; do not edit the output
+bytes or receipt by hand.
