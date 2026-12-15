@@ -13,11 +13,20 @@ import { FIGURE_PIPELINE_BASE, FIGURE_PIPELINE_RECEIPT as receipt } from '../src
  * page lists everything, so we assert the register is complete there).
  */
 describe('site sanity', () => {
-  it('builds the document pipeline guide with every published file and receipt', () => {
+  it('builds the About safety statement and document pipeline guide with every published file and receipt', () => {
     // Keep this build separate from the NewsML spec's dist directory.
     const outDir = mkdtempSync(join(tmpdir(), 'eikogram-guide-'));
     try {
       execFileSync('node', ['node_modules/astro/bin/astro.mjs', 'build', '--outDir', outDir], { stdio: 'pipe' });
+      const about = readFileSync(join(outDir, 'about/index.html'), 'utf8');
+      const safety = about.match(/<section\b[^>]*>\s*<h2\b[^>]*>Parser safety<\/h2>[\s\S]*?<\/section>/)?.[0];
+      expect(safety, 'About page parser safety section').toBeDefined();
+      for (const parser of ['emf-rs', 'pdf-rs', 'cgm-rs', 'postscript', 'postsvg', 'svg_conform', 'png_conform']) {
+        expect(safety).toContain(parser);
+      }
+      for (const guarantee of ['no panics', 'typed errors only', 'bounded memory']) {
+        expect(safety).toContain(guarantee);
+      }
       const html = readFileSync(join(outDir, 'guide/document-pipeline/index.html'), 'utf8');
       const overview = readFileSync(join(outDir, 'guide/index.html'), 'utf8');
       expect(overview).toContain('href="/guide/document-pipeline/"');
