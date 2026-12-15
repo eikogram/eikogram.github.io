@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { PROJECTS, type Format } from '../src/data/projects';
+import { FIGURE_PIPELINE_BASE, FIGURE_PIPELINE_RECEIPT as receipt } from '../src/data/figure-pipeline';
 
 /**
  * The quickstart snippets must point at projects that exist in the register,
@@ -8,6 +13,36 @@ import { PROJECTS, type Format } from '../src/data/projects';
  * page lists everything, so we assert the register is complete there).
  */
 describe('site sanity', () => {
+  it('builds the document pipeline guide with every published file and receipt', () => {
+    // Keep this build separate from the NewsML spec's dist directory.
+    const outDir = mkdtempSync(join(tmpdir(), 'eikogram-guide-'));
+    try {
+      execFileSync('node', ['node_modules/astro/bin/astro.mjs', 'build', '--outDir', outDir], { stdio: 'pipe' });
+      const html = readFileSync(join(outDir, 'guide/document-pipeline/index.html'), 'utf8');
+      const overview = readFileSync(join(outDir, 'guide/index.html'), 'utf8');
+      expect(overview).toContain('href="/guide/document-pipeline/"');
+      for (const path of ['source.adoc', receipt.input, 'receipt.json', ...receipt.outputs.map((output) => output.path)]) {
+        const url = `${FIGURE_PIPELINE_BASE}${path.replace(/^\.\//, '')}`;
+        expect(html, path).toContain(`href="${url}"`);
+        expect(readFileSync(join(outDir, url)).length, path).toBeGreaterThan(0);
+      }
+      for (const output of receipt.outputs) {
+        const row = html.match(/<tr\b[^>]*>[\s\S]*?<\/tr>/g)?.find((entry) => entry.includes(output.sha256));
+        expect(row, output.path).toBeDefined();
+        expect(row).toContain(`>${output.conformance.status}<`);
+        expect(row).toContain(output.conformance.profile ?? output.conformance.reason!);
+        if (output.conformance.validator_version) {
+          expect(row).toContain(output.conformance.validator_version);
+          expect(row).toContain(`>${output.conformance.findings_count}<`);
+        }
+      }
+      expect(html).toContain('fails two base-profile checks today');
+      expect(html).toContain('https://github.com/claricle/emfsvg/issues');
+    } finally {
+      rmSync(outDir, { recursive: true, force: true });
+    }
+  }, 120_000);
+
   it('the featured grid is a subset of the register', () => {
     const featured = PROJECTS.filter((p) => p.featured);
     expect(featured.length).toBeGreaterThan(0);

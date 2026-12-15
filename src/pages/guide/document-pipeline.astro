@@ -1,0 +1,118 @@
+---
+import GuideLayout from '../../components/GuideLayout.astro';
+import { FIGURE_PIPELINE_BASE, FIGURE_PIPELINE_RECEIPT as receipt } from '../../data/figure-pipeline';
+import source from '../../../public/examples/figure-pipeline/source.adoc?raw';
+
+const fileUrl = (path: string) => `${FIGURE_PIPELINE_BASE}${path.replace(/^\.\//, '')}`;
+---
+
+<GuideLayout frontmatter={{
+  title: 'The document pipeline',
+  description: 'One EMF figure, three publication formats, and the receipt of the checks each output received.',
+}}>
+  <h2>The publication problem</h2>
+  <p>
+    A document can use one drawing in both HTML and print, but each publication
+    target needs a suitable image format. Converting the drawing is only part of
+    the work: the publisher also needs to know which bytes were emitted and what
+    was checked. This example keeps the source, outputs and receipt together.
+  </p>
+
+  <h2>From document to figure</h2>
+  <p>
+    The AsciiDoc source used by Asciidoctor or Metanorma refers to an EMF image.
+    Vectory handles the figure conversion: the HTML target receives SVG, and the
+    print target receives EPS and PNG. The document processor incorporates the
+    appropriate output into the publication. The receipt belongs to these figure
+    files; it does not validate the surrounding document.
+  </p>
+  <p>
+    Vectory checks SVG with the <code>svg_conform</code> base profile and PNG with
+    the <code>png_conform</code> strict profile. EPS has no conformance verdict.
+    PNG output containing text requires explicit fonts through the Ruby API;
+    this text-free drawing works with the empty font defaults.
+  </p>
+
+  <h2>The source document</h2>
+  <p>
+    Download <a href={fileUrl('source.adoc')}>source.adoc</a> and the
+    <a href={fileUrl(receipt.input)}>EMF input</a>. The source includes the
+    recorded findings and reproduction commands; the
+    <a href={fileUrl('generate.rb')}>generator</a> rebuilds the original artwork.
+  </p>
+  <details>
+    <summary>Read the complete AsciiDoc source</summary>
+    <pre><code>{source}</code></pre>
+  </details>
+
+  <h2>The published figure</h2>
+  <div class="previews">
+    {receipt.outputs.filter((output) => ['svg', 'png'].includes(output.format)).map((output) => (
+      <figure>
+        <img src={fileUrl(output.path)} alt="A blue square connected by an arrow to a green circle" width="240" height="120" />
+        <figcaption><a href={fileUrl(output.path)}>{output.format.toUpperCase()} output</a></figcaption>
+      </figure>
+    ))}
+  </div>
+  <p>
+    EPS is available from the receipts table for use in print workflows.
+    The previews show the emitted SVG and PNG bytes; rendering a preview does
+    not establish conformance.
+  </p>
+
+  <h2>The receipts</h2>
+  <p>
+    The table reads the published <a href={fileUrl('receipt.json')}>receipt.json</a>.
+    SHA-256 identifies each output's bytes independently of its conformance result.
+  </p>
+  <div class="receipt-scroll" role="region" aria-label="Figure receipts" tabindex="0">
+    <table>
+      <caption>Recorded checks for each output file</caption>
+      <thead>
+        <tr><th scope="col">Output</th><th scope="col">Status</th><th scope="col">Profile</th><th scope="col">Validator version</th><th scope="col">Findings</th><th scope="col">SHA-256</th></tr>
+      </thead>
+      <tbody>
+        {receipt.outputs.map((output) => (
+          <tr>
+            <th scope="row"><a href={fileUrl(output.path)}>{output.format.toUpperCase()}</a></th>
+            <td>{output.conformance.status}{output.conformance.reason && <p>{output.conformance.reason}</p>}</td>
+            <td>{output.conformance.profile ?? 'Not checked'}</td>
+            <td>{output.conformance.validator_version ?? 'Not checked'}</td>
+            <td>{output.conformance.findings_count ?? 'Not checked'}</td>
+            <td><code class="digest">{output.sha256}</code></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <h2>The current SVG failure</h2>
+  <p>
+    The SVG output fails two base-profile checks today. Both findings concern
+    the root <code>viewBox</code> omitted by emfsvg 0.1.5:
+  </p>
+  <ul>
+    <li><code>SVG root element must have a viewBox attribute</code></li>
+    <li><code>Trying to put in the attribute with value '0 0 240.0 120.0'</code></li>
+  </ul>
+  <p>
+    This converter defect is tracked upstream in
+    <a href="https://github.com/claricle/emfsvg/issues">emfsvg</a>.
+    The example preserves the original SVG and failed receipt. When the
+    converter is fixed, regenerate the outputs, hashes and receipt with the
+    commands in the source document. The current publish command exits with
+    status 4 for the failed check while still writing the receipt.
+  </p>
+  <p>
+    EPS remains <code>unchecked</code>: no EPS/PS conformance basis exists
+    (claricle D22). Its hash establishes byte identity, and a successful parse
+    would not establish conformance.
+  </p>
+</GuideLayout>
+
+<style>
+  .previews { display: flex; flex-wrap: wrap; gap: 1.5rem; }
+  .previews figure { margin: 0; }
+  .previews img { max-width: 100%; height: auto; }
+  .receipt-scroll { overflow-x: auto; }
+  .digest { display: block; min-width: 16ch; overflow-wrap: anywhere; }
+</style>
