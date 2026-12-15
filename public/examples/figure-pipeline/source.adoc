@@ -16,13 +16,20 @@ image::figure.emf[Square connected to a circle]
 * link:receipt.json[Publisher receipt]
 
 The receipt records SHA-256 hashes of the emitted bytes.
-SVG is checked with `svg_conform`'s `base` profile and PNG with
-`png_conform`'s `strict` profile; their validator versions and findings are
-recorded in the receipt.
-In this run, PNG passed and SVG failed: the EMF-to-SVG converter omitted
-the root `viewBox`, producing two validator findings.
-The receipt preserves that failure; this is not a claim that every output
-conforms.
+It also records validator versions and finding counts for SVG and PNG.
+PNG passed the `png_conform` strict profile.
+
+SVG failed the `svg_conform` 0.2.13 base profile.
+The link:https://github.com/claricle/emfsvg[emfsvg] 0.1.5 converter omitted
+`viewBox` from the root SVG element.
+Both findings concern that missing attribute.
+
+. `SVG root element must have a viewBox attribute`
+. `Trying to put in the attribute with value '0 0 240.0 120.0'`
+
+The second message gives the validator's proposed value.
+The published SVG retains the converter's original output.
+
 EPS carries no conformance verdict: its status is `unchecked`, with reason
 `no EPS/PS conformance basis exists (claricle D22)`.
 A hash is an integrity check, not evidence of EPS conformance.
