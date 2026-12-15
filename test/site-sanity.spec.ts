@@ -61,6 +61,13 @@ describe('site sanity', () => {
     }
   });
 
+  it('CGM has a model-role provider', () => {
+    expect(
+      PROJECTS.some((p) => p.role === 'model' && p.syntaxes.includes('CGM')),
+      'CGM has no model-role provider'
+    ).toBe(true);
+  });
+
   it('every project link is structurally valid', () => {
     const github = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/;
     const rubygems = /^https:\/\/rubygems\.org\/gems\/[\w.-]+$/;

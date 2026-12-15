@@ -311,6 +311,22 @@ export const PROJECTS: Project[] = [
     order: 12,
   },
   {
+    id: 'cgm',
+    name: 'cgm',
+    title: 'cgm',
+    tagline: 'Typed model for CGM, the ISO/IEC 8632 metafile.',
+    description:
+      'Pure-Ruby reader for the binary encoding of CGM (ISO/IEC 8632-3), the metafile standard underlying the WebCGM profile used for S1000D illustrations. Parses the elements into a typed model and serializes back byte-identically.',
+    role: 'model',
+    syntaxes: ['CGM'],
+    packaging: 'pure',
+    github: 'https://github.com/claricle/cgm',
+    status: 'released',
+    language: 'ruby',
+    featured: false,
+    order: 18,
+  },
+  {
     id: 'cgm-rs',
     name: 'cgm-rs',
     title: 'cgm-rs',
