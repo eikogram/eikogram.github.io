@@ -61,26 +61,58 @@ describe('site sanity', () => {
   it('every project link uses https', () => {
     for (const p of PROJECTS) {
       expect(p.github.startsWith('https://')).toBe(true);
+      if (p.site) expect(p.site.startsWith('https://')).toBe(true);
       if (p.rubygems) expect(p.rubygems.startsWith('https://')).toBe(true);
     }
   });
 
   it('the register includes the core roles the thesis needs', () => {
-    // the thesis requires at least: EMF + SVG vector models, transformers,
-    // a lens, and rasterization
+    // the thesis requires at least: the super-models, a format model for EMF
+    // and one for SVG, the hub, transformers, a lens, and rasterization
     const names = PROJECTS.map((p) => p.name);
-    for (const required of ['emf', 'postscript', 'emfsvg', 'postsvg', 'vectory', 'svg_conform', 'png_conform', 'svgpng']) {
+    for (const required of [
+      'emf',
+      'postscript',
+      'claricle-svg',
+      'eikogram',
+      'eikopixel',
+      'claricle',
+      'emfsvg',
+      'postsvg',
+      'svg_conform',
+      'png_conform',
+      'svgpng',
+    ]) {
       expect(names, `${required} missing from the register`).toContain(required);
     }
   });
 
   it('the Rust engines are registered as in-build', () => {
-    for (const engine of ['emf-rs', 'vectory-rs']) {
+    for (const engine of ['emf-rs', 'pdf-rs', 'cgm-rs']) {
       const p = PROJECTS.find((x) => x.name === engine);
       expect(p, `${engine} missing`).toBeDefined();
       expect(p?.status).toBe('in-build');
       expect(p?.language).toBe('rust');
     }
+  });
+
+  it('claricle-svg is the published Rust format model', () => {
+    const p = PROJECTS.find((x) => x.name === 'claricle-svg');
+    expect(p, 'claricle-svg missing').toBeDefined();
+    expect(p?.role).toBe('format-model');
+    expect(p?.status).toBe('released');
+    expect(p?.crate).toBe('claricle-svg');
+    expect(p?.language).toBe('rust');
+  });
+
+  it('eikopixel is registered as the raster super-model in build', () => {
+    const p = PROJECTS.find((x) => x.name === 'eikopixel');
+    expect(p, 'eikopixel missing').toBeDefined();
+    expect(p?.role).toBe('super-model');
+    expect(p?.status).toBe('in-build');
+    expect(p?.crate).toBe('eikopixel');
+    expect(p?.site).toBe('https://www.eikopixel.org/');
+    expect(p?.github).toBe('https://github.com/eikopixel');
   });
 
   it('every project declares syntaxes from the format vocabulary and a valid packaging', () => {
@@ -105,19 +137,21 @@ describe('site sanity', () => {
     }
   });
 
-  it('CGM has a model-role provider', () => {
+  it('CGM has a format-model-role provider', () => {
     expect(
-      PROJECTS.some((p) => p.role === 'model' && p.syntaxes.includes('CGM')),
-      'CGM has no model-role provider'
+      PROJECTS.some((p) => p.role === 'format-model' && p.syntaxes.includes('CGM')),
+      'CGM has no format-model-role provider'
     ).toBe(true);
   });
 
   it('every project link is structurally valid', () => {
-    const github = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/;
+    const github = /^https:\/\/github\.com\/[\w.-]+(\/[\w.-]+)?$/;
     const rubygems = /^https:\/\/rubygems\.org\/gems\/[\w.-]+$/;
+    const crate = /^[a-z][a-z0-9-]*$/;
     for (const p of PROJECTS) {
       expect(p.github, `${p.name} github url`).toMatch(github);
       if (p.rubygems) expect(p.rubygems, `${p.name} rubygems url`).toMatch(rubygems);
+      if (p.crate) expect(p.crate, `${p.name} crate name`).toMatch(crate);
     }
   });
 });

@@ -9,9 +9,9 @@ describe('project register', () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
-  it('every github link points at the eikogram or claricle org', () => {
+  it('every github link points at the eikogram, claricle, or eikopixel org', () => {
     for (const p of PROJECTS) {
-      expect(p.github).toMatch(/^https:\/\/github\.com\/(eikogram|claricle)\//);
+      expect(p.github).toMatch(/^https:\/\/github\.com\/(eikogram|claricle|eikopixel)(\/[\w.-]+)?$/);
     }
   });
 
@@ -22,15 +22,42 @@ describe('project register', () => {
     }
   });
 
-  it('gems marked released are published on rubygems, engines are not', () => {
+  it('released packages are published in their registry, and in-build ones claim no gem', () => {
     for (const p of PROJECTS) {
       if (p.status === 'released' && p.role !== 'suite') {
-        expect(p.rubygems, `${p.name} is released but has no rubygems link`).toBeDefined();
-        expect(p.language).toBe('ruby');
+        if (p.language === 'ruby') {
+          expect(p.rubygems, `${p.name} is released but has no rubygems link`).toBeDefined();
+          expect(p.crate, `${p.name} is a ruby project but declares a crate`).toBeUndefined();
+        } else {
+          expect(p.crate, `${p.name} is released but declares no crate`).toBeDefined();
+          expect(p.rubygems, `${p.name} is a rust project but has a rubygems link`).toBeUndefined();
+        }
       }
       if (p.status === 'in-build') {
         expect(p.rubygems, `${p.name} is in build and must not claim a rubygems link`).toBeUndefined();
       }
+    }
+  });
+
+  it('the retired vectory names are not register ids or names', () => {
+    for (const p of PROJECTS) {
+      expect(p.id.toLowerCase(), `${p.id} carries a retired name`).not.toContain('vectory');
+      expect(p.name.toLowerCase(), `${p.name} carries a retired name`).not.toContain('vectory');
+    }
+  });
+
+  it('the renamed entries carry their retired name as a previous-name note', () => {
+    const renamed: Record<string, string> = {
+      claricle: 'vectory',
+      'claricle-svg': 'vectory-rs',
+      eikogram: 'vectory-vim',
+      'claricle-svg-testsuite': 'vectory-testsuite',
+      eikopixel: 'pixel-surface',
+    };
+    for (const [name, previous] of Object.entries(renamed)) {
+      const entry = PROJECTS.find((p) => p.name === name);
+      expect(entry, `${name} missing from the register`).toBeDefined();
+      expect(entry?.previousName, name).toBe(previous);
     }
   });
 

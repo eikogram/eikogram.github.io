@@ -22,11 +22,27 @@ const meta = ROLE_META[project.role];
     <p class="card-description">{project.description}</p>
     <div class="card-meta">
       <span class="lang-badge">{project.language}</span>
+      {project.previousName && (
+        <span class="prev-name" title="Retired name from before the claricle package map">
+          formerly {project.previousName}
+        </span>
+      )}
     </div>
     <div class="card-links">
       <a href={project.github} target="_blank" rel="noopener" class="link-primary">GitHub</a>
+      {project.site && (
+        <a href={project.site} target="_blank" rel="noopener" class="link-secondary">Site</a>
+      )}
       {project.rubygems && (
         <a href={project.rubygems} target="_blank" rel="noopener" class="link-secondary">RubyGems</a>
+      )}
+      {project.crate && project.status === 'released' && (
+        <a
+          href={`https://crates.io/crates/${project.crate}`}
+          target="_blank"
+          rel="noopener"
+          class="link-secondary"
+        >crates.io</a>
       )}
     </div>
   </div>
@@ -105,6 +121,11 @@ const meta = ROLE_META[project.role];
     background: var(--color-canvas-soft);
     color: var(--color-ink-muted);
     border: 1px solid var(--color-line);
+  }
+  .prev-name {
+    font-size: 0.72rem;
+    color: var(--color-ink-muted);
+    align-self: center;
   }
   .status-badge {
     font-size: 0.72rem;

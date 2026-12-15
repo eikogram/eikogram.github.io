@@ -32,11 +32,11 @@ const rows = FORMATS.map((format) => ({
 const PILLARS = [
   {
     label: 'Model',
-    body: 'The internal vector image model (VIM) is a typed, walkable and serializable representation of a drawing that is independent of any serialization format. The model libraries parse the Windows Metafile family, the PostScript family and CGM into typed object trees, and every other capability of the program, including conversion, conformance and rasterization, operates on those models rather than on bytes.',
+    body: 'The vector super-model, the Eikogram Drawing Model (EKM), is a typed, walkable and serializable representation of a drawing that is independent of any serialization format; its raster peer, eikopixel, is the Eikogram Pixel Model. The model libraries parse the Windows Metafile family, the PostScript family and CGM into typed object trees, and every other capability of the program, including conversion, conformance and rasterization, operates on those models rather than on bytes.',
   },
   {
     label: 'Runtimes',
-    body: 'The runtimes generate the images. The Ruby libraries run on any platform that provides a Ruby interpreter. The performance-critical paths ship as compiled components: the emf model carries an optional Rust backend, svgpng packages a native renderer per platform, and the Rust engines emf-rs and vectory-rs carry the metafile parser and the conversion core.',
+    body: 'The runtimes generate the images. The Ruby libraries run on any platform that provides a Ruby interpreter. The performance-critical paths ship as compiled components: the emf model carries an optional Rust backend, svgpng packages a native renderer per platform, the Rust engines emf-rs, pdf-rs and cgm-rs carry the metafile, PDF and CGM parsers, and claricle-svg is the first format model published as a Rust crate.',
   },
   {
     label: 'Parser safety',
@@ -139,6 +139,10 @@ const PILLARS = [
       organization on GitHub, and the
       <a href="https://github.com/eikogram" rel="noopener" target="_blank">eikogram</a>
       organization carries the engines, the conformance program and this site.
+      The raster super-model is the sibling project in the
+      <a href="https://github.com/eikopixel" rel="noopener" target="_blank">eikopixel</a>
+      organization, with its own site at
+      <a href="https://www.eikopixel.org/" rel="noopener" target="_blank">eikopixel.org</a>.
     </p>
     <div class="h-card">
       <img class="u-logo" src="/favicon.svg" width="26" height="26" alt="" />

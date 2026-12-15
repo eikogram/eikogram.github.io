@@ -19,7 +19,10 @@ const items = PROJECTS.map((p) => ({
   description: p.description,
   role: p.role,
   github: p.github,
+  site: p.site,
   rubygems: p.rubygems,
+  crate: p.crate,
+  previousName: p.previousName,
   status: p.status,
   language: p.language,
 }));
@@ -27,17 +30,18 @@ const items = PROJECTS.map((p) => ({
 
 <BaseLayout
   title="Projects — eikogram"
-  description="The eikogram stack: models, transformers, lenses, rasterization, and the Rust engines — one role per gem."
+  description="The claricle package map: super-models, format models, the hub, transformers, lenses, rasterization, and the Rust engines — one role per project."
 >
   <section class="container">
     <header class="page-head">
       <p class="eyebrow">Projects</p>
-      <h1>One role per gem</h1>
+      <h1>One role per project</h1>
       <p class="lede">
-        Every library plays exactly one role in the model flow: models make
-        formats programmable, transformers convert between models, lenses
-        validate against the standards, rasterization draws the pixels, and
-        the engines carry it all natively.
+        Every project plays exactly one role in the model flow: the super-models
+        eikogram and eikopixel hold the format-free vocabulary, the format models
+        make formats programmable, the claricle hub composes conversions, lenses
+        validate against the standards, rasterization draws the pixels, and the
+        engines carry it all natively.
       </p>
     </header>
 
