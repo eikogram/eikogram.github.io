@@ -4,6 +4,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PROJECTS, type Format } from '../src/data/projects';
+import receipts from '../src/data/receipts.json';
 import { FIGURE_PIPELINE_BASE, FIGURE_PIPELINE_RECEIPT as receipt } from '../src/data/figure-pipeline';
 
 /**
@@ -21,7 +22,10 @@ describe('site sanity', () => {
       const about = readFileSync(join(outDir, 'about/index.html'), 'utf8');
       const safety = about.match(/<section\b[^>]*>\s*<h2\b[^>]*>Parser safety<\/h2>[\s\S]*?<\/section>/)?.[0];
       expect(safety, 'About page parser safety section').toBeDefined();
-      for (const parser of ['emf-rs', 'pdf-rs', 'cgm-rs', 'postscript', 'postsvg', 'svg_conform', 'png_conform']) {
+      for (const engine of receipts.engines.filter((entry) => entry.fuzz.targets.length === 0)) {
+        expect(safety, `${engine.engine} has no recorded fuzz targets`).not.toContain(engine.engine);
+      }
+      for (const parser of ['emf-rs', 'postscript', 'postsvg', 'svg_conform', 'png_conform']) {
         expect(safety).toContain(parser);
       }
       for (const guarantee of ['no panics', 'typed errors only', 'bounded memory']) {
