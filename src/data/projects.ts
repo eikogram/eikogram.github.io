@@ -321,7 +321,7 @@ export const PROJECTS: Project[] = [
     syntaxes: ['CGM'],
     packaging: 'pure',
     github: 'https://github.com/claricle/cgm',
-    status: 'released',
+    status: 'in-build',
     language: 'ruby',
     featured: false,
     order: 18,
