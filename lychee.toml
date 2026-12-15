@@ -13,4 +13,8 @@ exclude = [
   # The site's own origin is checked as local files; fetching canonicals of
   # not-yet-published pages from production would always fail.
   '^https://(www\.)?eikogram\.org',
+  # The eikopixel.org sibling site is registered but not yet live (the TLS
+  # handshake fails until its Pages deployment exists); the register links
+  # it as the planned home of the raster super-model.
+  '^https://(www\.)?eikopixel\.org',
 ]
