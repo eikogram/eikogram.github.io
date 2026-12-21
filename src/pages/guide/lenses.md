@@ -6,13 +6,13 @@ description: "The lens libraries check a document against the rules of the synta
 
 The program draws a firm line between rendering and conformance, and the lens libraries staff that line. A lens is a read-only view that checks a document against the rules of the syntax it claims. A converted drawing that opens and renders has passed the weakest check that can be applied to it; whether it conforms is a separate question, and the lenses answer it.
 
-## svg_conform: SVG profiles and remediation
+## eikogram-svg-conform: SVG profiles and remediation
 
-The `svg_conform` lens validates an SVG document against a profile of requirements and remediates the violations that it finds. The operative profile lives with the consumer of the library, because the requirements that matter depend on the receiving system. The diagnostics are compatible with SVGCheck, so findings can be compared against an established reference.
+The `eikogram-svg-conform` lens validates an SVG document against a profile of requirements and remediates the violations that it finds. The operative profile lives with the consumer of the library, because the requirements that matter depend on the receiving system. The diagnostics are compatible with SVGCheck, so findings can be compared against an established reference.
 
-## png_conform: PNG conformance to the chunk
+## eikopixel-png-conform: PNG conformance to the chunk
 
-The `png_conform` lens validates PNG files down to the chunk. It carries 47 chunk validators across the PNG, APNG, MNG and JNG subformats, it checks cyclic-redundancy codes and chunk-ordering rules, and it operates under six profiles with output compatible with pngcheck.
+The `eikopixel-png-conform` lens validates PNG files down to the chunk. It carries 47 chunk validators across the PNG, APNG, MNG and JNG subformats, it checks cyclic-redundancy codes and chunk-ordering rules, and it operates under six profiles with output compatible with pngcheck.
 
 ## lens_core: shared diagnostics
 

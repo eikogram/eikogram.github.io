@@ -6,25 +6,25 @@ description: "The model libraries parse formats into typed, walkable, serializab
 
 The model libraries turn the bytes of a format into typed objects that a program can inspect, transform, and write back. Every conversion, conformance check, and rasterization in the program operates on these models rather than on the raw bytes, which is the property that lets geometry survive a conversion.
 
-## emf: the Windows Metafile family
+## eikogram-emf: the Windows Metafile family
 
-The `emf` library is a clean-room Ruby parser that reads Microsoft metafile records into an object-oriented domain model and serializes the model back to binary. It covers WMF, EMF, and the EMF+ extension, and it carries an optional Rust native backend that accelerates parsing on the platforms where the backend is packaged.
+The `eikogram-emf` library is a clean-room Ruby parser that reads Microsoft metafile records into an object-oriented domain model and serializes the model back to binary. It covers WMF, EMF, and the EMF+ extension, and it carries an optional Rust native backend that accelerates parsing on the platforms where the backend is packaged.
 
-## postscript: PostScript and EPS
+## eikogram-postscript: PostScript and EPS
 
-The `postscript` library is a pure-Ruby parser with a typed domain model and serializer for PostScript and Encapsulated PostScript (EPS). It produces the typed program model that the `postsvg` transformer consumes, and it is independently reusable by any tool that reads, writes, or transforms PostScript.
+The `eikogram-postscript` library is a pure-Ruby parser with a typed domain model and serializer for PostScript and Encapsulated PostScript (EPS). It produces the typed program model that the `eikogram-postsvg` transformer consumes, and it is independently reusable by any tool that reads, writes, or transforms PostScript.
 
-## cgm: the CGM metafile
+## eikogram-cgm: the CGM metafile
 
-The `cgm` library is a pure-Ruby reader for the binary encoding of the Computer Graphics Metafile (ISO/IEC 8632-3). It decodes the elements through a 116-element catalogue of 25 parameter kinds, and it serializes the model back without change.
+The `eikogram-cgm` library is a pure-Ruby reader for the binary encoding of the Computer Graphics Metafile (ISO/IEC 8632-3). It decodes the elements through a 116-element catalogue of 25 parameter kinds, and it serializes the model back without change.
 
-## pdfrb: PDF
+## eikogram-pdf: PDF
 
-The `pdfrb` library is a pure-Ruby PDF library: a byte-level reader, a typed domain model sourced from the Arlington PDF Model tables of ISO 32000-2, and a serializer. It is the oracle that gates the shared PDF corpus.
+The `eikogram-pdf` library is a pure-Ruby PDF library: a byte-level reader, a typed domain model sourced from the Arlington PDF Model tables of ISO 32000-2, and a serializer. It is the oracle that gates the shared PDF corpus.
 
 ## The Rust format models
 
-`claricle-svg` is the Rust format model of Scalable Vector Graphics, and it re-exports the eikogram Vector Image Model (VIM) and the transformers between the two under its `vim` module. `qr-rs` carries the QR Code, Micro QR and rMQR matrix model, its encoder and its decoder.
+`eikogram-svg` is the Rust format model of Scalable Vector Graphics, and it re-exports the eikogram Vector Image Model (VIM) and the transformers between the two under its `vim` module. `qr-rs` carries the QR Code, Micro QR and rMQR matrix model, its encoder and its decoder.
 
 ## What a model provides
 

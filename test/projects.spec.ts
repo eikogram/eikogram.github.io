@@ -9,16 +9,19 @@ describe('project register', () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
-  it('every github link points at the eikogram, claricle, or eikopixel org', () => {
+  it('every github link points at the eikogram, eikomatrix, claricle, or eikopixel org', () => {
     for (const p of PROJECTS) {
-      expect(p.github).toMatch(/^https:\/\/github\.com\/(eikogram|claricle|eikopixel)(\/[\w.-]+)?$/);
+      expect(p.github).toMatch(/^https:\/\/github\.com\/(eikogram|eikomatrix|claricle|eikopixel)(\/[\w.-]+)?$/);
     }
   });
 
-  it('every rubygems link points at rubygems.org and matches the gem name', () => {
+  it('every rubygems link points at rubygems.org', () => {
+    // A renamed gem links its still-published RubyGems page until the renamed
+    // gem is republished, so the link is checked against the registry, not the
+    // register name.
     for (const p of PROJECTS) {
       if (!p.rubygems) continue;
-      expect(p.rubygems).toBe(`https://rubygems.org/gems/${p.name}`);
+      expect(p.rubygems).toMatch(/^https:\/\/rubygems\.org\/gems\/[a-z0-9_-]+$/);
     }
   });
 
@@ -49,9 +52,9 @@ describe('project register', () => {
   it('the renamed entries carry their retired name as a previous-name note', () => {
     const renamed: Record<string, string> = {
       claricle: 'vectory',
-      'claricle-svg': 'vectory-rs',
+      'eikogram-svg': 'vectory-rs',
       eikogram: 'vectory-vim',
-      'claricle-svg-testsuite': 'vectory-testsuite',
+      'eikogram-svg-testsuite': 'vectory-testsuite',
       eikopixel: 'pixel-surface',
     };
     for (const [name, previous] of Object.entries(renamed)) {

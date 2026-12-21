@@ -14,16 +14,16 @@ The program assigns every project exactly one role. The super-models hold the fo
 |------|----------|----------|
 | Super-model | Format-free projection models | eikogram, eikopixel |
 | Hub | One API and CLI over the package map | claricle |
-| Format model | Typed, walkable, serializable representations of formats | emf, postscript, cgm, pdfrb, claricle-svg, qr-rs |
-| Binding | Native-extension bindings over an engine | claricle-qr, qr-python, qr-ts |
-| Transformer | Conversion from one model to another | emfsvg, postsvg |
-| Lens | Conformance views and diagnostics | svg_conform, png_conform, lens_core |
+| Format model | Typed, walkable, serializable representations of formats | eikogram-emf, eikogram-postscript, eikogram-cgm, eikogram-pdf, eikogram-svg, qr-rs |
+| Binding | Native-extension bindings over an engine | eikomatrix-qr, qr-python, qr-ts |
+| Transformer | Conversion from one model to another | eikogram-emfsvg, eikogram-postsvg |
+| Lens | Conformance views and diagnostics | eikogram-svg-conform, eikopixel-png-conform, lens_core |
 | Rasterization | Deterministic projection onto pixels | svgpng |
 | Engine | Rust native cores beneath the format models | emf-rs, pdf-rs, cgm-rs, postscript-rs, png-rs |
-| Test suite | Shared corpus and oracle manifest per format family | pdf-testsuite, emf-testsuite, cgm-testsuite, claricle-svg-testsuite |
+| Test suite | Shared corpus and oracle manifest per format family | eikogram-pdf-testsuite, eikogram-emf-testsuite, eikogram-cgm-testsuite, eikogram-svg-testsuite |
 
 ## Where to start
 
 The getting-started page covers installation and the first conversion. Readers who want the conversion model itself begin with the models page; readers who validate documents begin with the lenses page. The complete register, with status and links for every project, is on the [projects page](/projects/).
 
-The [document pipeline](/guide/document-pipeline/) follows one EMF figure from an Asciidoctor or Metanorma source document through Vectory to SVG, EPS and PNG, with the emitted files and their conformance receipts together.
+The [document pipeline](/guide/document-pipeline/) follows one EMF figure from an Asciidoctor or Metanorma source document through eikogram-svg to SVG, EPS and PNG, with the emitted files and their conformance receipts together.
