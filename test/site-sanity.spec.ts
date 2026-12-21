@@ -91,13 +91,24 @@ describe('site sanity', () => {
     }
   });
 
-  it('the Rust engines are registered as in-build', () => {
-    for (const engine of ['emf-rs', 'pdf-rs', 'cgm-rs']) {
-      const p = PROJECTS.find((x) => x.name === engine);
-      expect(p, `${engine} missing`).toBeDefined();
-      expect(p?.status).toBe('in-build');
+  it('the Rust engines carry their release status and published crate', () => {
+    const published: Record<string, string> = {
+      'pdf-rs': 'claricle-pdf',
+      'cgm-rs': 'claricle-cgm',
+      'postscript-rs': 'claricle-ps',
+      'png-rs': 'claricle-png',
+    };
+    for (const [name, crate] of Object.entries(published)) {
+      const p = PROJECTS.find((x) => x.name === name);
+      expect(p, `${name} missing`).toBeDefined();
+      expect(p?.status).toBe('released');
+      expect(p?.crate).toBe(crate);
       expect(p?.language).toBe('rust');
     }
+    const emf = PROJECTS.find((x) => x.name === 'emf-rs');
+    expect(emf, 'emf-rs missing').toBeDefined();
+    expect(emf?.status).toBe('in-build');
+    expect(emf?.language).toBe('rust');
   });
 
   it('claricle-svg is the published Rust format model', () => {
@@ -109,11 +120,38 @@ describe('site sanity', () => {
     expect(p?.language).toBe('rust');
   });
 
-  it('eikopixel is registered as the raster super-model in build', () => {
+  it('the QR family registers its engine, Ruby binding and in-build bindings', () => {
+    const engine = PROJECTS.find((x) => x.name === 'qr-rs');
+    expect(engine, 'qr-rs missing').toBeDefined();
+    expect(engine?.role).toBe('format-model');
+    expect(engine?.status).toBe('released');
+    expect(engine?.crate).toBe('claricle-qr');
+    const ruby = PROJECTS.find((x) => x.name === 'claricle-qr');
+    expect(ruby, 'claricle-qr missing').toBeDefined();
+    expect(ruby?.role).toBe('binding');
+    expect(ruby?.rubygems).toBe('https://rubygems.org/gems/claricle-qr');
+    for (const name of ['qr-python', 'qr-ts']) {
+      const p = PROJECTS.find((x) => x.name === name);
+      expect(p, `${name} missing`).toBeDefined();
+      expect(p?.role).toBe('binding');
+      expect(p?.status).toBe('in-build');
+    }
+  });
+
+  it('the super-models are published crates', () => {
+    for (const name of ['eikogram', 'eikopixel']) {
+      const p = PROJECTS.find((x) => x.name === name);
+      expect(p, `${name} missing`).toBeDefined();
+      expect(p?.status).toBe('released');
+      expect(p?.crate).toBe(name);
+    }
+  });
+
+  it('eikopixel is registered as the published raster super-model', () => {
     const p = PROJECTS.find((x) => x.name === 'eikopixel');
     expect(p, 'eikopixel missing').toBeDefined();
     expect(p?.role).toBe('super-model');
-    expect(p?.status).toBe('in-build');
+    expect(p?.status).toBe('released');
     expect(p?.crate).toBe('eikopixel');
     expect(p?.site).toBe('https://www.eikopixel.org/');
     expect(p?.github).toBe('https://github.com/eikopixel');
@@ -121,7 +159,7 @@ describe('site sanity', () => {
 
   it('every project declares syntaxes from the format vocabulary and a valid packaging', () => {
     const vocabulary = new Set([
-      'WMF', 'EMF', 'EMF+', 'PostScript', 'EPS', 'SVG', 'PNG', 'APNG', 'MNG', 'JNG', 'VIM', 'PDF', 'CGM',
+      'WMF', 'EMF', 'EMF+', 'PostScript', 'EPS', 'SVG', 'PNG', 'APNG', 'MNG', 'JNG', 'VIM', 'PDF', 'CGM', 'QR',
     ]);
     for (const p of PROJECTS) {
       for (const f of p.syntaxes) {
@@ -141,11 +179,13 @@ describe('site sanity', () => {
     }
   });
 
-  it('CGM has a format-model-role provider', () => {
-    expect(
-      PROJECTS.some((p) => p.role === 'format-model' && p.syntaxes.includes('CGM')),
-      'CGM has no format-model-role provider'
-    ).toBe(true);
+  it('CGM, PDF and QR each have a format-model-role provider', () => {
+    for (const format of ['CGM', 'PDF', 'QR'] as Format[]) {
+      expect(
+        PROJECTS.some((p) => p.role === 'format-model' && p.syntaxes.includes(format)),
+        `${format} has no format-model-role provider`
+      ).toBe(true);
+    }
   });
 
   it('every project link is structurally valid', () => {
