@@ -36,11 +36,11 @@ const PILLARS = [
   },
   {
     label: 'Runtimes',
-    body: 'The runtimes generate the images. The Ruby libraries run on any platform that provides a Ruby interpreter. The performance-critical paths ship as compiled components: the emf model carries an optional Rust backend, svgpng packages a native renderer per platform, and the Rust engines emf-rs, pdf-rs, cgm-rs, postscript-rs and png-rs carry the metafile, PDF, CGM, PostScript and PNG parsers. The format models claricle-svg and qr-rs are published on crates.io, and the QR engine also has Ruby, Python and TypeScript bindings.',
+    body: 'The runtimes generate the images. The Ruby libraries run on any platform that provides a Ruby interpreter. The performance-critical paths ship as compiled components: the eikogram-emf model carries an optional Rust backend, svgpng packages a native renderer per platform, and the Rust engines emf-rs, pdf-rs, cgm-rs, postscript-rs and png-rs carry the metafile, PDF, CGM, PostScript and PNG parsers. The format models eikogram-svg and eikomatrix-qr are published on crates.io, and the QR engine also has Ruby, Python and TypeScript bindings.',
   },
   {
     label: 'Parser safety',
-    body: 'Fuzz testing covers emf-rs record parsing, the postscript parser, postsvg conversion, svg_conform validation and png_conform chunk walking. Their hostile-input safety contract is no panics, typed errors only and bounded memory. Rejected input is reported as a typed error or diagnostic, and parser limits bound resource use.',
+    body: 'Fuzz testing covers emf-rs record parsing, the eikogram-postscript parser, eikogram-postsvg conversion, eikogram-svg-conform validation and eikopixel-png-conform chunk walking. Their hostile-input safety contract is no panics, typed errors only and bounded memory. Rejected input is reported as a typed error or diagnostic, and parser limits bound resource use.',
   },
   {
     label: 'Syntaxes',
@@ -134,15 +134,21 @@ const PILLARS = [
   <section class="container">
     <h2 class="lineage-title">Lineage and identity</h2>
     <p class="lineage-body">
-      eikogram is maintained by Ribose Inc. The libraries of the program live in
-      the <a href="https://github.com/claricle" rel="noopener" target="_blank">claricle</a>
-      organization on GitHub, and the
+      eikogram is maintained by Ribose Inc. The program is organized by model
+      family: the
       <a href="https://github.com/eikogram" rel="noopener" target="_blank">eikogram</a>
-      organization carries the engines, the conformance program and this site.
-      The raster super-model is the sibling project in the
+      organization carries the vector family — the super-model, the format
+      models, the engines, the conformance lenses and this site — and the
       <a href="https://github.com/eikopixel" rel="noopener" target="_blank">eikopixel</a>
-      organization, with its own site at
+      organization carries the raster family, with its own site at
       <a href="https://www.eikopixel.org/" rel="noopener" target="_blank">eikopixel.org</a>.
+      The
+      <a href="https://github.com/eikomatrix" rel="noopener" target="_blank">eikomatrix</a>
+      organization carries two-dimensional matrix symbols, and the eikobar
+      organization carries linear bar codes. The
+      <a href="https://github.com/claricle" rel="noopener" target="_blank">claricle</a>
+      organization is the suite and hub: the claricle gem and its command-line
+      tool compose the family libraries.
     </p>
     <div class="h-card">
       <img class="u-logo" src="/favicon.svg" width="26" height="26" alt="" />

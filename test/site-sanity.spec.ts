@@ -25,7 +25,7 @@ describe('site sanity', () => {
       for (const engine of receipts.engines.filter((entry) => entry.fuzz.targets.length === 0)) {
         expect(safety, `${engine.engine} has no recorded fuzz targets`).not.toContain(engine.engine);
       }
-      for (const parser of ['emf-rs', 'postscript', 'postsvg', 'svg_conform', 'png_conform']) {
+      for (const parser of ['emf-rs', 'eikogram-postscript', 'eikogram-postsvg', 'eikogram-svg-conform', 'eikopixel-png-conform']) {
         expect(safety).toContain(parser);
       }
       for (const guarantee of ['no panics', 'typed errors only', 'bounded memory']) {
@@ -50,7 +50,7 @@ describe('site sanity', () => {
         }
       }
       expect(html).toContain('fails two base-profile checks today');
-      expect(html).toContain('https://github.com/claricle/emfsvg/issues');
+      expect(html).toContain('https://github.com/eikogram/eikogram-emfsvg/issues');
     } finally {
       rmSync(outDir, { recursive: true, force: true });
     }
@@ -75,16 +75,16 @@ describe('site sanity', () => {
     // and one for SVG, the hub, transformers, a lens, and rasterization
     const names = PROJECTS.map((p) => p.name);
     for (const required of [
-      'emf',
-      'postscript',
-      'claricle-svg',
+      'eikogram-emf',
+      'eikogram-postscript',
+      'eikogram-svg',
       'eikogram',
       'eikopixel',
       'claricle',
-      'emfsvg',
-      'postsvg',
-      'svg_conform',
-      'png_conform',
+      'eikogram-emfsvg',
+      'eikogram-postsvg',
+      'eikogram-svg-conform',
+      'eikopixel-png-conform',
       'svgpng',
     ]) {
       expect(names, `${required} missing from the register`).toContain(required);
@@ -93,10 +93,10 @@ describe('site sanity', () => {
 
   it('the Rust engines carry their release status and published crate', () => {
     const published: Record<string, string> = {
-      'pdf-rs': 'claricle-pdf',
-      'cgm-rs': 'claricle-cgm',
-      'postscript-rs': 'claricle-ps',
-      'png-rs': 'claricle-png',
+      'pdf-rs': 'eikogram-pdf',
+      'cgm-rs': 'eikogram-cgm',
+      'postscript-rs': 'eikogram-postscript',
+      'png-rs': 'eikopixel-png',
     };
     for (const [name, crate] of Object.entries(published)) {
       const p = PROJECTS.find((x) => x.name === name);
@@ -111,12 +111,12 @@ describe('site sanity', () => {
     expect(emf?.language).toBe('rust');
   });
 
-  it('claricle-svg is the published Rust format model', () => {
-    const p = PROJECTS.find((x) => x.name === 'claricle-svg');
-    expect(p, 'claricle-svg missing').toBeDefined();
+  it('eikogram-svg is the published Rust format model', () => {
+    const p = PROJECTS.find((x) => x.name === 'eikogram-svg');
+    expect(p, 'eikogram-svg missing').toBeDefined();
     expect(p?.role).toBe('format-model');
     expect(p?.status).toBe('released');
-    expect(p?.crate).toBe('claricle-svg');
+    expect(p?.crate).toBe('eikogram-svg');
     expect(p?.language).toBe('rust');
   });
 
@@ -125,11 +125,11 @@ describe('site sanity', () => {
     expect(engine, 'qr-rs missing').toBeDefined();
     expect(engine?.role).toBe('format-model');
     expect(engine?.status).toBe('released');
-    expect(engine?.crate).toBe('claricle-qr');
-    const ruby = PROJECTS.find((x) => x.name === 'claricle-qr');
-    expect(ruby, 'claricle-qr missing').toBeDefined();
+    expect(engine?.crate).toBe('eikomatrix-qr');
+    const ruby = PROJECTS.find((x) => x.name === 'eikomatrix-qr');
+    expect(ruby, 'eikomatrix-qr missing').toBeDefined();
     expect(ruby?.role).toBe('binding');
-    expect(ruby?.rubygems).toBe('https://rubygems.org/gems/claricle-qr');
+    expect(ruby?.rubygems).toBe('https://rubygems.org/gems/eikomatrix-qr');
     for (const name of ['qr-python', 'qr-ts']) {
       const p = PROJECTS.find((x) => x.name === name);
       expect(p, `${name} missing`).toBeDefined();
