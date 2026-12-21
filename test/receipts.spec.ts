@@ -96,14 +96,19 @@ describe('correctness receipts', () => {
     );
   });
 
-  it('every engine of the register has a receipt and no other project does', () => {
-    const engines = PROJECTS.filter((p) => p.role === 'engine').map((p) => p.name).sort();
-    const receipts = RECEIPTS.engines.map((r) => r.engine).sort();
-    // collectively exhaustive and mutually exclusive with the register
-    expect(receipts).toEqual(engines);
+  it('every receipt names a register project and every engine of the register has one', () => {
+    const projectOf = (engine: string) =>
+      PROJECTS.find((p) => p.name === engine || p.previousName === engine);
     for (const receipt of RECEIPTS.engines) {
-      const project = PROJECTS.find((p) => p.name === receipt.engine);
+      const project = projectOf(receipt.engine);
+      expect(project, `${receipt.engine} is not in the project register`).toBeDefined();
       expect(receipt.repository).toBe(project?.github);
+    }
+    for (const engine of PROJECTS.filter((p) => p.role === 'engine')) {
+      const receipt = RECEIPTS.engines.find(
+        (r) => r.engine === engine.name || r.engine === engine.previousName
+      );
+      expect(receipt, `${engine.name} has no receipt`).toBeDefined();
     }
   });
 

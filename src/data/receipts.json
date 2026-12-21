@@ -224,6 +224,103 @@
    }
   },
   {
+   "engine": "png-rs",
+   "title": "png-rs",
+   "repository": "https://github.com/claricle/png-rs",
+   "standfirst": "The png-rs engine is the Rust native core for the PNG chunk model — the Rust backing of the png_conform gem. It checks the eight-octet signature, reads every chunk with its CRC-32, decodes typed IHDR, IDAT and PLTE views, and round-trips the parsed stream byte for byte.",
+   "coverage": {
+    "title": "Chunk model coverage",
+    "note": "The engine implements the signature check, the chunk walk with CRC-32 verification, and the typed IHDR, IDAT and PLTE views. The zlib stream validation and the ancillary chunk views are not implemented yet. The figures below are counted from its own crate.",
+    "figures": [
+     {
+      "id": "tests",
+      "label": "Tests in the engine's own suite",
+      "value": 7,
+      "unit": "tests",
+      "source": "The figure counts the test functions of the png-rs crate, which run on every platform of the engine's CI matrix."
+     },
+     {
+      "id": "signature_octets",
+      "label": "Octets of the PNG signature validated",
+      "value": 8,
+      "unit": "of 8",
+      "source": "The figure counts the octets of the PNG signature the engine checks before it frames a chunk."
+     },
+     {
+      "id": "ihdr_fields",
+      "label": "Fields of the IHDR chunk decoded into typed views",
+      "value": 7,
+      "unit": "of 7",
+      "source": "The figure counts the fields of the IHDR chunk the engine decodes: width, height, bit depth, colour type, compression, filter and interlace."
+     },
+     {
+      "id": "typed_views",
+      "label": "Typed views over the chunk stream",
+      "value": 3,
+      "unit": "views",
+      "source": "The figure counts the typed views the engine exposes over a parsed stream: IHDR, the concatenated IDAT payload and the PLTE palette entries."
+     }
+    ]
+   },
+   "corpus": null,
+   "fuzz": {
+    "title": "Fuzzing",
+    "note": "The engine carries no fuzz targets yet; the fuzz slice follows the ancillary chunk views.",
+    "targets": [],
+    "source": "The engine currently runs no fuzz targets, which the empty target list records."
+   }
+  },
+  {
+   "engine": "postscript-rs",
+   "title": "postscript-rs",
+   "repository": "https://github.com/claricle/postscript-rs",
+   "standfirst": "The postscript-rs engine is the Rust native core behind the postscript gem: it tokenizes PostScript source, parses the DSC document header, and carries the operator vocabulary. Its token stream is gated on byte-for-byte parity with the Ruby lexer.",
+   "coverage": {
+    "title": "Tokenizer and vocabulary coverage",
+    "note": "The engine implements the PostScript tokenizer, the DSC header parser and the operator vocabulary lookup; the AST builder, the model and the serializer stay in the Ruby gem. The figures below are counted from its own crates and from the vocabulary it carries.",
+    "figures": [
+     {
+      "id": "tests",
+      "label": "Tests in the engine's own suite",
+      "value": 49,
+      "unit": "tests",
+      "source": "The figure counts the test functions of the postscript-rs crates, which run on every target of the engine's CI matrix."
+     },
+     {
+      "id": "token_kinds",
+      "label": "Token kinds of the PostScript lexer",
+      "value": 12,
+      "unit": "kinds",
+      "source": "The figure counts the variants of the token-kind enum the lexer emits: numbers, operators, names, the array, procedure and dictionary delimiters, strings, hexadecimal strings and DSC lines."
+     },
+     {
+      "id": "operators",
+      "label": "Operators in the vocabulary",
+      "value": 194,
+      "unit": "operators",
+      "source": "The figure counts the operator names in the vocabulary table the engine carries, generated from the postscript gem's data."
+     },
+     {
+      "id": "dsc_header_fields",
+      "label": "Fields of the DSC document header extracted",
+      "value": 9,
+      "unit": "fields",
+      "source": "The figure counts the named fields of the DSC document header the parser extracts: BoundingBox, HiResBoundingBox, Title, Creator, CreationDate, page count, pages, LanguageLevel and EPSF."
+     }
+    ]
+   },
+   "corpus": null,
+   "fuzz": {
+    "title": "Fuzz targets",
+    "note": "A fuzz target feeds generated input to one parse entry point, and the target fails when that entry point panics.",
+    "targets": [
+     "dsc",
+     "tokenize"
+    ],
+    "source": "The dsc and tokenize targets are declared in the fuzz crate of postscript-rs."
+   }
+  },
+  {
    "engine": "vectory-rs",
    "title": "vectory-rs",
    "repository": "https://github.com/claricle/vectory-rs",

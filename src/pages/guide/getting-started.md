@@ -11,12 +11,12 @@ The Ruby libraries of the program are published as gems, and they run on any pla
 Each library installs independently with RubyGems:
 
 ```sh
-gem install vectory
+gem install claricle
 gem install svg_conform
 gem install png_conform
 ```
 
-The `vectory` gem depends on the transformer libraries and provides one command-line tool and one Ruby API over them, which makes it the usual entry point for conversions. The `svg_conform` and `png_conform` gems provide the conformance lenses and install without native components.
+The `claricle` gem depends on the transformer libraries and provides one command-line tool and one Ruby API over them, which makes it the usual entry point for conversions. The `svg_conform` and `png_conform` gems provide the conformance lenses and install without native components.
 
 ## What runs where
 
@@ -24,6 +24,6 @@ The pure Ruby packages, which include the model libraries, the transformer libra
 
 ## The first conversion and the first check
 
-A conversion moves a drawing from one format to another through the transformer libraries, and a conformance check examines a document against the syntax it claims. The interfaces of each library, including the command-line tool of `vectory` and the profile options of the lenses, are documented in their repositories: the [projects page](/projects/) links every one of them.
+A conversion moves a drawing from one format to another through the transformer libraries, and a conformance check examines a document against the syntax it claims. The interfaces of each library, including the command-line tool of `claricle` and the profile options of the lenses, are documented in their repositories: the [projects page](/projects/) links every one of them.
 
 The [models page](/guide/models/) explains what the parsers produce, the [transformers page](/guide/transformers/) explains how conversions are disciplined, and the [lenses page](/guide/lenses/) explains the difference between a document that renders and a document that conforms.

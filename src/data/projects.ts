@@ -1,20 +1,27 @@
 /**
  * The eikogram project register.
  *
- * Every entry here describes a real repository in the claricle or eikogram
- * organization. RubyGems links are only present for gems that are actually
- * published; the Rust engines are GitHub-only while they are in build-out.
+ * The namespace is the final package map: claricle (the hub) · claricle-<format>
+ * (the format models) · eikogram (the vector super-model, the Eikogram Drawing
+ * Model) · eikopixel (the raster super-model, the Eikogram Pixel Model).
+ *
+ * Every entry here describes a real repository in the claricle, eikogram, or
+ * eikopixel organization. Registry links are only present for packages that
+ * are actually published.
  */
 
 export type Role =
-  | 'model'
+  | 'super-model'
+  | 'hub'
+  | 'format-model'
+  | 'binding'
   | 'transformer'
   | 'lens'
   | 'rasterization'
   | 'engine'
   | 'suite';
 
-/** The drawing syntaxes the program works with. VIM is the eikogram vector image model itself. */
+/** The syntaxes the program works with, plus the QR Code symbology. VIM is the eikogram vector image model itself. */
 export type Format =
   | 'WMF'
   | 'EMF'
@@ -28,7 +35,8 @@ export type Format =
   | 'JNG'
   | 'VIM'
   | 'PDF'
-  | 'CGM';
+  | 'CGM'
+  | 'QR';
 
 /**
  * How the project ships its executable code: `pure` runs anywhere its language
@@ -44,7 +52,10 @@ export interface RoleMeta {
 }
 
 export const ROLE_ORDER: Role[] = [
-  'model',
+  'super-model',
+  'hub',
+  'format-model',
+  'binding',
   'transformer',
   'lens',
   'rasterization',
@@ -53,11 +64,29 @@ export const ROLE_ORDER: Role[] = [
 ];
 
 export const ROLE_META: Record<Role, RoleMeta> = {
-  model: {
-    label: 'Models',
+  'super-model': {
+    label: 'Super-models',
+    token: 'violet',
+    description:
+      'Format-free projection models — eikogram, the Eikogram Drawing Model (EKM), for vector drawings, and eikopixel, the Eikogram Pixel Model, for pixel surfaces. Every conversion composes through them.',
+  },
+  hub: {
+    label: 'Hub',
+    token: 'ink',
+    description:
+      'The single entry point over the package map: the claricle façade and CLI, composing the format models through the super-models.',
+  },
+  'format-model': {
+    label: 'Format models',
     token: 'blue',
     description:
       'Typed domain models that make a format programmable — parse the bytes, walk the records, serialize back.',
+  },
+  binding: {
+    label: 'Bindings',
+    token: 'blue',
+    description:
+      'Language bindings that deliver a format engine to another runtime through a native extension — the same Rust core wrapped for Ruby, Python and TypeScript.',
   },
   transformer: {
     label: 'Transformers',
@@ -78,10 +107,10 @@ export const ROLE_META: Record<Role, RoleMeta> = {
       'Project vector drawings onto the pixel surface — explicit fonts, pinned encoders, packaged natives.',
   },
   engine: {
-    label: 'Engines · in build-out',
+    label: 'Engines',
     token: 'ink',
     description:
-      'Rust native cores carrying the per-format models, the eikogram VIM, and the transformers between them.',
+      'Rust native cores carrying the byte-faithful parsers and serializers beneath the format models.',
   },
   suite: {
     label: 'Test suites',
@@ -101,14 +130,75 @@ export interface Project {
   syntaxes: Format[];
   packaging: Packaging;
   github: string;
+  /** The sibling site of the project, where one exists (e.g. eikopixel.org). */
+  site?: string;
   rubygems?: string;
+  /** The crates.io crate name, where the project is a Rust package. */
+  crate?: string;
+  /** The retired name this project carried before the claricle package map. */
+  previousName?: string;
   status: 'released' | 'in-build';
-  language: 'ruby' | 'rust';
+  language: 'ruby' | 'rust' | 'python' | 'typescript';
   featured: boolean;
   order: number;
 }
 
 export const PROJECTS: Project[] = [
+  {
+    id: 'eikogram',
+    name: 'eikogram',
+    title: 'eikogram',
+    tagline: 'The vector super-model: the Eikogram Drawing Model.',
+    description:
+      'The format-free vector super-model — the Eikogram Drawing Model (EKM): canvas, shapes, paths, paint, text, and clip, with the ToDrawing and FromDrawing projection traits and the shared LossReport. Every vector conversion composes through it; it imports nothing format-specific. Published on crates.io as eikogram.',
+    role: 'super-model',
+    syntaxes: ['WMF', 'EMF', 'EMF+', 'PostScript', 'EPS', 'SVG', 'PDF', 'CGM', 'VIM'],
+    packaging: 'native',
+    github: 'https://github.com/claricle/vectory-rs',
+    crate: 'eikogram',
+    previousName: 'vectory-vim',
+    status: 'released',
+    language: 'rust',
+    featured: true,
+    order: 1,
+  },
+  {
+    id: 'eikopixel',
+    name: 'eikopixel',
+    title: 'eikopixel',
+    tagline: 'The raster super-model: the Eikogram Pixel Model.',
+    description:
+      'The format-free raster super-model — the Eikogram Pixel Model: pixel surfaces, palettes, colour spaces, and alpha, with the ToSurface and FromSurface projection traits. The raster peer of eikogram; it imports nothing format-specific. Published on crates.io as eikopixel.',
+    role: 'super-model',
+    syntaxes: ['PNG', 'APNG', 'MNG', 'JNG'],
+    packaging: 'native',
+    github: 'https://github.com/eikopixel',
+    site: 'https://www.eikopixel.org/',
+    crate: 'eikopixel',
+    previousName: 'pixel-surface',
+    status: 'released',
+    language: 'rust',
+    featured: true,
+    order: 2,
+  },
+  {
+    id: 'claricle',
+    name: 'claricle',
+    title: 'claricle',
+    tagline: 'The hub: one API and one CLI over the package map.',
+    description:
+      'The façade and single entry point over the package map: the claricle gem and its command-line tool give one API for detection, inspection, conformance, and conversion, and the claricle hub crate composes the format models through the super-models.',
+    role: 'hub',
+    syntaxes: ['WMF', 'EMF', 'EMF+', 'PostScript', 'EPS', 'SVG', 'PDF', 'CGM', 'PNG', 'APNG', 'MNG', 'JNG'],
+    packaging: 'pure',
+    github: 'https://github.com/claricle/claricle',
+    rubygems: 'https://rubygems.org/gems/claricle',
+    previousName: 'vectory',
+    status: 'released',
+    language: 'ruby',
+    featured: true,
+    order: 3,
+  },
   {
     id: 'emf',
     name: 'emf',
@@ -116,7 +206,7 @@ export const PROJECTS: Project[] = [
     tagline: 'Typed model for WMF, EMF, and EMF+ metafiles.',
     description:
       'Clean-room Ruby parser that reads Microsoft metafile records into an OOP domain model and serializes back to binary — with an optional Rust native backend.',
-    role: 'model',
+    role: 'format-model',
     syntaxes: ['WMF', 'EMF', 'EMF+'],
     packaging: 'hybrid',
     github: 'https://github.com/claricle/emf',
@@ -124,7 +214,7 @@ export const PROJECTS: Project[] = [
     status: 'released',
     language: 'ruby',
     featured: true,
-    order: 1,
+    order: 4,
   },
   {
     id: 'postscript',
@@ -133,7 +223,7 @@ export const PROJECTS: Project[] = [
     tagline: 'Typed model for PostScript and EPS source.',
     description:
       'Pure-Ruby PS/EPS parser with a typed domain model and serializer. The lower layer of postsvg — independently reusable for any tool that reads, writes, or transforms PostScript.',
-    role: 'model',
+    role: 'format-model',
     syntaxes: ['PostScript', 'EPS'],
     packaging: 'pure',
     github: 'https://github.com/claricle/postscript',
@@ -141,7 +231,125 @@ export const PROJECTS: Project[] = [
     status: 'released',
     language: 'ruby',
     featured: false,
-    order: 2,
+    order: 5,
+  },
+  {
+    id: 'cgm',
+    name: 'cgm',
+    title: 'cgm',
+    tagline: 'Typed model for CGM, the ISO/IEC 8632 metafile.',
+    description:
+      'Pure-Ruby reader for the binary encoding of CGM (ISO/IEC 8632-3), the metafile standard underlying the WebCGM profile used for S1000D illustrations. The 116-element catalogue decodes parameters by their 25 kinds and serializes back byte-identically.',
+    role: 'format-model',
+    syntaxes: ['CGM'],
+    packaging: 'pure',
+    github: 'https://github.com/claricle/cgm',
+    rubygems: 'https://rubygems.org/gems/cgm',
+    status: 'released',
+    language: 'ruby',
+    featured: false,
+    order: 6,
+  },
+  {
+    id: 'pdfrb',
+    name: 'pdfrb',
+    title: 'pdfrb',
+    tagline: 'The Arlington-model-driven PDF library, and the pdf-testsuite oracle.',
+    description:
+      'Pure-Ruby PDF library: a byte-level reader, a typed domain model sourced from the Arlington PDF Model tables of ISO 32000-2, and a serializer. It is the reference implementation that pdf-rs ports and the oracle that gates the pdf-testsuite manifest.',
+    role: 'format-model',
+    syntaxes: ['PDF'],
+    packaging: 'pure',
+    github: 'https://github.com/claricle/pdfrb',
+    rubygems: 'https://rubygems.org/gems/pdfrb',
+    status: 'released',
+    language: 'ruby',
+    featured: false,
+    order: 7,
+  },
+  {
+    id: 'claricle-svg',
+    name: 'claricle-svg',
+    title: 'claricle-svg',
+    tagline: 'The SVG format model: parse, walk, serialize, project.',
+    description:
+      'Typed model of Scalable Vector Graphics with an owned serializer, implementing the eikogram ToDrawing and FromDrawing projections. Published on crates.io at 0.2.0 as the first format model of the package map.',
+    role: 'format-model',
+    syntaxes: ['SVG'],
+    packaging: 'native',
+    github: 'https://github.com/claricle/vectory-rs',
+    crate: 'claricle-svg',
+    previousName: 'vectory-rs',
+    status: 'released',
+    language: 'rust',
+    featured: true,
+    order: 8,
+  },
+  {
+    id: 'qr-rs',
+    name: 'qr-rs',
+    title: 'qr-rs',
+    tagline: 'The QR Code model, encoder and decoder.',
+    description:
+      'Clean-room ISO/IEC 18004 QR Code and Micro QR, and ISO/IEC 23941 rMQR, model, encoder and decoder: mode and segment encoding, ECI, FNC1, Structured Append, error correction, mask selection, an explicit QrMatrix model, a model-level decoder, and projections to SVG and PNG. Published on crates.io as claricle-qr.',
+    role: 'format-model',
+    syntaxes: ['QR'],
+    packaging: 'native',
+    github: 'https://github.com/claricle/qr-rs',
+    crate: 'claricle-qr',
+    status: 'released',
+    language: 'rust',
+    featured: false,
+    order: 9,
+  },
+  {
+    id: 'qr-ruby',
+    name: 'claricle-qr',
+    title: 'claricle-qr',
+    tagline: 'Ruby bindings for the QR Code engine.',
+    description:
+      'Ruby bindings for the claricle-qr encoder and decoder via Magnus: the ISO/IEC 18004 QR Code and Micro QR, and ISO/IEC 23941 rMQR, engine published on crates.io, loaded with require "qr".',
+    role: 'binding',
+    syntaxes: ['QR'],
+    packaging: 'native',
+    github: 'https://github.com/claricle/qr-ruby',
+    rubygems: 'https://rubygems.org/gems/claricle-qr',
+    status: 'released',
+    language: 'ruby',
+    featured: false,
+    order: 10,
+  },
+  {
+    id: 'qr-python',
+    name: 'qr-python',
+    title: 'qr-python',
+    tagline: 'Python bindings for the QR Code engine.',
+    description:
+      'Python bindings for the claricle-qr QR Code, Micro QR and rMQR encoder and decoder, built with PyO3 and maturin over the published Rust engine.',
+    role: 'binding',
+    syntaxes: ['QR'],
+    packaging: 'native',
+    github: 'https://github.com/claricle/qr-python',
+    status: 'in-build',
+    language: 'python',
+    featured: false,
+    order: 11,
+  },
+  {
+    id: 'qr-ts',
+    name: 'qr-ts',
+    title: 'qr-ts',
+    tagline: 'TypeScript bindings for the QR Code engine.',
+    description:
+      'TypeScript bindings for the claricle-qr engine via wasm-bindgen, packaged as @claricle/qr over a vendored WebAssembly build of the Rust core.',
+    role: 'binding',
+    syntaxes: ['QR'],
+    packaging: 'native',
+    github: 'https://github.com/claricle/qr-ts',
+    status: 'in-build',
+    language: 'typescript',
+    featured: false,
+    order: 12,
   },
   {
     id: 'emfsvg',
@@ -158,7 +366,7 @@ export const PROJECTS: Project[] = [
     status: 'released',
     language: 'ruby',
     featured: true,
-    order: 3,
+    order: 13,
   },
   {
     id: 'postsvg',
@@ -175,24 +383,7 @@ export const PROJECTS: Project[] = [
     status: 'released',
     language: 'ruby',
     featured: true,
-    order: 4,
-  },
-  {
-    id: 'vectory',
-    name: 'vectory',
-    title: 'vectory',
-    tagline: 'Pairwise conversion across every vector format.',
-    description:
-      'EPS, PS, EMF, and SVG convert pairwise, with PNG output from each. One CLI and one Ruby API over the transformer gems — a publication pipeline moves a single diagram across every format it touches.',
-    role: 'transformer',
-    syntaxes: ['EPS', 'PostScript', 'EMF', 'SVG', 'PNG'],
-    packaging: 'pure',
-    github: 'https://github.com/claricle/vectory',
-    rubygems: 'https://rubygems.org/gems/vectory',
-    status: 'released',
-    language: 'ruby',
-    featured: true,
-    order: 5,
+    order: 14,
   },
   {
     id: 'svg_conform',
@@ -209,7 +400,7 @@ export const PROJECTS: Project[] = [
     status: 'released',
     language: 'ruby',
     featured: true,
-    order: 6,
+    order: 15,
   },
   {
     id: 'png_conform',
@@ -226,7 +417,7 @@ export const PROJECTS: Project[] = [
     status: 'released',
     language: 'ruby',
     featured: false,
-    order: 7,
+    order: 16,
   },
   {
     id: 'lens_core',
@@ -243,7 +434,7 @@ export const PROJECTS: Project[] = [
     status: 'released',
     language: 'ruby',
     featured: false,
-    order: 8,
+    order: 17,
   },
   {
     id: 'svgpng',
@@ -260,7 +451,7 @@ export const PROJECTS: Project[] = [
     status: 'released',
     language: 'ruby',
     featured: true,
-    order: 9,
+    order: 18,
   },
   {
     id: 'emf-rs',
@@ -276,23 +467,7 @@ export const PROJECTS: Project[] = [
     status: 'in-build',
     language: 'rust',
     featured: false,
-    order: 10,
-  },
-  {
-    id: 'vectory-rs',
-    name: 'vectory-rs',
-    title: 'vectory-rs',
-    tagline: 'The SVG model, the eikogram VIM, and the transformers.',
-    description:
-      'Rust engine carrying the SVG model, the eikogram Vector Image Model, and the transformers between models — the native heart of the conversion program.',
-    role: 'engine',
-    syntaxes: ['SVG', 'VIM'],
-    packaging: 'native',
-    github: 'https://github.com/claricle/vectory-rs',
-    status: 'in-build',
-    language: 'rust',
-    featured: false,
-    order: 11,
+    order: 19,
   },
   {
     id: 'pdf-rs',
@@ -300,15 +475,16 @@ export const PROJECTS: Project[] = [
     title: 'pdf-rs',
     tagline: 'The Rust port of pdfrb, the Arlington-driven PDF library.',
     description:
-      'Rust workspace mirroring the pdfrb layers — Source, Model, Serializer — grammar-faithful to the Ruby reference, conforming to the pdf-testsuite oracle manifest.',
+      'Rust workspace mirroring the pdfrb layers — Source, Model, Serializer — grammar-faithful to the Ruby reference, conforming to the pdf-testsuite oracle manifest. Published on crates.io as claricle-pdf.',
     role: 'engine',
     syntaxes: ['PDF'],
     packaging: 'native',
     github: 'https://github.com/claricle/pdf-rs',
-    status: 'in-build',
+    crate: 'claricle-pdf',
+    status: 'released',
     language: 'rust',
     featured: false,
-    order: 12,
+    order: 20,
   },
   {
     id: 'cgm-rs',
@@ -316,15 +492,50 @@ export const PROJECTS: Project[] = [
     title: 'cgm-rs',
     tagline: 'Rust native core for CGM binary framing and precision.',
     description:
-      'Rust engine carrying the ISO/IEC 8632 binary element framing and the precision machinery — the native core behind the cgm gem, conforming to the cgm-testsuite manifest.',
+      'Rust engine carrying the ISO/IEC 8632 binary element framing, the 116-element catalogue and the precision machinery — the native core behind the cgm gem, conforming to the cgm-testsuite manifest. Published on crates.io as claricle-cgm.',
     role: 'engine',
     syntaxes: ['CGM'],
     packaging: 'native',
     github: 'https://github.com/claricle/cgm-rs',
-    status: 'in-build',
+    crate: 'claricle-cgm',
+    status: 'released',
     language: 'rust',
     featured: false,
-    order: 13,
+    order: 21,
+  },
+  {
+    id: 'postscript-rs',
+    name: 'postscript-rs',
+    title: 'postscript-rs',
+    tagline: 'Rust native core for the postscript model.',
+    description:
+      'Rust tokenizer, DSC header parser and operator vocabulary for PostScript source — the native core behind the postscript gem, gated on byte-for-byte token-stream parity with the Ruby lexer. Published on crates.io as claricle-ps.',
+    role: 'engine',
+    syntaxes: ['PostScript', 'EPS'],
+    packaging: 'native',
+    github: 'https://github.com/claricle/postscript-rs',
+    crate: 'claricle-ps',
+    status: 'released',
+    language: 'rust',
+    featured: false,
+    order: 22,
+  },
+  {
+    id: 'png-rs',
+    name: 'png-rs',
+    title: 'png-rs',
+    tagline: 'Rust native core for the PNG chunk model.',
+    description:
+      'Rust core behind the png_conform gem: a PNG signature and chunk walk with CRC-32 verification, typed IHDR, IDAT and PLTE views, and a byte-identical round trip. Published on crates.io as claricle-png.',
+    role: 'engine',
+    syntaxes: ['PNG'],
+    packaging: 'native',
+    github: 'https://github.com/claricle/png-rs',
+    crate: 'claricle-png',
+    status: 'released',
+    language: 'rust',
+    featured: false,
+    order: 23,
   },
   {
     id: 'pdf-testsuite',
@@ -340,7 +551,7 @@ export const PROJECTS: Project[] = [
     status: 'released',
     language: 'ruby',
     featured: false,
-    order: 14,
+    order: 24,
   },
   {
     id: 'emf-testsuite',
@@ -356,7 +567,7 @@ export const PROJECTS: Project[] = [
     status: 'released',
     language: 'ruby',
     featured: false,
-    order: 15,
+    order: 25,
   },
   {
     id: 'cgm-testsuite',
@@ -372,23 +583,24 @@ export const PROJECTS: Project[] = [
     status: 'released',
     language: 'ruby',
     featured: false,
-    order: 16,
+    order: 26,
   },
   {
-    id: 'vectory-testsuite',
-    name: 'vectory-testsuite',
-    title: 'vectory-testsuite',
-    tagline: 'The shared SVG corpus, gated by the vectory-rs oracle.',
+    id: 'claricle-svg-testsuite',
+    name: 'claricle-svg-testsuite',
+    title: 'claricle-svg-testsuite',
+    tagline: 'The shared SVG corpus, gated by the claricle-svg oracle.',
     description:
-      'Cross-platform, cross-language SVG suite: grammar, transform, and structure fixtures with the vectory-rs measured-receipts manifest.',
+      'Cross-platform, cross-language SVG suite: grammar, transform, and structure fixtures with the claricle-svg measured-receipts manifest.',
     role: 'suite',
     syntaxes: ['SVG'],
     packaging: 'pure',
     github: 'https://github.com/claricle/vectory-testsuite',
+    previousName: 'vectory-testsuite',
     status: 'released',
     language: 'ruby',
     featured: false,
-    order: 17,
+    order: 27,
   },
 ];
 

@@ -3,7 +3,7 @@ import BaseLayout from '../components/BaseLayout.astro';
 import { PROJECTS, ROLE_ORDER, ROLE_META, type Format, type Role } from '../data/projects';
 
 const FORMATS: Format[] = [
-  'WMF', 'EMF', 'EMF+', 'PostScript', 'EPS', 'SVG', 'PNG', 'APNG', 'MNG', 'JNG', 'VIM',
+  'WMF', 'EMF', 'EMF+', 'PostScript', 'EPS', 'SVG', 'PNG', 'APNG', 'MNG', 'JNG', 'PDF', 'CGM', 'QR', 'VIM',
 ];
 
 const FORMAT_TOKEN: Partial<Record<Format, string>> = {
@@ -32,15 +32,19 @@ const rows = FORMATS.map((format) => ({
 const PILLARS = [
   {
     label: 'Model',
-    body: 'The internal vector image model (VIM) is a typed, walkable and serializable representation of a drawing that is independent of any serialization format. The model libraries parse the Windows Metafile family and the PostScript family into typed object trees, and every other capability of the program, including conversion, conformance and rasterization, operates on those models rather than on bytes.',
+    body: 'The vector super-model, the Eikogram Drawing Model (EKM), is a typed, walkable and serializable representation of a drawing that is independent of any serialization format; its raster peer, eikopixel, is the Eikogram Pixel Model. The model libraries parse the Windows Metafile family, the PostScript family, CGM and PDF into typed object trees, and every other capability of the program, including conversion, conformance and rasterization, operates on those models rather than on bytes.',
   },
   {
     label: 'Runtimes',
-    body: 'The runtimes generate the images. The Ruby libraries run on any platform that provides a Ruby interpreter. The performance-critical paths ship as compiled components: the emf model carries an optional Rust backend, svgpng packages a native renderer per platform, and the Rust engines emf-rs and vectory-rs carry the metafile parser and the conversion core.',
+    body: 'The runtimes generate the images. The Ruby libraries run on any platform that provides a Ruby interpreter. The performance-critical paths ship as compiled components: the emf model carries an optional Rust backend, svgpng packages a native renderer per platform, and the Rust engines emf-rs, pdf-rs, cgm-rs, postscript-rs and png-rs carry the metafile, PDF, CGM, PostScript and PNG parsers. The format models claricle-svg and qr-rs are published on crates.io, and the QR engine also has Ruby, Python and TypeScript bindings.',
+  },
+  {
+    label: 'Parser safety',
+    body: 'Fuzz testing covers emf-rs record parsing, the postscript parser, postsvg conversion, svg_conform validation and png_conform chunk walking. Their hostile-input safety contract is no panics, typed errors only and bounded memory. Rejected input is reported as a typed error or diagnostic, and parser limits bound resource use.',
   },
   {
     label: 'Syntaxes',
-    body: 'The program reads and writes the Windows Metafile family (WMF, EMF and EMF+), PostScript and EPS, and Scalable Vector Graphics (SVG), and it renders SVG onto the pixel surface as Portable Network Graphics (PNG). The conformance lenses validate SVG profiles and check PNG files down to the chunk, including the APNG, MNG and JNG extensions. The matrix below states, for each syntax and each capability, which project of the register provides it.',
+    body: 'The program reads and writes the Windows Metafile family (WMF, EMF and EMF+), PostScript and EPS, Scalable Vector Graphics (SVG), the binary encoding of the Computer Graphics Metafile (CGM, ISO/IEC 8632), the standard underlying the WebCGM profile used for S1000D technical illustrations, and the PDF document format. The CGM model parses a metafile into typed elements and serializes it back without change; conversion of CGM to the other syntaxes is not yet provided. The program renders SVG onto the pixel surface as Portable Network Graphics (PNG). The conformance lenses validate SVG profiles and check PNG files down to the chunk, including the APNG, MNG and JNG extensions. The QR Code engine encodes and decodes QR Code, Micro QR (ISO/IEC 18004) and rMQR (ISO/IEC 23941) symbols through an explicit QrMatrix model. The matrix below states, for each syntax and each capability, which project of the register provides it.',
   },
 ];
 ---
@@ -114,7 +118,7 @@ const PILLARS = [
     <ul class="legend">
       <li><strong>Pure Ruby</strong> runs on any platform that provides a Ruby interpreter.</li>
       <li><strong>Hybrid</strong> carries an optional compiled backend, which ships as per-platform packages.</li>
-      <li><strong>Native</strong> ships a compiled component as per-platform packages; the engines are registered as in-build in the project index.</li>
+      <li><strong>Native</strong> ships a compiled component as per-platform packages.</li>
     </ul>
     <p class="matrix-more">
       The full register, with status and links for every project, is on the
@@ -135,6 +139,10 @@ const PILLARS = [
       organization on GitHub, and the
       <a href="https://github.com/eikogram" rel="noopener" target="_blank">eikogram</a>
       organization carries the engines, the conformance program and this site.
+      The raster super-model is the sibling project in the
+      <a href="https://github.com/eikopixel" rel="noopener" target="_blank">eikopixel</a>
+      organization, with its own site at
+      <a href="https://www.eikopixel.org/" rel="noopener" target="_blank">eikopixel.org</a>.
     </p>
     <div class="h-card">
       <img class="u-logo" src="/favicon.svg" width="26" height="26" alt="" />

@@ -1,0 +1,36 @@
+{
+  "input": "figure.emf",
+  "outputs": [
+    {
+      "path": "./figure.svg",
+      "format": "svg",
+      "sha256": "7bfcf3ff31d055a7e4a001e36a1555c08d7ab5a657ae62ae00f3e792ffaea765",
+      "conformance": {
+        "profile": "base",
+        "validator_version": "0.2.13",
+        "status": "fail",
+        "findings_count": 2
+      }
+    },
+    {
+      "path": "./figure.eps",
+      "format": "eps",
+      "sha256": "02e51d77f66da6a82faee44e2b3da7366405af22e460012b4364051202a55efd",
+      "conformance": {
+        "status": "unchecked",
+        "reason": "no EPS/PS conformance basis exists (claricle D22)"
+      }
+    },
+    {
+      "path": "./figure.png",
+      "format": "png",
+      "sha256": "ea30637b321f59c1a8e277a9487005db475c5b9692086f655be7150907688b15",
+      "conformance": {
+        "profile": "strict",
+        "validator_version": "0.1.9",
+        "status": "pass",
+        "findings_count": 0
+      }
+    }
+  ]
+}
