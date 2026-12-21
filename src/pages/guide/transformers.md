@@ -14,9 +14,9 @@ The `emfsvg` library converts between Enhanced Metafile (EMF) and SVG in both di
 
 The `postsvg` library converts between PostScript, EPS and SVG in both directions without Ghostscript or any other external interpreter. Its design rests on a single typed program model: whether the source was parsed from PostScript or constructed from SVG, the same model results, and a round trip returns the drawing to the state in which it started.
 
-## vectory: the pipeline surface
+## claricle: the hub surface
 
-The `vectory` library binds the transformer libraries into one surface. It converts EPS, PS, EMF and SVG pairwise and emits PNG output from each, through one command-line tool and one Ruby API. Its purpose is the publication workflow, in which a single figure enters the pipeline in whatever format it arrived and leaves in every format the publication touches.
+The `claricle` library binds the transformer libraries into one surface. It detects the format of a file from its bytes, inspects and checks it, and converts SVG, EMF, EPS and PS pairwise, through one command-line tool and one Ruby API. Its purpose is the publication workflow, in which a single figure enters the pipeline in whatever format it arrived and leaves in every format the publication touches.
 
 ## Conversion discipline
 
