@@ -3,7 +3,7 @@
  * ModelFlow — the signature element.
  *
  * The package map as a diagram: the claricle hub sits at the center; the
- * format models (claricle-emf, claricle-svg, claricle-png / claricle-dib)
+ * format models (eikogram-emf, eikogram-svg, eikopixel-png / eikopixel-dib)
  * hang off it as peers, each projecting through a super-model — eikogram,
  * the Eikogram Drawing Model (EKM) for vector drawings, and eikopixel, the
  * Eikogram Pixel Model for raster drawings. Connector dashes march under
@@ -34,8 +34,8 @@
       <title id="flow-title">The claricle model flow</title>
       <desc id="flow-desc">
         The claricle hub sits at the center with the eikogram vector
-        super-model. The claricle-emf, claricle-svg, and claricle-png /
-        claricle-dib format models each connect to it by projection. A
+        super-model. The eikogram-emf, eikogram-svg, and eikopixel-png /
+        eikopixel-dib format models each connect to it by projection. A
         rasterization trace leads from the raster format models to eikopixel,
         the raster super-model, where the drawing becomes pixels.
       </desc>
@@ -93,10 +93,10 @@
         <text class="wire-label label-raster" x="460" y="436">rasterization</text>
       </g>
 
-      <!-- claricle-emf format model node -->
+      <!-- eikogram-emf format model node -->
       <g class="node node-emf">
         <rect x="60" y="70" width="160" height="84" rx="12"></rect>
-        <text class="node-title" x="140" y="106">claricle-emf</text>
+        <text class="node-title" x="140" y="106">eikogram-emf</text>
         <text class="node-sub" x="140" y="126">metafile model</text>
         <g class="node-glyph">
           <line x1="104" y1="138" x2="132" y2="138"></line>
@@ -105,19 +105,19 @@
         </g>
       </g>
 
-      <!-- claricle-svg format model node -->
+      <!-- eikogram-svg format model node -->
       <g class="node node-svg">
         <rect x="700" y="70" width="160" height="84" rx="12"></rect>
-        <text class="node-title" x="780" y="104">claricle-svg</text>
+        <text class="node-title" x="780" y="104">eikogram-svg</text>
         <text class="node-sub" x="780" y="123">one serialization</text>
         <text class="node-sub" x="780" y="137">among several</text>
       </g>
 
-      <!-- claricle-png / claricle-dib format model node -->
+      <!-- eikopixel-png / eikopixel-dib format model node -->
       <g class="node node-png">
         <rect x="60" y="320" width="160" height="84" rx="12"></rect>
-        <text class="node-title" x="140" y="350">claricle-png</text>
-        <text class="node-sub" x="140" y="368">with claricle-dib</text>
+        <text class="node-title" x="140" y="350">eikopixel-png</text>
+        <text class="node-sub" x="140" y="368">with eikopixel-dib</text>
         <g class="node-glyph">
           <line x1="104" y1="386" x2="168" y2="386"></line>
           <line x1="112" y1="393" x2="160" y2="393"></line>
@@ -153,7 +153,7 @@
     </svg>
     <figcaption class="flow-caption">
       Conversions compose <strong>through a super-model</strong> &mdash;
-      <code>claricle-svg</code> and <code>claricle-emf</code> project through
+      <code>eikogram-svg</code> and <code>eikogram-emf</code> project through
       <code>eikogram</code>, the raster format models through
       <code>eikopixel</code>, and the <code>claricle</code> hub exposes the
       result as one API and one CLI. The lenses check every model against the

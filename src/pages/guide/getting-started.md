@@ -12,15 +12,15 @@ Each library installs independently with RubyGems:
 
 ```sh
 gem install claricle
-gem install svg_conform
-gem install png_conform
+gem install eikogram-svg-conform
+gem install eikopixel-png-conform
 ```
 
-The `claricle` gem depends on the transformer libraries and provides one command-line tool and one Ruby API over them, which makes it the usual entry point for conversions. The `svg_conform` and `png_conform` gems provide the conformance lenses and install without native components.
+The `claricle` gem depends on the transformer libraries and provides one command-line tool and one Ruby API over them, which makes it the usual entry point for conversions. The `eikogram-svg-conform` and `eikopixel-png-conform` gems provide the conformance lenses and install without native components.
 
 ## What runs where
 
-The pure Ruby packages, which include the model libraries, the transformer libraries and the lenses, run wherever a Ruby runtime exists. The `svgpng` renderer and the `emf` model's optional backend carry compiled components, and those components are packaged per platform; the packaging is part of the deliverable rather than a build step left to the reader.
+The pure Ruby packages, which include the model libraries, the transformer libraries and the lenses, run wherever a Ruby runtime exists. The `svgpng` renderer and the `eikogram-emf` model's optional backend carry compiled components, and those components are packaged per platform; the packaging is part of the deliverable rather than a build step left to the reader.
 
 ## The first conversion and the first check
 
