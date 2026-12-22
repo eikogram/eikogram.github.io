@@ -28,7 +28,7 @@ The `png-rs` engine carries the PNG signature and chunk walk with CRC-32 verific
 
 ## eikogram-svg and eikomatrix-qr: the Rust format models
 
-`eikogram-svg` is the published face of the SVG engine in eikogram-svg-rs: the SVG model, and the eikogram Vector Image Model (VIM) with its transformers, under the `vim` module. `qr-rs` carries the QR Code model, encoder and decoder — ISO/IEC 18004 QR Code and Micro QR, and ISO/IEC 23941 rMQR — and is published as `eikomatrix-qr`, with bindings for Ruby (the `eikomatrix-qr` gem), Python and TypeScript.
+`eikogram-svg` is the published face of the SVG engine in eikogram-svg: the SVG model, and the eikogram Vector Image Model (VIM) with its transformers, under the `vim` module. `qr-rs` carries the QR Code model, encoder and decoder — ISO/IEC 18004 QR Code and Micro QR, and ISO/IEC 23941 rMQR — and is published as `eikomatrix-qr`, with bindings for Ruby (the `eikomatrix-qr` gem), Python and TypeScript.
 
 ## Platforms and packaging
 
