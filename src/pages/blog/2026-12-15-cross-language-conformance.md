@@ -29,7 +29,7 @@ The EMF suite, eikogram/eikogram-emf-testsuite, takes them from the emf-rs engin
 
 The CGM suite, eikogram/eikogram-cgm-testsuite, takes its expectations from construction. The Computer Graphics Metafile (CGM) binary encoding defines its element framing exactly, so the generator writes each fixture byte by byte from the framing rules and records the element count that a conforming framer must produce; the three truncated fixtures in the corpus must be rejected with typed errors rather than guessed at.
 
-The SVG suite, eikogram/eikogram-svg-testsuite, takes them from the eikogram-svg-rs engine, whose measured receipts over its corpus — parse outcome, serialization idempotence, and the loss-ledger entries that its Vector Image Model conversion reports — become the manifest that the eikogram-svg gem and any other consumer must match.
+The SVG suite, eikogram/eikogram-svg-testsuite, takes them from the eikogram-svg engine, whose measured receipts over its corpus — parse outcome, serialization idempotence, and the loss-ledger entries that its Vector Image Model conversion reports — become the manifest that the eikogram-svg gem and any other consumer must match.
 
 ## What conformance means now
 
