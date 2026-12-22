@@ -5,7 +5,7 @@
   {
    "engine": "cgm-rs",
    "title": "cgm-rs",
-   "repository": "https://github.com/eikogram/eikogram-cgm-rs",
+   "repository": "https://github.com/eikogram/eikogram-cgm",
    "standfirst": "The cgm-rs engine is the Rust native core for the CGM binary encoding (ISO/IEC 8632). It carries the element framing and the precision machinery \u2014 the header decode, the long-form escape, the pad octet rule, and the big-endian parameter readers at switchable precision.",
    "coverage": {
     "title": "Framing and precision coverage",
@@ -78,7 +78,7 @@
   {
    "engine": "emf-rs",
    "title": "emf-rs",
-   "repository": "https://github.com/eikogram/eikogram-emf-rs",
+   "repository": "https://github.com/eikogram/eikogram-emf",
    "standfirst": "The emf-rs engine is the Rust native core behind the eikogram-emf model. It parses EMF, EMF+ and WMF documents into typed records, and it serializes every document back to the bytes it was parsed from.",
    "coverage": {
     "title": "Typed record types",
@@ -123,28 +123,28 @@
       "label": "Files in the committed corpus",
       "value": 47,
       "unit": "files",
-      "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and eikogram-svg-rs main; the emission runs in CI on every receipt-relevant push."
+      "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and eikogram-svg main; the emission runs in CI on every receipt-relevant push."
      },
      {
       "id": "parsed_ok",
       "label": "Files the engine parsed",
       "value": 24,
       "unit": "files",
-      "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and eikogram-svg-rs main; the emission runs in CI on every receipt-relevant push."
+      "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and eikogram-svg main; the emission runs in CI on every receipt-relevant push."
      },
      {
       "id": "rejected_typed",
       "label": "Files the engine rejected",
       "value": 23,
       "unit": "files",
-      "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and eikogram-svg-rs main; the emission runs in CI on every receipt-relevant push. The rejection causes are typed: 8 unexpected ends, 6 invalid headers, 3 bad signatures, 3 invalid record sizes, 2 missing EOF markers, 1 misaligned size."
+      "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and eikogram-svg main; the emission runs in CI on every receipt-relevant push. The rejection causes are typed: 8 unexpected ends, 6 invalid headers, 3 bad signatures, 3 invalid record sizes, 2 missing EOF markers, 1 misaligned size."
      },
      {
       "id": "round_trip_byte_identical",
       "label": "Round trips that returned the input bytes",
       "value": 24,
       "unit": "files",
-      "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and eikogram-svg-rs main; the emission runs in CI on every receipt-relevant push."
+      "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and eikogram-svg main; the emission runs in CI on every receipt-relevant push."
      }
     ]
    },
@@ -160,7 +160,7 @@
   {
    "engine": "pdf-rs",
    "title": "pdf-rs",
-   "repository": "https://github.com/eikogram/eikogram-pdf-rs",
+   "repository": "https://github.com/eikogram/eikogram-pdf",
    "standfirst": "The pdf-rs engine is the Rust port of eikogram-pdf, the pure-Ruby Arlington-driven PDF library. It mirrors the eikogram-pdf layers \u2014 Source, Model, Serializer \u2014 grammar-faithful to the Ruby reference, and it conforms to the shared eikogram-pdf-testsuite corpus that the eikogram-pdf oracle gates.",
    "coverage": {
     "title": "Grammar and structure coverage",
@@ -226,7 +226,7 @@
   {
    "engine": "png-rs",
    "title": "png-rs",
-   "repository": "https://github.com/eikopixel/eikopixel-png-rs",
+   "repository": "https://github.com/eikopixel/eikopixel-png",
    "standfirst": "The png-rs engine is the Rust native core for the PNG chunk model — the Rust backing of the eikopixel-png-conform gem. It checks the eight-octet signature, reads every chunk with its CRC-32, decodes typed IHDR, IDAT and PLTE views, and round-trips the parsed stream byte for byte.",
    "coverage": {
     "title": "Chunk model coverage",
@@ -273,7 +273,7 @@
   {
    "engine": "postscript-rs",
    "title": "postscript-rs",
-   "repository": "https://github.com/eikogram/eikogram-postscript-rs",
+   "repository": "https://github.com/eikogram/eikogram-postscript",
    "standfirst": "The postscript-rs engine is the Rust native core behind the eikogram-postscript gem: it tokenizes PostScript source, parses the DSC document header, and carries the operator vocabulary. Its token stream is gated on byte-for-byte parity with the Ruby lexer.",
    "coverage": {
     "title": "Tokenizer and vocabulary coverage",
@@ -323,7 +323,7 @@
   {
    "engine": "vectory-rs",
    "title": "vectory-rs",
-   "repository": "https://github.com/eikogram/eikogram-svg-rs",
+   "repository": "https://github.com/eikogram/eikogram-svg",
    "standfirst": "The vectory-rs engine carries the SVG model, the eikogram Vector Image Model (VIM) and the transformers between models. Its coverage is counted over the grammar it implements and over the tests its own crates carry.",
    "coverage": {
     "title": "Grammar and model coverage",
@@ -368,42 +368,42 @@
       "label": "Fixture documents",
       "value": 12,
       "unit": "files",
-      "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and eikogram-svg-rs main; the emission runs in CI on every receipt-relevant push."
+      "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and eikogram-svg main; the emission runs in CI on every receipt-relevant push."
      },
      {
       "id": "parsed_ok",
       "label": "Documents the engine parsed",
       "value": 9,
       "unit": "files",
-      "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and eikogram-svg-rs main; the emission runs in CI on every receipt-relevant push."
+      "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and eikogram-svg main; the emission runs in CI on every receipt-relevant push."
      },
      {
       "id": "serialize_idempotent",
       "label": "Serializations that are idempotent",
       "value": 9,
       "unit": "of 9 parsed",
-      "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and eikogram-svg-rs main; the emission runs in CI on every receipt-relevant push."
+      "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and eikogram-svg main; the emission runs in CI on every receipt-relevant push."
      },
      {
       "id": "vim_round_trip_identical",
       "label": "VIM round trips that returned identical models",
       "value": 8,
       "unit": "of 8 converted",
-      "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and eikogram-svg-rs main; the emission runs in CI on every receipt-relevant push."
+      "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and eikogram-svg main; the emission runs in CI on every receipt-relevant push."
      },
      {
       "id": "losses_reported",
       "label": "Loss entries the ledger reported",
       "value": 16,
       "unit": "entries",
-      "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and eikogram-svg-rs main; the emission runs in CI on every receipt-relevant push. Every approximated or dropped construct is a typed ledger entry; nothing is silently lost."
+      "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and eikogram-svg main; the emission runs in CI on every receipt-relevant push. Every approximated or dropped construct is a typed ledger entry; nothing is silently lost."
      },
      {
       "id": "rejected_typed",
       "label": "Malformed documents rejected",
       "value": 3,
       "unit": "files",
-      "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and eikogram-svg-rs main; the emission runs in CI on every receipt-relevant push. The causes are typed: path grammar, transform grammar and XML structure, one each."
+      "source": "Measured by the engine's receipts emission (cargo run --example receipts), reproduced on 2026-12-14 against emf-rs and eikogram-svg main; the emission runs in CI on every receipt-relevant push. The causes are typed: path grammar, transform grammar and XML structure, one each."
      }
     ]
    },
