@@ -25,7 +25,7 @@ describe('site sanity', () => {
       for (const engine of receipts.engines.filter((entry) => entry.fuzz.targets.length === 0)) {
         expect(safety, `${engine.engine} has no recorded fuzz targets`).not.toContain(engine.engine);
       }
-      for (const parser of ['emf-rs', 'eikogram-postscript', 'eikogram-postsvg', 'eikogram-svg-conform', 'eikopixel-png-conform']) {
+      for (const parser of ['emf-rs', 'eikogram-postscript', 'eikogram-postsvg', 'eikogram-svg-conform', 'eikopixel-png']) {
         expect(safety).toContain(parser);
       }
       for (const guarantee of ['no panics', 'typed errors only', 'bounded memory']) {
@@ -84,7 +84,7 @@ describe('site sanity', () => {
       'eikogram-emfsvg',
       'eikogram-postsvg',
       'eikogram-svg-conform',
-      'eikopixel-png-conform',
+      'eikopixel-png',
       'svgpng',
     ]) {
       expect(names, `${required} missing from the register`).toContain(required);
