@@ -21,14 +21,16 @@ const fileUrl = (path: string) => `${FIGURE_PIPELINE_BASE}${path.replace(/^\.\//
   <h2>From document to figure</h2>
   <p>
     The AsciiDoc source used by Asciidoctor or Metanorma refers to an EMF image.
-    <code>eikogram-svg</code> handles the figure conversion: the HTML target receives SVG, and the
+    <code>claricle</code> handles the figure conversion: the HTML target receives SVG, and the
     print target receives EPS and PNG. The document processor incorporates the
     appropriate output into the publication. The receipt belongs to these figure
-    files; it does not validate the surrounding document.
+    files; it does not validate the surrounding document. The recorded run
+    predates claricle 0.3.0, when the conversion surface was the
+    <code>eikogram-svg</code> gem; its source records that commit.
   </p>
   <p>
-    <code>eikogram-svg</code> checks SVG with the <code>eikogram-svg-conform</code> base profile and PNG with
-    the <code>eikopixel-png-conform</code> strict profile. EPS has no conformance verdict.
+    <code>claricle</code> checks SVG with the <code>eikogram-svg-conform</code> base profile and PNG with
+    the <code>eikopixel-png</code> strict profile. EPS has no conformance verdict.
     PNG output containing text requires explicit fonts through the Ruby API;
     this text-free drawing works with the empty font defaults.
   </p>

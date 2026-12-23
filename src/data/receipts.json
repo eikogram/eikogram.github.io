@@ -227,7 +227,7 @@
    "engine": "png-rs",
    "title": "png-rs",
    "repository": "https://github.com/eikopixel/eikopixel-png",
-   "standfirst": "The png-rs engine is the Rust native core for the PNG chunk model — the Rust backing of the eikopixel-png-conform gem. It checks the eight-octet signature, reads every chunk with its CRC-32, decodes typed IHDR, IDAT and PLTE views, and round-trips the parsed stream byte for byte.",
+   "standfirst": "The png-rs engine is the Rust native core for the PNG chunk model — the Rust backing of the eikopixel-png gem. It checks the eight-octet signature, reads every chunk with its CRC-32, decodes typed IHDR, IDAT and PLTE views, and round-trips the parsed stream byte for byte.",
    "coverage": {
     "title": "Chunk model coverage",
     "note": "The engine implements the signature check, the chunk walk with CRC-32 verification, and the typed IHDR, IDAT and PLTE views. The zlib stream validation and the ancillary chunk views are not implemented yet. The figures below are counted from its own crate.",
@@ -321,10 +321,10 @@
    }
   },
   {
-   "engine": "vectory-rs",
-   "title": "vectory-rs",
+   "engine": "eikogram-svg",
+   "title": "eikogram-svg",
    "repository": "https://github.com/eikogram/eikogram-svg",
-   "standfirst": "The vectory-rs engine carries the SVG model, the eikogram Vector Image Model (VIM) and the transformers between models. Its coverage is counted over the grammar it implements and over the tests its own crates carry.",
+   "standfirst": "The eikogram-svg engine carries the SVG model, the eikogram Vector Image Model (VIM) and the transformers between models. Its coverage is counted over the grammar it implements and over the tests its own crates carry.",
    "coverage": {
     "title": "Grammar and model coverage",
     "note": "The engine implements the whole of the SVG path grammar rather than a subset of it, and the figures below are counted from its own crates.",
@@ -334,21 +334,21 @@
       "label": "Command letters of the SVG path grammar",
       "value": 20,
       "unit": "of 20",
-      "source": "The figure counts the command letters of SVG 1.1 section 8.3 and SVG 2 section 9.5, all of which the vectory-rs path grammar implements."
+      "source": "The figure counts the command letters of SVG 1.1 section 8.3 and SVG 2 section 9.5, all of which the eikogram-svg path grammar implements."
      },
      {
       "id": "named_colors",
       "label": "CSS named colors in the color table",
       "value": 148,
       "unit": "colors",
-      "source": "The figure counts the entries of the named color table that the vectory-rs model resolves paint against."
+      "source": "The figure counts the entries of the named color table that the eikogram-svg model resolves paint against."
      },
      {
       "id": "tests",
       "label": "Tests in the engine's own suite",
       "value": 119,
       "unit": "tests",
-      "source": "The figure counts the test functions of the vectory-rs crates, which run on every platform of the engine's CI matrix."
+      "source": "The figure counts the test functions of the eikogram-svg crates, which run on every platform of the engine's CI matrix."
      },
      {
       "id": "svg_elements_typed",
@@ -414,7 +414,7 @@
      "parse_path",
      "parse_svg"
     ],
-    "source": "The parse_path and parse_svg targets are declared in the fuzz crate of vectory-rs."
+    "source": "The parse_path and parse_svg targets are declared in the fuzz crate of eikogram-svg."
    }
   }
  ]
