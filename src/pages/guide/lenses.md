@@ -10,9 +10,9 @@ The program draws a firm line between rendering and conformance, and the lens li
 
 The `eikogram-svg-conform` lens validates an SVG document against a profile of requirements and remediates the violations that it finds. The operative profile lives with the consumer of the library, because the requirements that matter depend on the receiving system. The diagnostics are compatible with SVGCheck, so findings can be compared against an established reference.
 
-## eikopixel-png-conform: PNG conformance to the chunk
+## eikopixel-png: PNG conformance to the chunk
 
-The `eikopixel-png-conform` lens validates PNG files down to the chunk. It carries 47 chunk validators across the PNG, APNG, MNG and JNG subformats, it checks cyclic-redundancy codes and chunk-ordering rules, and it operates under six profiles with output compatible with pngcheck.
+The `eikopixel-png` lens validates PNG files down to the chunk. It carries 47 chunk validators across the PNG, APNG, MNG and JNG subformats, it checks cyclic-redundancy codes and chunk-ordering rules, and it operates under six profiles with output compatible with pngcheck.
 
 ## lens_core: shared diagnostics
 
