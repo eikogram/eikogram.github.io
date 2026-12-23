@@ -15,13 +15,12 @@ describe('project register', () => {
     }
   });
 
-  it('every rubygems link points at rubygems.org', () => {
-    // A renamed gem links its still-published RubyGems page until the renamed
-    // gem is republished, so the link is checked against the registry, not the
-    // register name.
+  it('every rubygems link points at rubygems.org under the register name', () => {
+    // Every renamed gem has been republished under its eikogram-style name, so
+    // the RubyGems link names the register entry.
     for (const p of PROJECTS) {
       if (!p.rubygems) continue;
-      expect(p.rubygems).toMatch(/^https:\/\/rubygems\.org\/gems\/[a-z0-9_-]+$/);
+      expect(p.rubygems).toBe(`https://rubygems.org/gems/${p.name}`);
     }
   });
 

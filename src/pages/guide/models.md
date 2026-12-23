@@ -12,7 +12,7 @@ The `eikogram-emf` library is a clean-room Ruby parser that reads Microsoft meta
 
 ## eikogram-postscript: PostScript and EPS
 
-The `eikogram-postscript` library is a pure-Ruby parser with a typed domain model and serializer for PostScript and Encapsulated PostScript (EPS). It produces the typed program model that the `eikogram-postsvg` transformer consumes, and it is independently reusable by any tool that reads, writes, or transforms PostScript.
+The `eikogram-postscript` library is a pure-Ruby parser with a typed domain model and serializer for PostScript and Encapsulated PostScript (EPS). It produces the typed program model that the claricle PostScript transformer consumes, and it is independently reusable by any tool that reads, writes, or transforms PostScript.
 
 ## eikogram-cgm: the CGM metafile
 

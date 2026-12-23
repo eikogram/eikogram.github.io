@@ -16,8 +16,8 @@ The program assigns every project exactly one role. The super-models hold the fo
 | Hub | One API and CLI over the package map | claricle |
 | Format model | Typed, walkable, serializable representations of formats | eikogram-emf, eikogram-postscript, eikogram-cgm, eikogram-pdf, eikogram-svg, qr-rs |
 | Binding | Native-extension bindings over an engine | eikomatrix-qr, qr-python, qr-ts |
-| Transformer | Conversion from one model to another | eikogram-emfsvg, eikogram-postsvg |
-| Lens | Conformance views and diagnostics | eikogram-svg-conform, eikopixel-png-conform, lens_core |
+| Transformer | Conversion from one model to another | eikogram-emfsvg, eikogram-postsvg (absorbed into claricle 0.3.0) |
+| Lens | Conformance views and diagnostics | eikogram-svg-conform, eikopixel-png, lens_core |
 | Rasterization | Deterministic projection onto pixels | svgpng |
 | Engine | Rust native cores beneath the format models | emf-rs, pdf-rs, cgm-rs, postscript-rs, png-rs |
 | Test suite | Shared corpus and oracle manifest per format family | eikogram-pdf-testsuite, eikogram-emf-testsuite, eikogram-cgm-testsuite, eikogram-svg-testsuite |
@@ -26,4 +26,4 @@ The program assigns every project exactly one role. The super-models hold the fo
 
 The getting-started page covers installation and the first conversion. Readers who want the conversion model itself begin with the models page; readers who validate documents begin with the lenses page. The complete register, with status and links for every project, is on the [projects page](/projects/).
 
-The [document pipeline](/guide/document-pipeline/) follows one EMF figure from an Asciidoctor or Metanorma source document through eikogram-svg to SVG, EPS and PNG, with the emitted files and their conformance receipts together.
+The [document pipeline](/guide/document-pipeline/) follows one EMF figure from an Asciidoctor or Metanorma source document through claricle to SVG, EPS and PNG, with the emitted files and their conformance receipts together.

@@ -17,7 +17,7 @@ image::figure.emf[Square connected to a circle]
 
 The receipt records SHA-256 hashes of the emitted bytes.
 It also records validator versions and finding counts for SVG and PNG.
-PNG passed the `eikopixel-png-conform` strict profile.
+PNG passed the `eikopixel-png` strict profile.
 
 SVG failed the `eikogram-svg-conform` 0.2.13 base profile.
 The link:https://github.com/eikogram/eikogram-emfsvg[eikogram-emfsvg] 0.1.5 converter omitted
@@ -40,7 +40,8 @@ this diagram needs none.
 
 Generated with eikogram-svg branch commit
 `615950aad0b17fec0973c308747c6bf5dd66185f` (version `0.13.6`, including
-the publish CLI). Use that checkout's `lib` directory on `RUBYLIB` and
+the publish CLI; the executable was named `vectory` before the 0.13.8
+rename). Use that checkout's `lib` directory on `RUBYLIB` and
 its `exe` directory on `PATH`, with its dependencies installed via
 `bundle install`. Set `BUNDLE_GEMFILE` to that checkout's `Gemfile`.
 From this example directory, run:

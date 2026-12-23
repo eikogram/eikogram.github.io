@@ -24,7 +24,7 @@ The `postscript-rs` engine carries the PostScript tokenizer, the DSC header pars
 
 ## png-rs: the PNG chunk core
 
-The `png-rs` engine carries the PNG signature and chunk walk with CRC-32 verification, the typed IHDR, IDAT and PLTE views, and a byte-identical round trip. It is the Rust backing of the `eikopixel-png-conform` gem and is published on crates.io as `eikopixel-png`.
+The `png-rs` engine carries the PNG signature and chunk walk with CRC-32 verification, the typed IHDR, IDAT and PLTE views, and a byte-identical round trip. It is the Rust backing of the `eikopixel-png` gem and is published on crates.io as `eikopixel-png`.
 
 ## eikogram-svg and eikomatrix-qr: the Rust format models
 

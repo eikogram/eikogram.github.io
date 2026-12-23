@@ -36,11 +36,11 @@ const PILLARS = [
   },
   {
     label: 'Runtimes',
-    body: 'The runtimes generate the images. The Ruby libraries run on any platform that provides a Ruby interpreter. The performance-critical paths ship as compiled components: the eikogram-emf model carries an optional Rust backend, svgpng packages a native renderer per platform, and the Rust engines emf-rs, pdf-rs, cgm-rs, postscript-rs and png-rs carry the metafile, PDF, CGM, PostScript and PNG parsers. The format models eikogram-svg and eikomatrix-qr are published on crates.io, and the QR engine also has Ruby, Python and TypeScript bindings.',
+    body: 'The runtimes generate the images. The Ruby libraries run on any platform that provides a Ruby interpreter. The performance-critical paths ship as compiled components: the eikogram-emf model carries an optional Rust backend, svgpng packages a native renderer per platform, and the Rust engines emf-rs, pdf-rs, cgm-rs, postscript-rs and png-rs carry the metafile, PDF, CGM, PostScript and PNG parsers. The format models eikogram-svg and eikomatrix-qr are published on crates.io, and the QR engine also has Ruby, Python and TypeScript bindings. The claricle gem carries the EMF ↔ SVG and PostScript/EPS ↔ SVG transformers as Claricle::Emfsvg and Claricle::Postsvg.',
   },
   {
     label: 'Parser safety',
-    body: 'Fuzz testing covers emf-rs record parsing, the eikogram-postscript parser, eikogram-postsvg conversion, eikogram-svg-conform validation and eikopixel-png-conform chunk walking. Their hostile-input safety contract is no panics, typed errors only and bounded memory. Rejected input is reported as a typed error or diagnostic, and parser limits bound resource use.',
+    body: 'Fuzz testing covers emf-rs record parsing, the eikogram-postscript parser, eikogram-postsvg conversion, eikogram-svg-conform validation and eikopixel-png chunk walking. Their hostile-input safety contract is no panics, typed errors only and bounded memory. Rejected input is reported as a typed error or diagnostic, and parser limits bound resource use.',
   },
   {
     label: 'Syntaxes',
