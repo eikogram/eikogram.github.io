@@ -1,4 +1,5 @@
 id: eikogram
+siteId: eikogram-org
 name: Eikogram
 base: https://www.eikogram.org
 contentDir: src/pages/blog
