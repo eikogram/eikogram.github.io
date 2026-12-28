@@ -53,3 +53,38 @@ jobs:
           name: dist
           path: dist/
           retention-days: 7
+
+  measurements:
+    name: Check published measurements against the sources
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: eikogram/eikogram-svg-conform
+          path: .measurement-sources/eikogram-svg-conform
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          repository: eikogram/eikogram-svg-ruby
+          path: .measurement-sources/eikogram-svg-ruby
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install
+        run: npm ci
+
+      - name: Check measurements
+        run: >-
+          node scripts/check-measurements.mjs
+          --conformance .measurement-sources/eikogram-svg-conform/data/conformance_metrics.json
+          --budgets .measurement-sources/eikogram-svg-ruby/bench/budgets.yml
+          --corpus .measurement-sources/eikogram-svg-ruby/bench/corpus.yml
+          --schema .measurement-sources/eikogram-svg-ruby/bench/summary.schema.json
