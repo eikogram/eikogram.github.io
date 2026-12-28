@@ -30,19 +30,55 @@ describe('site sanity', () => {
     for (const name of names) expect(register).toContain(name);
   });
 
-  it('requires a calendar date and memory limit when parser measurements exist', () => {
-    if (SAFETY_RESULTS.some((result) => result.covered)) {
-      expect(measuredOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(new Date(`${measuredOn}T00:00:00Z`).toISOString().slice(0, 10)).toBe(measuredOn);
-      expect(memoryLimitMiB).toBeGreaterThan(0);
-    } else {
-      expect(measuredOn).toBeNull();
-      expect(memoryLimitMiB).toBeNull();
-    }
+  it('requires a valid calendar date for the parser safety batch', () => {
+    expect(measuredOn).toEqual(expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/));
+    expect(new Date(`${measuredOn}T00:00:00Z`).toISOString().slice(0, 10)).toBe(measuredOn);
+  });
+
+  it('requires a positive memory limit for the parser safety batch', () => {
+    expect(Number.isFinite(memoryLimitMiB)).toBe(true);
+    expect(memoryLimitMiB).toBeGreaterThan(0);
+  });
+
+  it('records harness availability separately from measured coverage', () => {
+    const documented = [
+      'emf-rs',
+      'eikogram-postscript',
+      'eikogram-postsvg',
+      'eikogram-svg-conform',
+      'eikopixel-png',
+    ];
     for (const result of SAFETY_RESULTS) {
+      if (documented.includes(result.name)) expect(result.harness, result.name).toBe(true);
+      expect([true, false, null]).toContain(result.harness);
       if (!result.covered) {
-        expect(result).toEqual({ name: result.name, covered: false, status: 'not measured' });
+        expect(result).toEqual({
+          name: result.name,
+          harness: result.harness,
+          covered: false,
+          status: 'not measured',
+        });
       }
+    }
+  });
+
+  it('includes parser measurements with run details and a common time budget', () => {
+    const measured = SAFETY_RESULTS.filter((result) => result.covered);
+    expect(measured.length).toBeGreaterThan(0);
+    for (const result of measured) {
+      expect(result.harness).toBe(true);
+      expect(result.status).toBe('measured');
+      expect(Number.isSafeInteger(result.executions)).toBe(true);
+      expect(result.executions).toBeGreaterThan(0);
+      expect(Number.isSafeInteger(result.panics)).toBe(true);
+      expect(result.panics).toBeGreaterThanOrEqual(0);
+      expect(result.peakRssMiB).toBeGreaterThan(0);
+      expect(Number.isFinite(result.peakRssMiB)).toBe(true);
+      expect(result.durationSeconds).toBeGreaterThan(0);
+      expect(result.durationSeconds).toBe(measured[0].durationSeconds);
+      expect(result.tool).toMatch(/\S/);
+      expect(result.toolVersion).toMatch(/\S/);
+      expect(result.commit).toMatch(/^[0-9a-f]{40}$/);
     }
   });
 
