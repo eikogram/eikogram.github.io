@@ -21,6 +21,14 @@ function safetyResults(): safety.SafetyReport['SAFETY_RESULTS'] {
  * page lists everything, so we assert the register is complete there).
  */
 describe('site sanity', () => {
+  it('exports the parser safety results and batch metadata at runtime', () => {
+    expect(safety).toMatchObject({
+      SAFETY_RESULTS: expect.any(Array),
+      measuredOn: expect.any(String),
+      memoryLimitMiB: expect.any(Number),
+    });
+  });
+
   it('lists each of the seven registered parsers once in the safety results', () => {
     const names = safetyResults().map((result) => result.name);
     const register = PROJECTS.map((project) => project.name);
@@ -59,16 +67,20 @@ describe('site sanity', () => {
     expectTypeOf<Extract<safety.SafetyResult, { covered: true }>['harness']>().toEqualTypeOf<true>();
   });
 
+  it.each([
+    'emf-rs',
+    'eikogram-postscript',
+    'eikogram-postsvg',
+    'eikogram-svg-conform',
+    'eikopixel-png',
+  ])('includes a measured result for the documented parser %s', (name) => {
+    expect(safetyResults()).toContainEqual(
+      expect.objectContaining({ name, harness: true, covered: true, status: 'measured' }),
+    );
+  });
+
   it('requires measurements for every parser unless its harness is confirmed absent', () => {
-    const documented = [
-      'emf-rs',
-      'eikogram-postscript',
-      'eikogram-postsvg',
-      'eikogram-svg-conform',
-      'eikopixel-png',
-    ];
     for (const result of safetyResults()) {
-      if (documented.includes(result.name)) expect(result.harness, result.name).toBe(true);
       expect(result.covered, result.name).toBe(result.harness);
       if (!result.covered) {
         expect(result).toStrictEqual({
