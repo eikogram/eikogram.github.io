@@ -4,9 +4,15 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PROJECTS, type Format } from '../src/data/projects';
-import { SAFETY_RESULTS, measuredOn, memoryLimitMiB } from '../src/data/safety-results';
+import { SAFETY_RESULTS, measuredOn, memoryLimitMiB, type SafetyResult } from '../src/data/safety-results';
 import receipts from '../src/data/receipts.json';
 import { FIGURE_PIPELINE_BASE, FIGURE_PIPELINE_RECEIPT as receipt } from '../src/data/figure-pipeline';
+
+function missingMeasurements(results: readonly Pick<SafetyResult, 'name' | 'harness' | 'covered'>[]) {
+  return results
+    .filter((result) => !result.covered && result.harness !== false)
+    .map((result) => result.name);
+}
 
 /**
  * The quickstart snippets must point at projects that exist in the register,
@@ -60,6 +66,20 @@ describe('site sanity', () => {
         });
       }
     }
+  });
+
+  it('requires measurements for every parser unless its harness is confirmed absent', () => {
+    expect(missingMeasurements(SAFETY_RESULTS)).toEqual([]);
+  });
+
+  it('flags unrun and unverified parsers even when another parser has measurements', () => {
+    const batch = [
+      { name: 'measured', harness: true, covered: true },
+      { name: 'unrun', harness: true, covered: false },
+      { name: 'unverified', harness: null, covered: false },
+      { name: 'absent', harness: false, covered: false },
+    ];
+    expect(missingMeasurements(batch)).toEqual(['unrun', 'unverified']);
   });
 
   it('includes parser measurements with run details and a common time budget', () => {
