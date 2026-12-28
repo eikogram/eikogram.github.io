@@ -1,0 +1,294 @@
+---
+import BaseLayout from '../components/BaseLayout.astro';
+import {
+  MEASUREMENTS,
+  budgetRatios,
+  derivedStatus,
+  formatBytes,
+  formatMs,
+  formatPercent,
+  formatRatio,
+} from '../data/measurements';
+
+const { benchmark, conformance } = MEASUREMENTS;
+const summary = benchmark.summary;
+const definitions = conformance.definitions;
+---
+
+<BaseLayout
+  title="Measurements — eikogram"
+  description="The measured numbers the eikogram CI publishes: SVG benchmark medians, allocations, peak RSS and budget ratios, and per-profile SVG conformance percentages, generated from the measurement step."
+>
+  <section class="container">
+    <header class="section-head">
+      <p class="eyebrow">Measurements</p>
+      <h1>Measured, not claimed</h1>
+      <p class="page-lede">
+        The benchmark summary and the conformance percentages on this page are
+        the output of the measurement commands in their repositories. The site
+        computes each ratio and renders the data as it stands; a figure changes
+        when the measurement runs again, not when this page is edited.
+      </p>
+    </header>
+  </section>
+
+  <section class="container">
+    <h2 class="group-title">SVG parse and serialize benchmark</h2>
+    <p class="group-note">
+      Measured by the benchmark workflow in
+      <a href={benchmark.source} rel="noopener" target="_blank">eikogram-svg-ruby</a>
+      with <code>bundle exec rake bench</code> on commit
+      <code>{summary.commit.slice(0, 12)}</code>, and published verbatim from the
+      workflow artifact <code>{benchmark.artifact}</code>
+      (<a href={benchmark.run} rel="noopener" target="_blank">workflow run</a>).
+      {benchmark.note}
+    </p>
+    <dl class="environment">
+      <div><dt>Environment</dt><dd>{summary.environment.os} / {summary.environment.arch}</dd></div>
+      <div><dt>CPU</dt><dd>{summary.environment.cpu}</dd></div>
+      <div><dt>Ruby</dt><dd>{summary.environment.ruby}</dd></div>
+      <div><dt>Iterations</dt><dd>{summary.cases[0]?.iterations ?? 0} per case after warmup</dd></div>
+    </dl>
+
+    <div class="matrix-scroll">
+      <table class="matrix">
+        <caption class="sr-only">
+          Benchmark summary of eikogram-svg-ruby: median and p95 wall time,
+          allocations, peak RSS, the ratio of each measured value to its budget,
+          and the budget status.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Case</th>
+            <th scope="col">Median (p95)</th>
+            <th scope="col">Allocations</th>
+            <th scope="col">Peak RSS</th>
+            <th scope="col">Ratio to budget</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {summary.cases.map((row) => {
+            const ratios = budgetRatios(row);
+            return (
+              <tr>
+                <th scope="row">
+                  <code>{row.id}</code>
+                  <p class="cell-detail">{row.input.path}</p>
+                </th>
+                <td class="figure-value">
+                  {formatMs(row.wall_ms.median)}
+                  <p class="cell-detail">p95 {formatMs(row.wall_ms.p95)}</p>
+                </td>
+                <td class="figure-value">
+                  {row.allocations}
+                  <p class="cell-detail">budget {row.budget.allocations}</p>
+                </td>
+                <td class="figure-value">
+                  {formatBytes(row.peak_rss_bytes)}
+                  <p class="cell-detail">budget {formatBytes(row.budget.peak_rss_bytes)}</p>
+                </td>
+                <td class="figure-value">
+                  {formatRatio(ratios.median_ms)}
+                  <p class="cell-detail">
+                    allocations {formatRatio(ratios.allocations)} · RSS {formatRatio(ratios.peak_rss_bytes)}
+                  </p>
+                </td>
+                <td>
+                  <span class:list={['status', derivedStatus(row)]}>{row.status}</span>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="group-source">
+      The median is the per-operation wall time after one warmup; allocations
+      are median Ruby objects per operation; peak RSS is the isolated worker's
+      high-water mark. A ratio is the measured value divided by the pinned
+      budget, so a ratio at or below 1.00× stays inside the budget. Budgets and
+      the case corpus live in <code>bench/budgets.yml</code> and
+      <code>bench/corpus.yml</code>; the CI check compares this table against
+      them.
+    </p>
+  </section>
+
+  <section class="container">
+    <h2 class="group-title">SVG conformance per profile</h2>
+    <p class="group-note">
+      Measured by <code>{conformance.generated_by}</code> in
+      <a href={conformance.source} rel="noopener" target="_blank">eikogram-svg-conform</a>,
+      which loads every shipped profile from the library and counts what it
+      finds. Each percentage below is the count in parentheses divided by its
+      denominator, rounded to one decimal place.
+    </p>
+    <div class="matrix-scroll">
+      <table class="matrix">
+        <caption class="sr-only">
+          Conformance measures for every shipped SVG profile: declared
+          requirement rules, registered validator checks, profile fixture pass
+          rate, and in-scope SVG 2 Appendix K.2 deltas addressed.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Profile</th>
+            <th scope="col">Declared rules</th>
+            <th scope="col">Registered checks</th>
+            <th scope="col">Profile fixtures</th>
+            <th scope="col">SVG 2 K.2 deltas</th>
+          </tr>
+        </thead>
+        <tbody>
+          {conformance.profiles.map((row) => (
+            <tr>
+              <th scope="row">
+                <code>{row.profile}</code>
+                {row.description ? <p class="cell-detail">{row.description}</p> : null}
+              </th>
+              <td class="figure-value">{row.rules}</td>
+              <td class="figure-value">
+                {formatPercent(row.registered_percent)}
+                <p class="cell-detail">{row.registered} of {row.rules} rules</p>
+              </td>
+              <td class="figure-value">
+                {row.fixtures ? (
+                  <>
+                    {formatPercent(row.fixtures.percent)}
+                    <p class="cell-detail">{row.fixtures.passed} of {row.fixtures.total} fixtures</p>
+                  </>
+                ) : (
+                  <span class="cell-detail">no fixture corpus</span>
+                )}
+              </td>
+              <td class="figure-value">
+                {formatPercent(row.svg2_deltas.percent)}
+                <p class="cell-detail">{row.svg2_deltas.addressed} of {row.svg2_deltas.in_scope} in scope</p>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <dl class="definitions">
+      <div>
+        <dt>Declared rules and registered checks</dt>
+        <dd>{definitions.registered_percent}</dd>
+      </div>
+      <div>
+        <dt>Profile fixtures</dt>
+        <dd>{definitions.fixture_pass_percent}</dd>
+      </div>
+      <div>
+        <dt>SVG 2 K.2 deltas</dt>
+        <dd>{definitions.svg2_delta_percent}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="container">
+    <h2 class="group-title">What these measurements do not claim</h2>
+    <p class="group-source">{MEASUREMENTS.note}</p>
+    <p class="matrix-more">
+      The <a href="/receipts/">receipts page</a> publishes the engines'
+      correctness receipts, and the <a href="/about">About page</a> states the
+      capabilities each project provides. The benchmark instruments an SVG
+      parse and serialize pair; head-to-head comparison against incumbent
+      converters is tracked on eikogram/eikogram.github.io#24 and the regression
+      gates on eikogram/eikogram.github.io#38.
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  .container {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+  .section-head {
+    text-align: center;
+    margin: 4rem 0 3rem;
+  }
+  .section-head h1 {
+    margin: 0.5rem 0;
+  }
+  .page-lede {
+    margin: 0 auto;
+    max-width: 640px;
+    color: var(--color-ink-muted);
+    line-height: 1.6;
+  }
+  .group-title {
+    margin: 2.5rem 0 0.75rem;
+    font-size: 1.35rem;
+  }
+  .group-note {
+    margin: 0 0 1rem;
+    line-height: 1.65;
+    max-width: 72ch;
+  }
+  .group-source {
+    margin: 1rem 0 0;
+    line-height: 1.65;
+    max-width: 72ch;
+    color: var(--color-ink-muted);
+    font-size: 0.92rem;
+  }
+  .environment {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.75rem 1.5rem;
+    margin: 0 0 1.5rem;
+    padding: 0;
+  }
+  .environment dt,
+  .definitions dt {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-ink-muted);
+  }
+  .environment dd {
+    margin: 0.15rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+  }
+  .definitions {
+    margin: 1.25rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.85rem;
+  }
+  .definitions dd {
+    margin: 0.15rem 0 0;
+    line-height: 1.6;
+    max-width: 72ch;
+    font-size: 0.92rem;
+  }
+  .cell-detail {
+    margin: 0.25rem 0 0;
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: var(--color-ink-muted);
+  }
+  .status {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    padding: 0.15rem 0.45rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-line);
+  }
+  .status.pass {
+    color: var(--color-ink-brand);
+    border-color: var(--color-ink-brand);
+  }
+  .status.over_budget {
+    color: #b42318;
+    border-color: #b42318;
+  }
+  .matrix-more {
+    margin-top: 1rem;
+    font-size: 0.92rem;
+  }
+</style>
