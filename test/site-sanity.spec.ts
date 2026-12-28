@@ -4,6 +4,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PROJECTS, type Format } from '../src/data/projects';
+import { SAFETY_RESULTS, measuredOn, memoryLimitMiB } from '../src/data/safety-results';
 import receipts from '../src/data/receipts.json';
 import { FIGURE_PIPELINE_BASE, FIGURE_PIPELINE_RECEIPT as receipt } from '../src/data/figure-pipeline';
 
@@ -14,6 +15,37 @@ import { FIGURE_PIPELINE_BASE, FIGURE_PIPELINE_RECEIPT as receipt } from '../src
  * page lists everything, so we assert the register is complete there).
  */
 describe('site sanity', () => {
+  it('lists each of the seven registered parsers once in the safety results', () => {
+    const names = SAFETY_RESULTS.map((result) => result.name);
+    const register = PROJECTS.map((project) => project.name);
+    expect(names.toSorted()).toEqual([
+      'cgm-rs',
+      'eikogram-postscript',
+      'eikogram-postsvg',
+      'eikogram-svg-conform',
+      'eikopixel-png',
+      'emf-rs',
+      'pdf-rs',
+    ]);
+    for (const name of names) expect(register).toContain(name);
+  });
+
+  it('requires a calendar date and memory limit when parser measurements exist', () => {
+    if (SAFETY_RESULTS.some((result) => result.covered)) {
+      expect(measuredOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(new Date(`${measuredOn}T00:00:00Z`).toISOString().slice(0, 10)).toBe(measuredOn);
+      expect(memoryLimitMiB).toBeGreaterThan(0);
+    } else {
+      expect(measuredOn).toBeNull();
+      expect(memoryLimitMiB).toBeNull();
+    }
+    for (const result of SAFETY_RESULTS) {
+      if (!result.covered) {
+        expect(result).toEqual({ name: result.name, covered: false, status: 'not measured' });
+      }
+    }
+  });
+
   it('builds the About safety statement and document pipeline guide with every published file and receipt', () => {
     // Keep this build separate from the NewsML spec's dist directory.
     const outDir = mkdtempSync(join(tmpdir(), 'eikogram-guide-'));
