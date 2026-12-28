@@ -21,8 +21,9 @@ export type SafetyResult =
 
 export const SAFETY_RESULTS: readonly SafetyResult[] = [
   { name: 'emf-rs', harness: true, covered: false, status: 'not measured' },
-  { name: 'pdf-rs', harness: null, covered: false, status: 'not measured' },
-  { name: 'cgm-rs', harness: null, covered: false, status: 'not measured' },
+  // Harness availability comes from the PDF and CGM parser reviews. Neither supplies run figures.
+  { name: 'pdf-rs', harness: true, covered: false, status: 'not measured' },
+  { name: 'cgm-rs', harness: true, covered: false, status: 'not measured' },
   { name: 'eikogram-postscript', harness: true, covered: false, status: 'not measured' },
   { name: 'eikogram-postsvg', harness: true, covered: false, status: 'not measured' },
   { name: 'eikogram-svg-conform', harness: true, covered: false, status: 'not measured' },

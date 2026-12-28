@@ -46,17 +46,12 @@ describe('site sanity', () => {
     expect(memoryLimitMiB).toBeGreaterThan(0);
   });
 
-  it('records harness availability separately from measured coverage', () => {
-    const documented = [
-      'emf-rs',
-      'eikogram-postscript',
-      'eikogram-postsvg',
-      'eikogram-svg-conform',
-      'eikopixel-png',
-    ];
+  it('records a documented harness for each of the seven parsers', () => {
+    for (const result of SAFETY_RESULTS) expect(result.harness, result.name).toBe(true);
+  });
+
+  it('omits run figures for unmeasured parsers', () => {
     for (const result of SAFETY_RESULTS) {
-      if (documented.includes(result.name)) expect(result.harness, result.name).toBe(true);
-      expect([true, false, null]).toContain(result.harness);
       if (!result.covered) {
         expect(result).toEqual({
           name: result.name,
