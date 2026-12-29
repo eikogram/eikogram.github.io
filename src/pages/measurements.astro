@@ -1,23 +1,25 @@
 ---
 import BaseLayout from '../components/BaseLayout.astro';
 import {
+  CONFORMANCE_SECTIONS,
   MEASUREMENTS,
   budgetRatios,
+  definitionEntries,
   derivedStatus,
   formatBytes,
   formatMs,
   formatPercent,
   formatRatio,
+  sourceRepoName,
 } from '../data/measurements';
 
-const { benchmark, conformance } = MEASUREMENTS;
+const { benchmark } = MEASUREMENTS;
 const summary = benchmark.summary;
-const definitions = conformance.definitions;
 ---
 
 <BaseLayout
   title="Measurements — eikogram"
-  description="The measured numbers the eikogram CI publishes: SVG benchmark medians, allocations, peak RSS and budget ratios, and per-profile SVG conformance percentages, generated from the measurement step."
+  description="The measured numbers the eikogram CI publishes: SVG benchmark medians, allocations, peak RSS and budget ratios, and per-profile conformance percentages for SVG, PDF, CGM, EMF, PostScript and PNG, generated from the measurement step."
 >
   <section class="container">
     <header class="section-head">
@@ -114,77 +116,103 @@ const definitions = conformance.definitions;
     </p>
   </section>
 
-  <section class="container">
-    <h2 class="group-title">SVG conformance per profile</h2>
-    <p class="group-note">
-      Measured by <code>{conformance.generated_by}</code> in
-      <a href={conformance.source} rel="noopener" target="_blank">eikogram-svg-conform</a>,
-      which loads every shipped profile from the library and counts what it
-      finds. Each percentage below is the count in parentheses divided by its
-      denominator, rounded to one decimal place.
-    </p>
-    <div class="matrix-scroll">
-      <table class="matrix">
-        <caption class="sr-only">
-          Conformance measures for every shipped SVG profile: declared
-          requirement rules, registered validator checks, profile fixture pass
-          rate, and in-scope SVG 2 Appendix K.2 deltas addressed.
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">Profile</th>
-            <th scope="col">Declared rules</th>
-            <th scope="col">Registered checks</th>
-            <th scope="col">Profile fixtures</th>
-            <th scope="col">SVG 2 K.2 deltas</th>
-          </tr>
-        </thead>
-        <tbody>
-          {conformance.profiles.map((row) => (
+  {CONFORMANCE_SECTIONS.map((section) => (
+    <section class="container">
+      <h2 class="group-title">{section.title}</h2>
+      <p class="group-note">
+        Measured by <code>{section.measurement.generated_by}</code> in{' '}
+        <a href={section.measurement.source} rel="noopener" target="_blank">{sourceRepoName(section.measurement.source)}</a>,
+        which loads every shipped profile from the library and counts what it
+        finds. Each percentage below is the count in parentheses divided by its
+        denominator, rounded to one decimal place.
+      </p>
+      <div class="matrix-scroll">
+        <table class="matrix">
+          <caption class="sr-only">
+            Conformance measures for every shipped {section.family.toUpperCase()}{' '}
+            profile: declared requirement rules, registered validator checks,
+            and profile fixture pass rate.
+          </caption>
+          <thead>
             <tr>
-              <th scope="row">
-                <code>{row.profile}</code>
-                {row.description ? <p class="cell-detail">{row.description}</p> : null}
-              </th>
-              <td class="figure-value">{row.rules}</td>
-              <td class="figure-value">
-                {formatPercent(row.registered_percent)}
-                <p class="cell-detail">{row.registered} of {row.rules} rules</p>
-              </td>
-              <td class="figure-value">
-                {row.fixtures ? (
-                  <>
-                    {formatPercent(row.fixtures.percent)}
-                    <p class="cell-detail">{row.fixtures.passed} of {row.fixtures.total} fixtures</p>
-                  </>
-                ) : (
-                  <span class="cell-detail">no fixture corpus</span>
-                )}
-              </td>
-              <td class="figure-value">
-                {formatPercent(row.svg2_deltas.percent)}
-                <p class="cell-detail">{row.svg2_deltas.addressed} of {row.svg2_deltas.in_scope} in scope</p>
-              </td>
+              <th scope="col">Profile</th>
+              <th scope="col">Declared rules</th>
+              <th scope="col">Registered checks</th>
+              <th scope="col">Profile fixtures</th>
+              {section.family === 'svg' ? <th scope="col">SVG 2 K.2 deltas</th> : null}
+              {section.family === 'emf' ? <th scope="col">Requirement status</th> : null}
+              {section.family === 'postscript' ? <th scope="col">Operators</th> : null}
+              {section.family === 'png' ? <th scope="col">Chunk policy</th> : null}
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-    <dl class="definitions">
-      <div>
-        <dt>Declared rules and registered checks</dt>
-        <dd>{definitions.registered_percent}</dd>
+          </thead>
+          <tbody>
+            {section.measurement.profiles.map((row) => (
+              <tr>
+                <th scope="row">
+                  <code>{row.profile}</code>
+                  {row.description ? <p class="cell-detail">{row.description}</p> : null}
+                </th>
+                <td class="figure-value">{row.rules}</td>
+                <td class="figure-value">
+                  {formatPercent(row.registered_percent)}
+                  <p class="cell-detail">{row.registered} of {row.rules} rules</p>
+                </td>
+                <td class="figure-value">
+                  {row.fixtures ? (
+                    <>
+                      {formatPercent(row.fixtures.percent)}
+                      <p class="cell-detail">{row.fixtures.passed} of {row.fixtures.total} fixtures</p>
+                    </>
+                  ) : (
+                    <span class="cell-detail">no fixture corpus</span>
+                  )}
+                </td>
+                {row.svg2_deltas ? (
+                  <td class="figure-value">
+                    {formatPercent(row.svg2_deltas.percent)}
+                    <p class="cell-detail">{row.svg2_deltas.addressed} of {row.svg2_deltas.in_scope} in scope</p>
+                  </td>
+                ) : null}
+                {row.requirements ? (
+                  <td class="figure-value">
+                    {row.requirements.implemented ?? 0} implemented
+                    <p class="cell-detail">
+                      {Object.entries(row.requirements)
+                        .filter(([status]) => status !== 'implemented')
+                        .map(([status, count]) => `${status} ${count}`)
+                        .join(' · ')}
+                    </p>
+                  </td>
+                ) : null}
+                {row.available_operators !== undefined ? (
+                  <td class="figure-value">
+                    {row.available_operators} available
+                    <p class="cell-detail">{row.restricted_operators ?? 0} restricted</p>
+                  </td>
+                ) : null}
+                {row.required_chunks !== undefined ? (
+                  <td class="figure-value">
+                    {row.required_chunks} required
+                    <p class="cell-detail">
+                      {row.optional_chunks ?? 0} optional · {row.prohibited_chunks ?? 0} prohibited
+                    </p>
+                  </td>
+                ) : null}
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
-      <div>
-        <dt>Profile fixtures</dt>
-        <dd>{definitions.fixture_pass_percent}</dd>
-      </div>
-      <div>
-        <dt>SVG 2 K.2 deltas</dt>
-        <dd>{definitions.svg2_delta_percent}</dd>
-      </div>
-    </dl>
-  </section>
+      <dl class="definitions">
+        {definitionEntries(section.measurement.definitions).map((entry) => (
+          <div>
+            <dt>{entry.label}</dt>
+            <dd>{entry.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  ))}
 
   <section class="container">
     <h2 class="group-title">What these measurements do not claim</h2>
