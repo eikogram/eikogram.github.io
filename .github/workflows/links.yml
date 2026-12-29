@@ -2,9 +2,9 @@ name: Links
 
 on:
   pull_request:
-    branches: [feat/site]
+    branches: [main]
   push:
-    branches: [feat/site]
+    branches: [main]
   schedule:
     - cron: '0 6 * * 1'
 
