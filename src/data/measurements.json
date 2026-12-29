@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "note": "The published measurements are generated data: the benchmark summary is the verbatim tmp/summary.json artifact emitted by the eikogram-svg-ruby Benchmark workflow, and the conformance figures are the output of script/conformance_metrics.rb in eikogram-svg-conform. The site computes each budget ratio from the measured value and the pinned budget; no figure is written by hand.",
+  "note": "The published measurements are generated data: the benchmark summary is the verbatim tmp/summary.json artifact emitted by the eikogram-svg-ruby Benchmark workflow, and each conformance section is the verbatim data/conformance_metrics.json of its lens repository (eikogram-svg-ruby for SVG, eikogram-pdf-conform, eikogram-cgm-conform, eikogram-emf-conform, eikogram-postscript-conform and eikopixel-png-ruby). The site computes each budget ratio from the measured value and the pinned budget; no figure is written by hand.",
   "benchmark": {
     "source": "https://github.com/eikogram/eikogram-svg-ruby",
     "workflow": "https://github.com/eikogram/eikogram-svg-ruby/blob/main/.github/workflows/benchmark.yml",
@@ -63,8 +63,8 @@
   },
   "conformance": {
     "definitions": {
-      "fixture_pass_percent": "Percentage of the profile's validation fixtures in spec/fixtures/profiles that receive the expected verdict: a valid fixture validates with no errors, an invalid fixture validates with at least one error. Null when the profile ships no fixture corpus.",
-      "registered_percent": "Percentage of the profile's declared requirement rules whose YAML type resolves to a shipped requirement class that overrides at least one validation hook in Eikogram::SvgConform::Requirements.",
+      "fixture_pass_percent": "Percentage of the profile's validation fixtures in spec/fixtures/conform/profiles that receive the expected verdict: a valid fixture validates with no errors, an invalid fixture validates with at least one error. Null when the profile ships no fixture corpus.",
+      "registered_percent": "Percentage of the profile's declared requirement rules whose YAML type resolves to a shipped requirement class that overrides at least one validation hook in Eikogram::Svg::Conform::Requirements.",
       "rules": "Declared requirement rules of the profile; a requirement with named categories counts one rule per category, every other requirement counts one.",
       "svg2_delta_percent": "Percentage of in-scope SVG 2 Candidate Recommendation (6 October 2026) Appendix K.2 feature deltas the profile addresses, excluding deltas marked out_of_scope. A delta is addressed when its recorded checks pass against the live validator."
     },
@@ -192,6 +192,477 @@
       }
     ],
     "schema": 1,
-    "source": "https://github.com/eikogram/eikogram-svg-conform"
+    "source": "https://github.com/eikogram/eikogram-svg-ruby"
+  },
+  "conformance_pdf": {
+    "definitions": {
+      "fixture_pass_percent": "Percentage of the profile's validation fixtures under spec/fixtures/conform/profiles that receive the expected verdict: a valid fixture validates with no errors, an invalid fixture validates with at least one error. Null when the profile ships no fixture corpus.",
+      "profile": "The profile family and, where the family has levels, the level dispatched by Eikogram::PdfConform.validate (family/level); a family without levels is named alone.",
+      "registered_percent": "Percentage of the profile's declared requirement rules backed by a shipped check: every rule in a profile rule set carries a callable check, and every structure_elements rule id is raised by a branch of its validator.",
+      "rules": "Declared requirement rules of the profile: the distinct rule ids registered in the rule set the profile validates with (structure_elements: the distinct rule ids the shipped validator raises)."
+    },
+    "generated_by": "script/conformance_metrics.rb",
+    "profiles": [
+      {
+        "description": "LTV",
+        "fixtures": null,
+        "profile": "ltv",
+        "registered": 4,
+        "registered_percent": 100,
+        "rules": 4,
+        "specification": "https://www.etsi.org/deliver/etsi_en/319100_319199/31914201/"
+      },
+      {
+        "description": "PAdES-B-B (B-B)",
+        "fixtures": null,
+        "profile": "pades/B-B",
+        "registered": 2,
+        "registered_percent": 100,
+        "rules": 2,
+        "specification": "https://www.etsi.org/deliver/etsi_en/319100_319199/31914201/"
+      },
+      {
+        "description": "PAdES-B-LT (B-LT)",
+        "fixtures": null,
+        "profile": "pades/B-LT",
+        "registered": 4,
+        "registered_percent": 100,
+        "rules": 4,
+        "specification": "https://www.etsi.org/deliver/etsi_en/319100_319199/31914201/"
+      },
+      {
+        "description": "PAdES-B-LTA (B-LTA)",
+        "fixtures": null,
+        "profile": "pades/B-LTA",
+        "registered": 5,
+        "registered_percent": 100,
+        "rules": 5,
+        "specification": "https://www.etsi.org/deliver/etsi_en/319100_319199/31914201/"
+      },
+      {
+        "description": "PAdES-B-T (B-T)",
+        "fixtures": null,
+        "profile": "pades/B-T",
+        "registered": 3,
+        "registered_percent": 100,
+        "rules": 3,
+        "specification": "https://www.etsi.org/deliver/etsi_en/319100_319199/31914201/"
+      },
+      {
+        "description": "PDF 2.0 AF",
+        "fixtures": null,
+        "profile": "pdf_2_af",
+        "registered": 4,
+        "registered_percent": 100,
+        "rules": 4,
+        "specification": "https://www.iso.org/obp/ui/#iso:std:iso:32000"
+      },
+      {
+        "description": "PDF/A-1 (a1a)",
+        "fixtures": null,
+        "profile": "pdf_a/a1a",
+        "registered": 14,
+        "registered_percent": 100,
+        "rules": 14,
+        "specification": "https://www.iso.org/obp/ui/#iso:std:iso:19005"
+      },
+      {
+        "description": "PDF/A-1 (a1b)",
+        "fixtures": null,
+        "profile": "pdf_a/a1b",
+        "registered": 14,
+        "registered_percent": 100,
+        "rules": 14,
+        "specification": "https://www.iso.org/obp/ui/#iso:std:iso:19005"
+      },
+      {
+        "description": "PDF/A-2 (a2a)",
+        "fixtures": null,
+        "profile": "pdf_a/a2a",
+        "registered": 13,
+        "registered_percent": 100,
+        "rules": 13,
+        "specification": "https://www.iso.org/obp/ui/#iso:std:iso:19005"
+      },
+      {
+        "description": "PDF/A-2 (a2b)",
+        "fixtures": null,
+        "profile": "pdf_a/a2b",
+        "registered": 13,
+        "registered_percent": 100,
+        "rules": 13,
+        "specification": "https://www.iso.org/obp/ui/#iso:std:iso:19005"
+      },
+      {
+        "description": "PDF/A-3 (a3a)",
+        "fixtures": null,
+        "profile": "pdf_a/a3a",
+        "registered": 10,
+        "registered_percent": 100,
+        "rules": 10,
+        "specification": "https://www.iso.org/obp/ui/#iso:std:iso:19005"
+      },
+      {
+        "description": "PDF/A-3 (a3b)",
+        "fixtures": null,
+        "profile": "pdf_a/a3b",
+        "registered": 10,
+        "registered_percent": 100,
+        "rules": 10,
+        "specification": "https://www.iso.org/obp/ui/#iso:std:iso:19005"
+      },
+      {
+        "description": "PDF/A-4 (a4)",
+        "fixtures": null,
+        "profile": "pdf_a/a4",
+        "registered": 15,
+        "registered_percent": 100,
+        "rules": 15,
+        "specification": "https://www.iso.org/obp/ui/#iso:std:iso:19005"
+      },
+      {
+        "description": "PDF/A-4-deep",
+        "fixtures": null,
+        "profile": "pdf_a4_deep",
+        "registered": 3,
+        "registered_percent": 100,
+        "rules": 3,
+        "specification": "https://www.iso.org/obp/ui/#iso:std:iso:19005"
+      },
+      {
+        "description": "PDF/UA-1",
+        "fixtures": null,
+        "profile": "pdf_ua",
+        "registered": 11,
+        "registered_percent": 100,
+        "rules": 11,
+        "specification": "https://www.iso.org/obp/ui/#iso:std:iso:14289"
+      },
+      {
+        "description": "PDF/UA-2-deep",
+        "fixtures": null,
+        "profile": "pdf_ua2_deep",
+        "registered": 3,
+        "registered_percent": 100,
+        "rules": 3,
+        "specification": "https://www.iso.org/obp/ui/#iso:std:iso:14289"
+      },
+      {
+        "description": "PDF/UA-tagging-deep",
+        "fixtures": null,
+        "profile": "pdf_ua_tagging_deep",
+        "registered": 4,
+        "registered_percent": 100,
+        "rules": 4,
+        "specification": "https://www.iso.org/obp/ui/#iso:std:iso:14289"
+      },
+      {
+        "description": "PDF/VT-1 (vt1)",
+        "fixtures": null,
+        "profile": "pdf_vt/vt1",
+        "registered": 4,
+        "registered_percent": 100,
+        "rules": 4,
+        "specification": "https://www.iso.org/obp/ui/#iso:std:iso:16612"
+      },
+      {
+        "description": "PDF/VT-2 (vt2)",
+        "fixtures": null,
+        "profile": "pdf_vt/vt2",
+        "registered": 5,
+        "registered_percent": 100,
+        "rules": 5,
+        "specification": "https://www.iso.org/obp/ui/#iso:std:iso:16612"
+      },
+      {
+        "description": "PDF/X-1a (x1a)",
+        "fixtures": null,
+        "profile": "pdf_x/x1a",
+        "registered": 7,
+        "registered_percent": 100,
+        "rules": 7,
+        "specification": "https://www.iso.org/obp/ui/#iso:std:iso:15930"
+      },
+      {
+        "description": "PDF/X-3 (x3)",
+        "fixtures": null,
+        "profile": "pdf_x/x3",
+        "registered": 6,
+        "registered_percent": 100,
+        "rules": 6,
+        "specification": "https://www.iso.org/obp/ui/#iso:std:iso:15930"
+      },
+      {
+        "description": "PDF/X-4 (x4)",
+        "fixtures": null,
+        "profile": "pdf_x/x4",
+        "registered": 6,
+        "registered_percent": 100,
+        "rules": 6,
+        "specification": "https://www.iso.org/obp/ui/#iso:std:iso:15930"
+      },
+      {
+        "description": "PDF/X-6 (x6)",
+        "fixtures": null,
+        "profile": "pdf_x/x6",
+        "registered": 8,
+        "registered_percent": 100,
+        "rules": 8,
+        "specification": "https://www.iso.org/obp/ui/#iso:std:iso:15930"
+      },
+      {
+        "description": "Structure elements",
+        "fixtures": null,
+        "profile": "structure_elements",
+        "registered": 3,
+        "registered_percent": 100,
+        "rules": 3,
+        "specification": "https://www.iso.org/obp/ui/#iso:std:iso:32000"
+      },
+      {
+        "description": "TaggedPDF",
+        "fixtures": null,
+        "profile": "tagged_pdf",
+        "registered": 5,
+        "registered_percent": 100,
+        "rules": 5,
+        "specification": "https://www.iso.org/obp/ui/#iso:std:iso:32000"
+      }
+    ],
+    "schema": 1,
+    "source": "https://github.com/eikogram/eikogram-pdf-conform"
+  },
+  "conformance_cgm": {
+    "definitions": {
+      "fixture_pass_percent": "Percentage of the profile's validation fixtures under spec/fixtures/conform/profiles that receive the expected verdict: a valid fixture validates with no errors, an invalid fixture validates with at least one error. Null when the profile ships no fixture corpus.",
+      "registered_percent": "Percentage of the profile's declared diagnostic codes that the shipped validator emits: codes referenced as a DiagnosticCode constant by Validation::WebCGM::Validator.",
+      "rules": "Declared requirement rules of the WebCGM 2.1 profile: the typed diagnostic codes of Validation::WebCGM::DiagnosticCode::ALL, each one requirement id webcgm.<code>."
+    },
+    "generated_by": "script/conformance_metrics.rb",
+    "profiles": [
+      {
+        "description": "WebCGM 2.1 profile (W3C Recommendation 17 December 2008) over the typed CGM model",
+        "fixtures": null,
+        "profile": "webcgm-2.1",
+        "registered": 29,
+        "registered_percent": 100,
+        "rules": 29,
+        "specification": "https://www.w3.org/TR/WebCGM21/"
+      }
+    ],
+    "schema": 1,
+    "source": "https://github.com/eikogram/eikogram-cgm-conform"
+  },
+  "conformance_emf": {
+    "definitions": {
+      "downgraded_rules": "Registered rules the profile reports as warnings instead of errors: tolerant downgrades every rule that carries a tolerant_reason, strict downgrades none.",
+      "fixture_pass_percent": "Percentage of the WMF resilience corpus fixtures in spec/fixtures/wmf-resilience that receive the verdict the spec suite pins: a valid fixture validates with no errors, an invalid fixture validates with at least one error.",
+      "registered_percent": "Percentage of the manifest's declared requirements whose status is implemented and whose id resolves to a registered rule in Eikogram::EmfConform::Registry.default.",
+      "requirements": "The manifest's declared requirements by status: implemented (a registered rule), blocked:model (needs a public model accessor), not_checkable (no input can violate it), deferred (readable from the model, no rule written yet).",
+      "rules": "Declared requirement rules of the lens: every row of the requirement manifest under lib/eikogram/emf_conform/manifest, across the emf, emf_plus and wmf formats."
+    },
+    "generated_by": "script/conformance_metrics.rb",
+    "profiles": [
+      {
+        "description": "Strict profile: every registered rule at its declared severity over the WMF, EMF and EMF+ rules",
+        "downgraded_rules": 0,
+        "fixtures": {
+          "passed": 16,
+          "percent": 100,
+          "total": 16
+        },
+        "profile": "strict",
+        "registered": 287,
+        "registered_percent": 76.7,
+        "requirements": {
+          "blocked:model": 4,
+          "deferred": 6,
+          "implemented": 287,
+          "not_checkable": 77
+        },
+        "rules": 374,
+        "specification": null
+      },
+      {
+        "description": "Tolerant profile: rules carrying a tolerant reason downgraded to warnings over the WMF, EMF and EMF+ rules",
+        "downgraded_rules": 106,
+        "fixtures": {
+          "passed": 16,
+          "percent": 100,
+          "total": 16
+        },
+        "profile": "tolerant",
+        "registered": 287,
+        "registered_percent": 76.7,
+        "requirements": {
+          "blocked:model": 4,
+          "deferred": 6,
+          "implemented": 287,
+          "not_checkable": 77
+        },
+        "rules": 374,
+        "specification": null
+      }
+    ],
+    "schema": 1,
+    "source": "https://github.com/eikogram/eikogram-emf-conform"
+  },
+  "conformance_postscript": {
+    "definitions": {
+      "available_operators": "Vocabulary operators whose recorded language level is at or below the profile's target language level.",
+      "fixture_pass_percent": "Percentage of the profile's validation fixtures under spec/fixtures/conform/profiles that receive the expected verdict: a valid fixture validates with no errors, an invalid fixture validates with at least one error. Null when the profile ships no fixture corpus.",
+      "registered_percent": "Percentage of the profile's declared requirement rules whose language level is recorded in the vocabulary, so the level check can flag the operator when it is above the target level.",
+      "restricted_operators": "Vocabulary operators whose recorded language level is above the profile's target language level; the level check reports them when they appear in a program targeting this level.",
+      "rules": "Declared requirement rules of the profile: the operator vocabulary entries in Eikogram::Postscript::Model::Vocabulary, which the vocabulary rule admits as known names and the level rule checks for the target language level."
+    },
+    "generated_by": "script/conformance_metrics.rb",
+    "profiles": [
+      {
+        "available_operators": 161,
+        "description": "PostScript language level 1",
+        "fixtures": null,
+        "profile": "postscript-level-1",
+        "registered": 313,
+        "registered_percent": 100,
+        "restricted_operators": 152,
+        "rules": 313,
+        "specification": "https://www.adobe.com/products/postscript/pdfs/PLRM.pdf"
+      },
+      {
+        "available_operators": 274,
+        "description": "PostScript language level 2",
+        "fixtures": null,
+        "profile": "postscript-level-2",
+        "registered": 313,
+        "registered_percent": 100,
+        "restricted_operators": 39,
+        "rules": 313,
+        "specification": "https://www.adobe.com/products/postscript/pdfs/PLRM.pdf"
+      },
+      {
+        "available_operators": 313,
+        "description": "PostScript language level 3",
+        "fixtures": null,
+        "profile": "postscript-level-3",
+        "registered": 313,
+        "registered_percent": 100,
+        "restricted_operators": 0,
+        "rules": 313,
+        "specification": "https://www.adobe.com/products/postscript/pdfs/PLRM.pdf"
+      }
+    ],
+    "schema": 1,
+    "source": "https://github.com/eikogram/eikogram-postscript-conform"
+  },
+  "conformance_png": {
+    "definitions": {
+      "fixture_pass_percent": "Percentage of the shipped fixture corpus (spec/fixtures, one committed golden report per fixture under spec/fixtures/diagnostics) that passes under the profile: the non-profile diagnostics equal the golden report, and the profile.* diagnostics equal the policy findings the profile's chunk lists imply for the fixture's chunk types (a required chunk absent, a prohibited chunk present).",
+      "optional_chunks": "Chunk types the profile lists as optional (every registered chunk type when the profile allows any).",
+      "prohibited_chunks": "Chunk types the profile prohibits.",
+      "registered_percent": "Percentage of the profile's declared requirement rules whose emitters are all call sites in shipped source files under lib/eikopixel/png.",
+      "required_chunks": "Chunk types the profile requires to be present.",
+      "rules": "Declared requirement rules of the lens: the conformance requirements of the diagnostic catalog (config/diagnostics.yml; informational findings excluded), which every profile runs."
+    },
+    "generated_by": "script/conformance_metrics.rb",
+    "profiles": [
+      {
+        "description": "Archive: Long-term preservation with full metadata",
+        "fixtures": {
+          "passed": 192,
+          "percent": 100,
+          "total": 192
+        },
+        "optional_chunks": 18,
+        "profile": "archive",
+        "prohibited_chunks": 0,
+        "registered": 368,
+        "registered_percent": 100,
+        "required_chunks": 4,
+        "rules": 368,
+        "specification": "https://www.w3.org/TR/2003/REC-PNG-20031110/"
+      },
+      {
+        "description": "Default: Permissive validation (all standard chunks allowed)",
+        "fixtures": {
+          "passed": 192,
+          "percent": 100,
+          "total": 192
+        },
+        "optional_chunks": 21,
+        "profile": "default",
+        "prohibited_chunks": 0,
+        "registered": 368,
+        "registered_percent": 100,
+        "required_chunks": 3,
+        "rules": 368,
+        "specification": "https://www.w3.org/TR/2003/REC-PNG-20031110/"
+      },
+      {
+        "description": "Minimal: Minimal valid PNG with only critical chunks",
+        "fixtures": {
+          "passed": 192,
+          "percent": 100,
+          "total": 192
+        },
+        "optional_chunks": 0,
+        "profile": "minimal",
+        "prohibited_chunks": 0,
+        "registered": 368,
+        "registered_percent": 100,
+        "required_chunks": 3,
+        "rules": 368,
+        "specification": "https://www.w3.org/TR/2003/REC-PNG-20031110/"
+      },
+      {
+        "description": "Print: High quality for printing",
+        "fixtures": {
+          "passed": 192,
+          "percent": 100,
+          "total": 192
+        },
+        "optional_chunks": 12,
+        "profile": "print",
+        "prohibited_chunks": 0,
+        "registered": 368,
+        "registered_percent": 100,
+        "required_chunks": 4,
+        "rules": 368,
+        "specification": "https://www.w3.org/TR/2003/REC-PNG-20031110/"
+      },
+      {
+        "description": "Strict: Full PNG specification compliance",
+        "fixtures": {
+          "passed": 192,
+          "percent": 100,
+          "total": 192
+        },
+        "optional_chunks": 21,
+        "profile": "strict",
+        "prohibited_chunks": 0,
+        "registered": 368,
+        "registered_percent": 100,
+        "required_chunks": 3,
+        "rules": 368,
+        "specification": "https://www.w3.org/TR/2003/REC-PNG-20031110/"
+      },
+      {
+        "description": "Web: Optimized for web browsers",
+        "fixtures": {
+          "passed": 192,
+          "percent": 100,
+          "total": 192
+        },
+        "optional_chunks": 10,
+        "profile": "web",
+        "prohibited_chunks": 3,
+        "registered": 368,
+        "registered_percent": 100,
+        "required_chunks": 3,
+        "rules": 368,
+        "specification": "https://www.w3.org/TR/2003/REC-PNG-20031110/"
+      }
+    ],
+    "schema": 1,
+    "source": "https://github.com/eikopixel/eikopixel-png-ruby"
   }
 }

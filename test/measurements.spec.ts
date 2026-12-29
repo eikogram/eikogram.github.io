@@ -1,20 +1,23 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
+  CONFORMANCE_SECTIONS,
   MEASUREMENTS,
   MEASUREMENT_SCHEMA,
   budgetRatios,
+  definitionEntries,
   derivedStatus,
   formatBytes,
   formatMs,
   formatRatio,
+  sourceRepoName,
   type BenchmarkCase,
 } from '../src/data/measurements';
 
 const raw = readFileSync(new URL('../src/data/measurements.json', import.meta.url), 'utf8');
 const parsed = JSON.parse(raw);
 
-const PROFILES = [
+const SVG_PROFILES = [
   'base',
   'lucid_fix',
   'metanorma-sample',
@@ -24,6 +27,54 @@ const PROFILES = [
   'svg_1_2_rfc_with_rdf',
   'svg_2_secure_static',
 ];
+
+const CONFORMANCE_PROFILES: Record<string, string[]> = {
+  conformance: SVG_PROFILES,
+  conformance_pdf: [
+    'ltv',
+    'pades/B-B',
+    'pades/B-LT',
+    'pades/B-LTA',
+    'pades/B-T',
+    'pdf_2_af',
+    'pdf_a/a1a',
+    'pdf_a/a1b',
+    'pdf_a/a2a',
+    'pdf_a/a2b',
+    'pdf_a/a3a',
+    'pdf_a/a3b',
+    'pdf_a/a4',
+    'pdf_a4_deep',
+    'pdf_ua',
+    'pdf_ua2_deep',
+    'pdf_ua_tagging_deep',
+    'pdf_vt/vt1',
+    'pdf_vt/vt2',
+    'pdf_x/x1a',
+    'pdf_x/x3',
+    'pdf_x/x4',
+    'pdf_x/x6',
+    'structure_elements',
+    'tagged_pdf',
+  ],
+  conformance_cgm: ['webcgm-2.1'],
+  conformance_emf: ['strict', 'tolerant'],
+  conformance_postscript: [
+    'postscript-level-1',
+    'postscript-level-2',
+    'postscript-level-3',
+  ],
+  conformance_png: ['archive', 'default', 'minimal', 'print', 'strict', 'web'],
+};
+
+const CONFORMANCE_SOURCES: Record<string, string> = {
+  conformance: 'https://github.com/eikogram/eikogram-svg-ruby',
+  conformance_pdf: 'https://github.com/eikogram/eikogram-pdf-conform',
+  conformance_cgm: 'https://github.com/eikogram/eikogram-cgm-conform',
+  conformance_emf: 'https://github.com/eikogram/eikogram-emf-conform',
+  conformance_postscript: 'https://github.com/eikogram/eikogram-postscript-conform',
+  conformance_png: 'https://github.com/eikopixel/eikopixel-png-ruby',
+};
 
 describe('published measurements', () => {
   it('parses as JSON from the committed file and declares schema 1', () => {
@@ -88,52 +139,154 @@ describe('published measurements', () => {
     });
   });
 
-  describe('conformance percentages', () => {
-    const { profiles, definitions, source, generated_by: generatedBy } = MEASUREMENTS.conformance;
+  describe('conformance sections', () => {
+    it('publishes one section per lens family, in page order, from its lens repository', () => {
+      expect(CONFORMANCE_SECTIONS.map((section) => section.family)).toEqual([
+        'svg',
+        'pdf',
+        'cgm',
+        'emf',
+        'postscript',
+        'png',
+      ]);
+      for (const section of CONFORMANCE_SECTIONS) {
+        expect(section.measurement.source, section.key).toBe(CONFORMANCE_SOURCES[section.key]);
+        expect(section.measurement.generated_by, section.key).toBe('script/conformance_metrics.rb');
+        expect(section.measurement.schema, section.key).toBe(1);
+        expect(sourceRepoName(section.measurement.source), section.key).toMatch(/^(eikogram|eikopixel)\//);
+      }
+    });
 
     it('publishes one row for every shipped profile, in name order', () => {
-      expect(profiles.map((row) => row.profile)).toEqual(PROFILES);
-      expect(source).toBe('https://github.com/eikogram/eikogram-svg-conform');
-      expect(generatedBy).toBe('script/conformance_metrics.rb');
+      for (const section of CONFORMANCE_SECTIONS) {
+        const names = section.measurement.profiles.map((row) => row.profile);
+        expect(names, section.key).toEqual(CONFORMANCE_PROFILES[section.key]);
+        expect(names, section.key).toEqual([...names].sort());
+      }
     });
 
     it('defines every measure it publishes', () => {
-      expect(Object.keys(definitions).sort()).toEqual([
+      expect(Object.keys(MEASUREMENTS.conformance.definitions).sort()).toEqual([
         'fixture_pass_percent',
         'registered_percent',
         'rules',
         'svg2_delta_percent',
       ]);
-      for (const sentence of Object.values(definitions)) {
-        expect(sentence.trim().length).toBeGreaterThan(0);
-        expect(sentence).toMatch(/[.]$/);
-      }
-    });
-
-    it('derives every percentage from its published counts', () => {
-      for (const row of profiles) {
-        expect(row.rules).toBeGreaterThan(0);
-        expect(row.registered).toBeLessThanOrEqual(row.rules);
-        const registered = Math.round((1000 * row.registered) / row.rules) / 10;
-        expect(row.registered_percent, row.profile).toBe(registered);
-
-        expect(row.svg2_deltas.in_scope).toBeGreaterThan(0);
-        expect(row.svg2_deltas.addressed).toBeLessThanOrEqual(row.svg2_deltas.in_scope);
-        const svg2 = Math.round((1000 * row.svg2_deltas.addressed) / row.svg2_deltas.in_scope) / 10;
-        expect(row.svg2_deltas.percent, row.profile).toBe(svg2);
-
-        if (row.fixtures) {
-          expect(row.fixtures.total).toBeGreaterThan(0);
-          expect(row.fixtures.passed).toBeLessThanOrEqual(row.fixtures.total);
-          const fixtures = Math.round((1000 * row.fixtures.passed) / row.fixtures.total) / 10;
-          expect(row.fixtures.percent, row.profile).toBe(fixtures);
+      expect(Object.keys(MEASUREMENTS.conformance_pdf.definitions).sort()).toEqual([
+        'fixture_pass_percent',
+        'profile',
+        'registered_percent',
+        'rules',
+      ]);
+      expect(Object.keys(MEASUREMENTS.conformance_cgm.definitions).sort()).toEqual([
+        'fixture_pass_percent',
+        'registered_percent',
+        'rules',
+      ]);
+      expect(Object.keys(MEASUREMENTS.conformance_emf.definitions).sort()).toEqual([
+        'downgraded_rules',
+        'fixture_pass_percent',
+        'registered_percent',
+        'requirements',
+        'rules',
+      ]);
+      expect(Object.keys(MEASUREMENTS.conformance_postscript.definitions).sort()).toEqual([
+        'available_operators',
+        'fixture_pass_percent',
+        'registered_percent',
+        'restricted_operators',
+        'rules',
+      ]);
+      expect(Object.keys(MEASUREMENTS.conformance_png.definitions).sort()).toEqual([
+        'fixture_pass_percent',
+        'optional_chunks',
+        'prohibited_chunks',
+        'registered_percent',
+        'required_chunks',
+        'rules',
+      ]);
+      for (const section of CONFORMANCE_SECTIONS) {
+        for (const sentence of Object.values(section.measurement.definitions)) {
+          expect(sentence.trim().length, section.key).toBeGreaterThan(0);
+          expect(sentence, section.key).toMatch(/[.]$/);
         }
       }
     });
 
-    it('publishes the data file as the module renders it', () => {
-      expect(MEASUREMENTS.benchmark).toEqual(parsed.benchmark);
-      expect(MEASUREMENTS.conformance).toEqual(parsed.conformance);
+    it('orders definitions for reading and labels every known measure', () => {
+      const entries = definitionEntries(MEASUREMENTS.conformance_emf.definitions);
+      expect(entries.map((entry) => entry.key)).toEqual([
+        'rules',
+        'registered_percent',
+        'fixture_pass_percent',
+        'requirements',
+        'downgraded_rules',
+      ]);
+      expect(entries.every((entry) => entry.label !== entry.key)).toBe(true);
+    });
+
+    it('derives every percentage from its published counts', () => {
+      for (const section of CONFORMANCE_SECTIONS) {
+        for (const row of section.measurement.profiles) {
+          const label = `${section.key}:${row.profile}`;
+          expect(row.rules, label).toBeGreaterThan(0);
+          expect(row.registered, label).toBeLessThanOrEqual(row.rules);
+          const registered = Math.round((1000 * row.registered) / row.rules) / 10;
+          expect(row.registered_percent, label).toBe(registered);
+
+          if (row.svg2_deltas) {
+            expect(row.svg2_deltas.in_scope, label).toBeGreaterThan(0);
+            expect(row.svg2_deltas.addressed, label).toBeLessThanOrEqual(
+              row.svg2_deltas.in_scope
+            );
+            const svg2 =
+              Math.round((1000 * row.svg2_deltas.addressed) / row.svg2_deltas.in_scope) / 10;
+            expect(row.svg2_deltas.percent, label).toBe(svg2);
+          }
+
+          if (row.fixtures) {
+            expect(row.fixtures.total, label).toBeGreaterThan(0);
+            expect(row.fixtures.passed, label).toBeLessThanOrEqual(row.fixtures.total);
+            const fixtures = Math.round((1000 * row.fixtures.passed) / row.fixtures.total) / 10;
+            expect(row.fixtures.percent, label).toBe(fixtures);
+          }
+        }
+      }
+    });
+
+    it('publishes family measures consistent with their counts', () => {
+      for (const row of MEASUREMENTS.conformance_emf.profiles) {
+        expect(row.requirements, row.profile).toBeDefined();
+        const statuses = row.requirements ?? {};
+        const total = Object.values(statuses).reduce((sum, count) => sum + count, 0);
+        expect(total, row.profile).toBe(row.rules);
+        expect(statuses.implemented, row.profile).toBe(row.registered);
+      }
+      for (const row of MEASUREMENTS.conformance_postscript.profiles) {
+        const available = row.available_operators ?? 0;
+        const restricted = row.restricted_operators ?? 0;
+        expect(available + restricted, row.profile).toBe(row.rules);
+      }
+      for (const row of MEASUREMENTS.conformance_png.profiles) {
+        expect(row.required_chunks, row.profile).toBeGreaterThan(0);
+        expect(row.optional_chunks, row.profile).toBeGreaterThanOrEqual(0);
+        expect(row.prohibited_chunks, row.profile).toBeGreaterThanOrEqual(0);
+        expect(row.fixtures, row.profile).not.toBeNull();
+        expect(row.fixtures?.total, row.profile).toBe(192);
+      }
+      for (const row of MEASUREMENTS.conformance_pdf.profiles) {
+        expect(row.fixtures, row.profile).toBeNull();
+        expect(row.specification, row.profile).toMatch(/^https:\/\//);
+      }
+      expect(MEASUREMENTS.conformance_cgm.profiles[0].specification).toBe(
+        'https://www.w3.org/TR/WebCGM21/'
+      );
+    });
+
+    it('publishes every conformance section as the data file stores it', () => {
+      for (const section of CONFORMANCE_SECTIONS) {
+        expect(MEASUREMENTS[section.key], section.key).toEqual(parsed[section.key]);
+      }
     });
   });
 });
