@@ -1,0 +1,205 @@
+---
+import GuideLayout from '../../components/GuideLayout.astro';
+import { GUIDE_PAGES } from '../../data/guides';
+
+const entry = GUIDE_PAGES.find((page) => page.path === '/guide/clean-room-no-gpl/')!;
+
+const BUILD_C = `# The Rust codec crates are pure Rust; the hub workspace also builds two
+# crates that link stock zlib through libz-sys (vendored static build).
+# Building claricle-wasm from source needs a wasm32-capable C compiler:
+claricle-wasm/scripts/build-npm.sh --target web`;
+---
+
+<GuideLayout frontmatter={{ title: entry.title!, description: entry.description! }}>
+  <h2>Why licence review comes before the security review</h2>
+  <p>
+    A pipeline that reaches for Ghostscript or ImageMagick to convert
+    PostScript, PDF or raster images acquires copyleft obligations, an
+    external interpreter or delegate chain, and a conversion path that gives
+    no structured account of what it dropped. In a regulated network or an
+    air-gapped repository, the licence question is asked first: can this
+    package be installed, built and redistributed without accepting a
+    copyleft licence or shipping an interpreter?
+  </p>
+  <p>
+    The eikogram and claricle stack is built to answer that question with
+    permissive licences and clean-room implementations. The parsers, lenses
+    and transformers are written from the format specifications; the stack
+    contains no GPL or AGPL component, no Ghostscript, no ImageMagick and no
+    external interpreter; conversions never execute embedded PostScript. This
+    guide lists the licences that were verified for the published packages
+    and the codec dependencies, including where the pure-Rust claim has a
+    precise boundary.
+  </p>
+
+  <h2>Package licences</h2>
+  <p>
+    The licences below are the ones the registries and the published crate
+    manifests declare. Every published gem and crate in the stack is
+    BSD-2-Clause or BSD-3-Clause.
+  </p>
+  <div class="table-scroll" role="region" aria-label="Published gem and crate licences" tabindex="0">
+    <table>
+      <caption>Licences of the published claricle and eikogram packages.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Package</th>
+          <th scope="col">Ecosystem</th>
+          <th scope="col">Version</th>
+          <th scope="col">Licence</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row"><code>claricle</code></th><td>RubyGems</td><td>0.3.12</td><td>BSD-2-Clause</td></tr>
+        <tr><th scope="row"><code>eikogram-svg</code></th><td>RubyGems</td><td>0.14.10</td><td>BSD-3-Clause</td></tr>
+        <tr><th scope="row"><code>eikogram-emf</code></th><td>RubyGems</td><td>0.2.7</td><td>BSD-3-Clause</td></tr>
+        <tr><th scope="row"><code>eikogram-cgm</code></th><td>RubyGems</td><td>0.1.4</td><td>BSD-3-Clause</td></tr>
+        <tr><th scope="row"><code>eikogram-pdf</code></th><td>RubyGems</td><td>0.8.19</td><td>BSD-2-Clause</td></tr>
+        <tr><th scope="row"><code>eikogram-ps</code></th><td>RubyGems</td><td>0.2.9</td><td>BSD-3-Clause</td></tr>
+        <tr><th scope="row"><code>eikogram</code></th><td>RubyGems</td><td>0.1.4</td><td>BSD-3-Clause</td></tr>
+        <tr><th scope="row"><code>eikopixel</code></th><td>RubyGems</td><td>0.1.2</td><td>BSD-3-Clause</td></tr>
+        <tr><th scope="row"><code>eikopixel-png</code></th><td>RubyGems</td><td>0.2.3</td><td>BSD-3-Clause</td></tr>
+        <tr><th scope="row"><code>eikomatrix</code></th><td>RubyGems</td><td>0.1.2</td><td>BSD-2-Clause</td></tr>
+        <tr><th scope="row"><code>claricle</code></th><td>crates.io</td><td>0.4.8</td><td>BSD-2-Clause</td></tr>
+        <tr><th scope="row"><code>claricle-ffi</code></th><td>crates.io</td><td>0.1.0</td><td>BSD-2-Clause</td></tr>
+        <tr><th scope="row"><code>eikogram</code></th><td>crates.io</td><td>0.1.7</td><td>BSD-2-Clause</td></tr>
+        <tr><th scope="row"><code>eikogram-svg</code></th><td>crates.io</td><td>0.2.2</td><td>BSD-2-Clause</td></tr>
+        <tr><th scope="row"><code>eikogram-emf</code></th><td>crates.io</td><td>0.1.1</td><td>BSD-2-Clause</td></tr>
+        <tr><th scope="row"><code>eikogram-cgm</code></th><td>crates.io</td><td>0.1.2</td><td>BSD-3-Clause</td></tr>
+        <tr><th scope="row"><code>eikogram-pdf</code></th><td>crates.io</td><td>0.1.2</td><td>BSD-3-Clause</td></tr>
+        <tr><th scope="row"><code>eikogram-ps</code></th><td>crates.io</td><td>0.1.6</td><td>BSD-2-Clause</td></tr>
+        <tr><th scope="row"><code>eikopixel</code></th><td>crates.io</td><td>0.2.0</td><td>BSD-2-Clause</td></tr>
+        <tr><th scope="row"><code>eikopixel-png</code>, <code>eikopixel-dib</code></th><td>crates.io</td><td>0.2.2, 0.1.1</td><td>BSD-2-Clause</td></tr>
+        <tr><th scope="row"><code>eikomatrix</code>, <code>eikomatrix-qr</code></th><td>crates.io</td><td>0.1.1, 0.1.2</td><td>BSD-2-Clause</td></tr>
+        <tr><th scope="row">the eight <code>eikopixel-*</code> codec crates</th><td>crates.io</td><td>0.1.0</td><td>BSD-2-Clause</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>The raster codec crates and their dependencies</h2>
+  <p>
+    The eight raster codec crates implement the eikopixel 0.2 codec contract
+    (decode and encode over the Surface, with a LossReport) in pure Rust. The
+    table lists each crate's direct codec dependencies and the licence each
+    dependency declares.
+  </p>
+  <div class="table-scroll" role="region" aria-label="eikopixel codec crate dependencies and licences" tabindex="0">
+    <table>
+      <caption>Direct dependencies of the eight eikopixel codec crates 0.1.0 and their declared licences.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Codec crate</th>
+          <th scope="col">Direct dependencies (version)</th>
+          <th scope="col">Dependency licences</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row"><code>eikopixel-jpeg</code></th>
+          <td><code>zune-jpeg</code> 0.5.19 (decode), <code>jpeg-encoder</code> 0.7.1 (encode)</td>
+          <td>MIT OR Apache-2.0 OR Zlib; (MIT OR Apache-2.0) AND IJG</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>eikopixel-webp</code></th>
+          <td><code>image-webp</code> 0.2.5</td>
+          <td>MIT OR Apache-2.0</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>eikopixel-tiff</code></th>
+          <td><code>tiff</code> 0.11.3</td>
+          <td>MIT</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>eikopixel-gif</code></th>
+          <td><code>gif</code> 0.14.2, <code>color_quant</code> 1.1.0</td>
+          <td>MIT OR Apache-2.0; MIT</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>eikopixel-bmp</code></th>
+          <td>none — in-crate 24/32-bit BMP codec</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>eikopixel-avif</code></th>
+          <td><code>heifer</code> 0.10.2 (decode), <code>ravif</code> 0.13.0 (encode, rav1e)</td>
+          <td>MIT OR Apache-2.0; BSD-3-Clause</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>eikopixel-jxl</code></th>
+          <td><code>jxl-oxide</code> 0.12.6 (decode), <code>jixel</code> 0.6.1 (encode)</td>
+          <td>MIT OR Apache-2.0; BSD-3-Clause OR Apache-2.0</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>eikopixel-heic</code></th>
+          <td><code>heifer</code> 0.10.2 (decode and encode, HEVC/isobmff)</td>
+          <td>MIT OR Apache-2.0</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    All of these are permissive licences: MIT, Apache-2.0, BSD-3-Clause, Zlib
+    and the Independent JPEG Group (IJG) licence for the JPEG encoder. None is
+    GPL or AGPL.
+  </p>
+
+  <h3>The JPEG XL encoder choice</h3>
+  <p>
+    The JPEG XL codec uses <code>jxl-oxide</code> for decoding and
+    <code>jixel</code> for encoding, with a lossless Modular distance-0
+    default and a lossy VarDCT path. The <code>jxl-encoder</code> crate was
+    rejected for its licence: the published <code>jxl-encoder</code> 0.4.1
+    manifest declares <code>AGPL-3.0-only OR LicenseRef-Imazen-Commercial</code>,
+    which is incompatible with the stack's permissive-only promise, and it was
+    replaced with <code>jixel</code> 0.6.1 under
+    <code>BSD-3-Clause OR Apache-2.0</code>. The choice is visible in the
+    crate's own manifest.
+  </p>
+
+  <h2>Clean-room, no interpreter</h2>
+  <ul>
+    <li><strong>Written from the specifications.</strong> The PostScript/EPS parser, PDF model, CGM decoder, EMF/WMF model, SVG model, PNG chunk model and QR engine are clean-room implementations rather than wrappers around another implementation; no code is taken from a GPL project.</li>
+    <li><strong>No PostScript or PDF execution.</strong> PostScript and PDF are parsed into typed models. Embedded PostScript is never executed and the stack does not invoke Ghostscript, ImageMagick or another external interpreter; unsupported operators are recorded in the LossReport.</li>
+    <li><strong>No ambient input.</strong> The svgpng renderer accepts no filesystem, network or loader input and pins its fonts and PNG encoder; the MCP server speaks stdio only and makes no network calls; conversion receipts verify offline.</li>
+    <li><strong>Hostile input contract.</strong> Parsers are fuzzed (EMF record parsing, the eikogram-ps parser, the claricle PostScript transformer, the eikogram-svg conformance lens and eikopixel-png chunk walking) with a contract of no panics, typed errors only and bounded memory where recorded. The recorded exception is PDF inspection, which is time-bounded and decompression-capped but not yet memory-bounded; run it on trusted input or in a process you can cap and kill.</li>
+    <li><strong>Release provenance.</strong> Releases of eikogram and eikogram-svg attach a <code>SHA256SUMS</code> manifest and a <code>sigstore</code> bundle carrying SLSA build provenance; an unattested build does not reach RubyGems. Crate releases and SBOM publication remain on the roadmap, so verify the lockfile and the registry metadata for your own dependency set.</li>
+  </ul>
+
+  <h2>The precise boundary on “no C toolchain”</h2>
+  <p>
+    The codec crates are pure Rust with no C dependency: JPEG, WebP, TIFF, GIF,
+    BMP, AVIF, JPEG XL and HEIC all decode and encode in Rust over the
+    Eikopixel Surface, and the raster super-model and vector format models
+    follow the same rule. The full workspace is not entirely C-free during a
+    source build, however, and the distinction is worth stating rather than
+    hiding behind a slogan:
+  </p>
+  <ul>
+    <li><code>eikogram-emf</code> 0.1.1 and <code>eikopixel-png</code> 0.2.2 depend on <code>libz-sys</code> 1.1 for a vendored static build of stock zlib, because byte parity with the Ruby ground truth requires the reference deflate/inflate implementation. <code>libz-sys</code> declares MIT OR Apache-2.0 and bundles zlib, which is not copyleft.</li>
+    <li>Building those crates from source therefore compiles zlib with a C compiler. That is also why building <code>claricle-wasm</code> from the workspace needs a wasm32-capable C compiler for <code>libz-sys</code> (the README documents Homebrew LLVM clang on macOS or clang on Linux).</li>
+    <li>Consumers of the published Ruby gems do not compile anything: the platform gems ship the precompiled native components, and the pure-Ruby gems need only a Ruby interpreter. Rust consumers build through Cargo with their normal Rust toolchain.</li>
+  </ul>
+  <pre><code class="lang-sh">{BUILD_C}</code></pre>
+  <p>
+    There is no external interpreter and no C image codec to install: the C
+    compiler appears only when a source build has to compile the vendored zlib
+    inside <code>libz-sys</code>.
+  </p>
+
+  <h2>Verifying the claim yourself</h2>
+  <ul>
+    <li>The trust page publishes the conformance, fuzzing and provenance evidence behind the stack: <a class="ia-link" href="/trust/">trust and evidence</a>.</li>
+    <li>The compare page states the position against Ghostscript, ImageMagick, resvg, veraPDF and the other named tools: <a class="ia-link" href="/compare/">compare</a>.</li>
+    <li>The migration guides show the replacement command lines: <a class="ia-link" href="/guide/migrating-from-ghostscript/">from Ghostscript</a> and <a class="ia-link" href="/guide/migrating-from-imagemagick/">from ImageMagick</a>.</li>
+    <li>The codec dependency licences above were read from the crates' published manifests; re-read <code>Cargo.lock</code> and each crate's metadata for your exact resolved set, because a transitive dependency can change between releases.</li>
+  </ul>
+
+  <h2>Read next</h2>
+  <ul>
+    <li><a class="ia-link" href="/trust/#license">Trust: permissive, clean-room, no GPL</a></li>
+    <li><a class="ia-link" href="/guide/migrating-from-ghostscript/">Migrating from Ghostscript to claricle</a></li>
+    <li><a class="ia-link" href="/guide/migrating-from-imagemagick/">Migrating from ImageMagick to claricle</a></li>
+    <li><a class="ia-link" href="/solutions/security-offline/">Security and offline/air-gapped deployments</a></li>
+    <li><a class="ia-link" href="/benchmarks/">Comparative benchmarks</a></li>
+  </ul>
+</GuideLayout>

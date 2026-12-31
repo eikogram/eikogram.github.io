@@ -1,22 +1,7 @@
 ---
 import BaseLayout from './BaseLayout.astro';
-
-export interface GuidePage {
-  path: string;
-  label: string;
-}
-
-export const GUIDE_PAGES: GuidePage[] = [
-  { path: '/guide/', label: 'Overview' },
-  { path: '/guide/getting-started/', label: 'Getting started' },
-  { path: '/guide/models/', label: 'Models' },
-  { path: '/guide/transformers/', label: 'Transformers' },
-  { path: '/guide/lenses/', label: 'Lenses' },
-  { path: '/guide/rasterization/', label: 'Rasterization' },
-  { path: '/guide/engines/', label: 'Engines' },
-  { path: '/guide/conversion-receipts/', label: 'Conversion receipts' },
-  { path: '/guide/document-pipeline/', label: 'Document pipeline' },
-];
+import { GUIDE_PAGES, GUIDE_SECTIONS } from '../data/guides';
+import { webPageLd, breadcrumbLd } from '../data/seo';
 
 interface Frontmatter {
   title: string;
@@ -28,32 +13,59 @@ interface Props {
 }
 
 const { frontmatter } = Astro.props;
-const current = Astro.url.pathname;
-const index = GUIDE_PAGES.findIndex((p) => current === p.path || current === p.path.replace(/\/$/, ''));
+const withSlash = (value: string) => (value.endsWith('/') ? value : `${value}/`);
+const current = withSlash(Astro.url.pathname);
+const isCurrent = (path: string) => withSlash(path) === current;
+const index = GUIDE_PAGES.findIndex((page) => isCurrent(page.path));
 const prev = index > 0 ? GUIDE_PAGES[index - 1] : undefined;
 const next = index >= 0 && index < GUIDE_PAGES.length - 1 ? GUIDE_PAGES[index + 1] : undefined;
+
+const description = frontmatter.description ?? '';
+const overview = current === '/guide/';
+const jsonLd = [
+  webPageLd({
+    path: current,
+    name: frontmatter.title,
+    description,
+    type: overview ? 'CollectionPage' : 'TechArticle',
+  }),
+  breadcrumbLd(
+    overview
+      ? [{ name: 'Guide', path: '/guide/' }]
+      : [
+          { name: 'Guide', path: '/guide/' },
+          { name: frontmatter.title, path: current },
+        ],
+  ),
+];
 ---
 
 <BaseLayout
   title={`${frontmatter.title} — eikogram`}
   description={frontmatter.description}
+  jsonLd={jsonLd}
 >
   <div class="guide">
     <nav class="guide-nav" aria-label="Guide">
       <p class="guide-nav-eyebrow">Guide</p>
-      <ul>
-        {GUIDE_PAGES.map((p) => (
-          <li>
-            <a
-              href={p.path}
-              class:list={['guide-link', { active: current === p.path || current === p.path.replace(/\/$/, '') }]}
-              aria-current={current === p.path || current === p.path.replace(/\/$/, '') ? 'page' : undefined}
-            >
-              {p.label}
-            </a>
-          </li>
-        ))}
-      </ul>
+      {GUIDE_SECTIONS.map((section) => (
+        <div class="guide-nav-group">
+          {section.key !== 'core' && <p class="guide-nav-section">{section.label}</p>}
+          <ul>
+            {section.pages.map((page) => (
+              <li>
+                <a
+                  href={page.path}
+                  class:list={['guide-link', { active: isCurrent(page.path) }]}
+                  aria-current={isCurrent(page.path) ? 'page' : undefined}
+                >
+                  {page.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </nav>
     <article class="guide-body">
       <header class="guide-head">
@@ -78,8 +90,16 @@ const next = index >= 0 && index < GUIDE_PAGES.length - 1 ? GUIDE_PAGES[index + 
     margin: 0 auto;
     padding: 3rem 1.5rem 4rem;
     display: grid;
-    grid-template-columns: 210px minmax(0, 1fr);
+    grid-template-columns: 220px minmax(0, 1fr);
     gap: 3rem;
+  }
+  .guide-nav {
+    position: sticky;
+    top: 5.5rem;
+    align-self: start;
+    max-height: calc(100vh - 6.5rem);
+    overflow-y: auto;
+    padding-right: 0.4rem;
   }
   .guide-nav-eyebrow {
     margin: 0 0 0.75rem;
@@ -89,14 +109,24 @@ const next = index >= 0 && index < GUIDE_PAGES.length - 1 ? GUIDE_PAGES[index + 
     letter-spacing: 0.12em;
     color: var(--color-ink-brand);
   }
+  .guide-nav-group + .guide-nav-group {
+    margin-top: 1.1rem;
+  }
+  .guide-nav-section {
+    margin: 0 0 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--color-ink-muted);
+    font-weight: 600;
+  }
   .guide-nav ul {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
     gap: 0.15rem;
-    position: sticky;
-    top: 5.5rem;
   }
   .guide-link {
     display: block;
@@ -153,8 +183,12 @@ const next = index >= 0 && index < GUIDE_PAGES.length - 1 ? GUIDE_PAGES[index + 
       gap: 2rem;
       padding-top: 2rem;
     }
-    .guide-nav ul {
+    .guide-nav {
       position: static;
+      max-height: none;
+      overflow: visible;
+    }
+    .guide-nav ul {
       display: flex;
       flex-wrap: wrap;
       gap: 0.3rem;

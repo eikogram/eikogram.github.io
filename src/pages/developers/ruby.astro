@@ -2,7 +2,7 @@
 import BaseLayout from '../../components/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import SubNav from '../../components/SubNav.astro';
-import { QUICKSTARTS } from '../../data/developers';
+import { QUICKSTARTS, DEVELOPER_SUBNAV } from '../../data/developers';
 import { PACKAGES } from '../../data/formats';
 import { webPageLd, breadcrumbLd } from '../../data/seo';
 
@@ -20,14 +20,7 @@ const hubCrate = PACKAGES['claricle-crate'];
 const DESCRIPTION =
   'Ruby quickstart for eikogram: install the claricle 0.3.12 gem, convert between SVG, EMF, EPS, PS, CGM, PDF, WMF, PNG, DIB and QR (with the raster codec formats through the Rust hub), read the lossiness verdict, write and verify Ed25519-signable conversion receipts, repair SVG deterministically and run the embedded conformance lenses.';
 
-const subnav = [
-  { href: '/developers/', label: 'Overview' },
-  { href: '/developers/rust/', label: 'Rust' },
-  { href: '/developers/ruby/', label: 'Ruby' },
-  { href: '/developers/cli/', label: 'CLI' },
-  { href: '/developers/mcp/', label: 'MCP' },
-  { href: '/developers/loss-report/', label: 'LossReport' },
-];
+const subnav = DEVELOPER_SUBNAV;
 ---
 
 <BaseLayout

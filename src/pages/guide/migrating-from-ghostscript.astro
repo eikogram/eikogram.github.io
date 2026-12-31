@@ -1,0 +1,351 @@
+---
+import GuideLayout from '../../components/GuideLayout.astro';
+import { GUIDE_PAGES } from '../../data/guides';
+
+const entry = GUIDE_PAGES.find((page) => page.path === '/guide/migrating-from-ghostscript/')!;
+
+const EPS_TO_PNG = `# Ghostscript: render the EPS page to PNG
+gs -dSAFER -dBATCH -dNOPAUSE -dEPSCrop -sDEVICE=png16m -r96 \\
+   -sOutputFile=figure.png figure.eps
+
+# claricle: convert and leave a verifiable receipt
+claricle convert figure.eps --to png --output figure.png \\
+   --receipt figure.png.receipt.json`;
+
+const PDF_TO_PNG = `# Ghostscript: render the first page to PNG
+gs -dSAFER -dBATCH -dNOPAUSE -sDEVICE=png16m -r96 \\
+   -sOutputFile=page.png document.pdf
+
+# claricle
+claricle convert document.pdf --to png --output page.png \\
+   --receipt page.png.receipt.json`;
+
+const EPS_TO_SVG = `# Ghostscript 10.07.0 has no SVG output device; there is no equivalent gs command.
+# claricle converts the parsed EPS program to SVG through the Drawing Model:
+claricle convert figure.eps --to svg --output figure.svg \\
+   --receipt figure.svg.receipt.json`;
+
+const PDF_TO_SVG = `# claricle: the PDF page projects to the Drawing Model and then to SVG
+claricle convert document.pdf --to svg --output page.svg \\
+   --receipt page.svg.receipt.json`;
+
+const EPS_TO_PDF = `# Ghostscript: distil EPS to PDF
+gs -dSAFER -dBATCH -dNOPAUSE -sDEVICE=pdfwrite \\
+   -sOutputFile=figure.pdf figure.eps
+
+# claricle
+claricle convert figure.eps --to pdf --output figure.pdf \\
+   --receipt figure.pdf.receipt.json`;
+
+const MORE_TARGETS = `# Every supported target is one flag away; the 10 raster formats are
+# png, dib, jpeg, webp, tiff, gif, bmp, avif, jxl and heic.
+claricle convert figure.eps --to webp --output figure.webp
+claricle convert document.pdf --to tiff --output page.tiff
+claricle convert document.pdf --to avif --output page.avif`;
+
+const VALIDATE = `# PostScript language levels 1–3, EPS included
+claricle conform figure.eps --profile postscript-level-2 --json
+eikogram validate figure.eps --level 2 --json
+
+# PDF/A, PDF/UA-1 and the other PDF profile families the CLI exposes
+claricle conform document.pdf --profile pdf_a --level a4 --json
+eikogram validate document.pdf --profile pdf_a --level a4 --json
+eikogram validate document.pdf --profile pdf_ua --json`;
+
+const RUBY_PDF = `require "eikogram/pdf"
+
+Eikogram::Pdf.validate_file("document.pdf", profile: :pdf_a, level: :a4f).valid
+Eikogram::Pdf.validate_file("document.pdf", profile: :pdf_ua, level: :ua2).valid
+Eikogram::Pdf.validate_file("document.pdf", profile: :wtpdf, level: :wt1a).valid`;
+
+const RECEIPT = `# Write a signed, timestamped receipt on convert
+claricle convert figure.eps --to svg --output figure.svg \\
+   --receipt figure.svg.receipt.json \\
+   --issued-at 2027-01-01T00:00:00+00:00 \\
+   --sign-key signing.pem
+
+# Verify the output and the Ed25519 signature offline
+claricle verify-receipt figure.svg.receipt.json --output figure.svg \\
+   --verify-key signing.pub.pem
+figure.svg: valid`;
+---
+
+<GuideLayout frontmatter={{ title: entry.title!, description: entry.description! }}>
+  <h2>The job Ghostscript does today</h2>
+  <p>
+    Ghostscript is a PostScript and PDF interpreter and renderer. In a
+    publication or engineering pipeline it is usually asked to do one of three
+    things: render an EPS or PostScript page to a raster device such as
+    <code>png16m</code>, distil PostScript into PDF with <code>pdfwrite</code>,
+    or render a PDF page to raster output. It executes the PostScript program
+    it is handed, it is a copyleft dependency, and it returns bytes without a
+    structured account of what the conversion dropped. It has no SVG output
+    device: the comparative benchmarks page records Ghostscript 10.07.0
+    failing the EPS to SVG case for that reason.
+  </p>
+  <p>
+    <code>claricle</code> replaces the conversion and validation part of that
+    job without executing embedded PostScript. <code>eikogram-ps</code> parses
+    PostScript and EPS into a typed program model, <code>eikogram-pdf</code>
+    parses PDF into its Arlington-model document, and the hub projects either
+    through the Eikogram Drawing Model to the target. Every conversion returns
+    a <a class="ia-link" href="/developers/loss-report/">LossReport</a>;
+    conformance lenses check the documents; and a conversion can leave a
+    deterministic, offline-verifiable receipt. The conversion runs from
+    permissive-licence packages with no Ghostscript and no external
+    interpreter.
+  </p>
+
+  <h2>What replaces each Ghostscript job</h2>
+  <div class="table-scroll" role="region" aria-label="Ghostscript jobs and their claricle equivalents" tabindex="0">
+    <table>
+      <caption>Common Ghostscript jobs and the claricle command that replaces them.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Job</th>
+          <th scope="col">Ghostscript</th>
+          <th scope="col">claricle</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">EPS or PS to PNG</th>
+          <td><code>gs -sDEVICE=png16m</code></td>
+          <td><code>claricle convert figure.eps --to png</code></td>
+        </tr>
+        <tr>
+          <th scope="row">EPS or PS to SVG</th>
+          <td>No SVG output device</td>
+          <td><code>claricle convert figure.eps --to svg</code></td>
+        </tr>
+        <tr>
+          <th scope="row">PDF to PNG or raster</th>
+          <td><code>gs -sDEVICE=png16m</code></td>
+          <td><code>claricle convert document.pdf --to png</code></td>
+        </tr>
+        <tr>
+          <th scope="row">PDF to SVG</th>
+          <td>No SVG output device</td>
+          <td><code>claricle convert document.pdf --to svg</code></td>
+        </tr>
+        <tr>
+          <th scope="row">EPS or PS to PDF</th>
+          <td><code>gs -sDEVICE=pdfwrite</code></td>
+          <td><code>claricle convert figure.eps --to pdf</code></td>
+        </tr>
+        <tr>
+          <th scope="row">PDF to PostScript or EPS</th>
+          <td><code>gs -sDEVICE=ps2write</code></td>
+          <td><code>claricle convert document.pdf --to ps</code> or <code>--to eps</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Conformance check</th>
+          <td>Not a Ghostscript operation</td>
+          <td><code>claricle conform</code> or <code>eikogram validate</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Conversion receipt</th>
+          <td>None</td>
+          <td><code>claricle convert --receipt</code>, <code>claricle verify-receipt</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    The Rust hub wires 17 formats across 289 ordered pairs: 256 directed
+    conversions, including every vector format to the ten raster formats
+    (PNG, DIB, JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL and HEIC) and the
+    five vector formats to each other. PDF, PostScript and EPS sources convert
+    to the other vector formats, PNG, DIB and the eight raster codec formats.
+    Raster output uses the Eikopixel Surface and the eight published codec
+    crates.
+  </p>
+  <p class="ia-note">
+    The native hub library (claricle-ffi 0.1.0, shipped in the eikogram-svg
+    platform gems) carries the hub conversions and the raster targets. Without
+    it the claricle 0.3.12 gem's Ruby handlers cover SVG, EMF, EPS and PS in
+    every direction and CGM → PDF; with it the full matrix is available.
+  </p>
+
+  <h2>Side by side</h2>
+  <h3>EPS to PNG</h3>
+  <pre><code class="lang-sh">{EPS_TO_PNG}</code></pre>
+  <p>
+    Ghostscript renders the page with <code>png16m</code>; claricle parses the
+    EPS program, projects it through the Drawing Model and rasterises it
+    through the eikogram raster lane at scale 1.0 with a transparent
+    background. The receipt records the source and target SHA-256, byte size
+    and the lossiness verdict.
+  </p>
+  <h3>PDF to PNG</h3>
+  <pre><code class="lang-sh">{PDF_TO_PNG}</code></pre>
+  <p>
+    The PDF page is read into the typed eikogram-pdf model and projected to the
+    Drawing Model. Text runs are carried into the drawing but the raster lane
+    does not render glyphs: a text-bearing page records the <code>text</code>
+    loss instead of silently dropping the text. A PDF whose content relies on
+    operators outside the drawing vocabulary records them in the LossReport as
+    well.
+  </p>
+  <h3>EPS or PDF to SVG</h3>
+  <pre><code class="lang-sh">{EPS_TO_SVG}</code></pre>
+  <pre><code class="lang-sh">{PDF_TO_SVG}</code></pre>
+  <p>
+    SVG is where the structural difference is largest: Ghostscript has no SVG
+    output device, while claricle treats SVG as one projection of the same
+    Drawing Model that PostScript and PDF project into. The converted SVG can
+    then be checked against an SVG profile, for example
+    <code>claricle conform figure.svg --profile metanorma-sample --json</code>.
+  </p>
+  <h3>EPS to PDF</h3>
+  <pre><code class="lang-sh">{EPS_TO_PDF}</code></pre>
+  <h3>Other raster targets</h3>
+  <pre><code class="lang-sh">{MORE_TARGETS}</code></pre>
+  <h3>Behind the CLI</h3>
+  <p>
+    Every conversion above is one call in Rust as well:
+    <code>claricle::convert(&amp;bytes, Format::Ps, Format::Svg)</code> returns
+    the target bytes and the <code>LossReport</code>; the same call is the
+    <code>claricle_convert</code> MCP tool and the <code>claricle-wasm</code>
+    <code>convert</code> export.
+  </p>
+
+  <h2>Validating what came out</h2>
+  <p>
+    A conversion receipt is not a conformance verdict. The conformance lenses
+    are separate checks that return diagnostics-v1 reports: PostScript language
+    levels 1–3 for EPS and PS, the PDF profile families for PDF, and the SVG
+    lens for converted SVG.
+  </p>
+  <pre><code class="lang-sh">{VALIDATE}</code></pre>
+  <p>
+    The claricle 0.3.12 CLI exposes <code>pdf_a</code> levels a1b, a1a, a2b,
+    a2a, a3b, a3a and a4, and <code>pdf_ua</code> at its default level. The
+    eikogram-pdf 0.8.19 gem adds the PDF/A-2u, 3u, 4e and 4f levels, PDF/UA-2
+    and WTPDF 1.0 (wt1a Accessibility and wt1r Reuse) through
+    <code>Eikogram::Pdf.validate</code>:
+  </p>
+  <pre><code class="lang-ruby">{RUBY_PDF}</code></pre>
+  <p>
+    The Rust hub composes the folded PDF, CGM and PostScript lenses under the
+    <code>pdfa4</code>, <code>pdfua2</code>, <code>wtpdf</code>,
+    <code>webcgm21</code> and <code>postscript-level-1</code>/<code>2</code>/<code>3</code>
+    profiles; a format without a lens answers <code>NoConformLens</code>
+    rather than a fake pass. The full PDF coverage and parity evidence are on
+    the <a class="ia-link" href="/guide/pdf-a4-ua2-wtpdf/">PDF/A-4, PDF/UA-2 and WTPDF guide</a>.
+  </p>
+
+  <h2>Reading the LossReport</h2>
+  <p>
+    The LossReport is the part Ghostscript does not give you: a faithful
+    conversion returns an empty report, and a lossy conversion names every
+    feature the target could not take with a stable code and a detail. The
+    codes most often seen when moving PostScript and PDF through the hub are:
+  </p>
+  <div class="table-scroll" role="region" aria-label="Loss codes for PostScript and PDF conversions" tabindex="0">
+    <table>
+      <caption>Loss codes recorded for PostScript, EPS and PDF sources and their targets.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Code</th>
+          <th scope="col">When it is recorded</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row"><code>operator-unsupported</code></th>
+          <td>A PostScript operator is outside the typed program model and is not carried.</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>color-space-cmyk</code></th>
+          <td>CMYK colour is approximated as sRGB.</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>fill-rule</code></th>
+          <td>The source uses a fill rule the drawing model does not carry.</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>page-multiple</code></th>
+          <td>A PostScript program defines more than one page.</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>marked-content</code></th>
+          <td>PDF marked-content operators (<code>BMC</code>, <code>BDC</code>, <code>EMC</code>, <code>MP</code>, <code>DP</code>) are not carried into a drawing.</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>page-rotate</code>, <code>page-crop-box</code></th>
+          <td>A PDF page-level fact is not carried into the drawing.</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>text</code>, <code>text-encoding</code>, <code>font-missing</code></th>
+          <td>Vector → raster drops text runs; PDF text encodings and missing fonts are recorded on projection.</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>shape-approximated</code></th>
+          <td>Circles and ellipses lower to cubic Béziers, for example CGM → PDF or a drawing → PostScript.</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>run-device-paint</code></th>
+          <td>PDF output omits device paint, or SVG input carries device-space paint into PostScript.</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>lossy_compression</code>, <code>alpha_dropped</code>, <code>chroma_subsampling</code></th>
+          <td>A lossy codec target (JPEG, AVIF, HEIC) drops alpha, subsamples chroma or compresses lossily.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    When a projection cannot produce a result at all — for example an SVG to
+    CGM pair refused with <code>cgm-lower-draw-field</code>, or a WMF with no
+    page — the hub returns <code>Error::Projection</code> with the LossReport
+    attached and the CLI exits 4 rather than writing a damaged file. The
+    complete vocabulary is on the <a class="ia-link" href="/developers/loss-report/">LossReport page</a>.
+  </p>
+
+  <h2>Receipts and determinism</h2>
+  <pre><code class="lang-sh">{RECEIPT}</code></pre>
+  <p>
+    <code>claricle.receipt</code> v1 is canonical JSON: fixed schema order,
+    UTF-8, no floating-point values, source and target format, SHA-256 and
+    byte size, lossiness verdict and loss entries. Nothing in the
+    deterministic fields reads the clock; <code>--issued-at</code> records a
+    caller-supplied ISO 8601 timestamp with an explicit UTC offset. The
+    optional Ed25519 signature uses the OpenSSL that ships with Ruby, so no
+    extra gem dependency is added. <code>claricle verify-receipt</code>
+    recomputes the digest and byte size, checks that the output bytes detect
+    as the target format and verifies the signature offline; it exits 0 when
+    the record matches, 1 on any mismatch and 2 for a bad invocation.
+  </p>
+  <p>
+    The receipts guide has the field-by-field shape and the Ruby API
+    (<code>Claricle::Receipt.verify</code>, <code>Claricle::Receipt.build</code>);
+    the <a class="ia-link" href="/guide/conversion-receipts/">conversion receipts guide</a>
+    is the reference.
+  </p>
+
+  <h2>Boundaries: what does not carry over</h2>
+  <ul>
+    <li><strong>No PostScript interpreter.</strong> claricle parses PostScript and EPS from the specification; it does not execute arbitrary programs. Programs that rely on operators outside the typed model are refused or record <code>operator-unsupported</code> in the LossReport. Ghostscript remains the right tool for executing general PostScript.</li>
+    <li><strong>First-page projection.</strong> PDF and PostScript sources project their first page into the drawing; rendering every page of a multi-page document is not a claricle conversion. The LossReport records <code>page-multiple</code> for multi-page PostScript.</li>
+    <li><strong>Rasterisation is bounded by the drawing model.</strong> Clip-from-path, pattern and hatch fills, embedded PNG/JPEG images and gradient fills render through the eikogram 0.1.5/0.1.6 raster features; text runs remain lossy and recorded as <code>text</code>. Blend modes and ICC colour management remain roadmap.</li>
+    <li><strong>No PDF editing or signing; tagged generation pending.</strong> The conversion lane does not edit existing PDF pages or sign documents; PDF/A-4, PDF/UA-2 and WTPDF validation shipped in eikogram-pdf 0.8.19, but tagged generation and the PDF editing and signing workflows remain roadmap for the conversion pipeline. A converted PDF is a one-page drawing projection without an added structure tree or archival metadata.</li>
+    <li><strong>PDF inspection bounds.</strong> PDF inspection is bounded in time (a five-second deadline) and per-stream decompression (16 MiB in claricle 0.3.9+), but not yet in memory; run it on trusted input or in a process you can cap and kill.</li>
+    <li><strong>Ghostscript still owns its broader jobs.</strong> Full PostScript execution, general-purpose PDF rendering and PDF editing stay with Ghostscript and other specialists. For exhaustive PDF/A and PDF/UA validation, veraPDF remains the reference; the recorded 180/180 parity is a structural-subset baseline, not a replacement claim.</li>
+  </ul>
+  <p>
+    The comparative benchmark page records the measured runs of Ghostscript,
+    ImageMagick, MuPDF, Inkscape and the other installed tools beside claricle,
+    with the host, versions and caveats stated; no speed claim is made here.
+  </p>
+
+  <h2>Read next</h2>
+  <ul>
+    <li><a class="ia-link" href="/guide/pdf-a4-ua2-wtpdf/">PDF/A-4, PDF/UA-2 and WTPDF with eikogram-pdf 0.8.19</a></li>
+    <li><a class="ia-link" href="/guide/migrating-from-imagemagick/">Migrating from ImageMagick to claricle</a></li>
+    <li><a class="ia-link" href="/compare/">Compare: different tools, different jobs</a></li>
+    <li><a class="ia-link" href="/benchmarks/">Comparative benchmarks</a></li>
+    <li><a class="ia-link" href="/developers/cli/">CLI quickstart</a></li>
+    <li><a class="ia-link" href="/formats/ps/">PostScript and EPS format</a> and <a class="ia-link" href="/formats/pdf/">PDF format</a></li>
+  </ul>
+</GuideLayout>

@@ -37,7 +37,13 @@ import {
   QUICKSTARTS,
   IN_PROGRESS_RUNTIMES,
   LOSS_EXAMPLES,
+  DEVELOPER_SUBNAV,
 } from '../src/data/developers';
+import {
+  GUIDE_FOOTER_LINKS,
+  GUIDE_PAGES,
+  GUIDE_SECTIONS,
+} from '../src/data/guides';
 import {
   SOLUTIONS,
   DEVELOPER_PATH,
@@ -395,7 +401,7 @@ describe('format register and conversion matrix', () => {
   it('states only the published package versions', () => {
     const expected: Record<string, string> = {
       'claricle-gem': '0.3.12',
-      'claricle-crate': '0.4.7',
+      'claricle-crate': '0.4.8',
       'eikogram-crate': '0.1.6',
       'eikogram-svg-gem': '0.14.10',
       'eikogram-ps-gem': '0.2.9',
@@ -568,9 +574,12 @@ describe('navigation', () => {
       '/developers/loss-report/',
       '/developers/mcp/',
       '/guide/conversion-receipts/',
+      ...GUIDE_FOOTER_LINKS.map((link) => link.href),
+      '/developers/quickstarts/',
     ]) {
       expect(footer, `footer link ${href}`).toContain(href);
     }
+    expect(DEVELOPER_SUBNAV.map((link) => link.href)).toContain('/developers/quickstarts/');
   });
 });
 
@@ -798,6 +807,7 @@ describe('built information architecture', () => {
     expect(text).toContain('not published yet');
     expect(html).toContain('href="/developers/loss-report/"');
     expect(html).toContain('href="/developers/mcp/"');
+    expect(html).toContain('href="/developers/quickstarts/"');
     expect(html).toContain('href="/roadmap/#bindings-wasm"');
     expect(html).toContain('href="/guide/lenses/"');
     for (const term of ['claricle_formats', 'claricle_supports', 'claricle_convert', 'claricle_conform']) {
@@ -815,7 +825,7 @@ describe('built information architecture', () => {
     expect(rust).toContain('Format::Png');
     expect(rust).toContain('Heic');
     expect(rust).toContain('Wmf');
-    expect(rust).toContain('0.4.7');
+    expect(rust).toContain('0.4.8');
     const ruby = stripTags(readBuilt(outDir, '/developers/ruby/'));
     expect(ruby).toContain('gem install claricle');
     expect(ruby).toContain('Claricle.convert');
@@ -830,7 +840,7 @@ describe('built information architecture', () => {
     expect(cli).toContain('claricle verify-receipt');
     expect(cli).toContain('Exit codes');
     const mcp = stripTags(readBuilt(outDir, '/developers/mcp/'));
-    for (const term of ['claricle-mcp', 'claricle_formats', 'claricle_supports', 'claricle_convert', 'claricle_conform', 'Claude Code', 'Cursor', 'Codex', 'no_conform_lens', 'publish = false']) {
+    for (const term of ['claricle-mcp', 'claricle_formats', 'claricle_supports', 'claricle_convert', 'claricle_conform', 'claricle_repair', 'Claude Code', 'Cursor', 'Codex', 'no_conform_lens', 'no_repair', 'publish = false']) {
       expect(mcp, `mcp term ${term}`).toContain(term);
     }
     const loss = stripTags(readBuilt(outDir, '/developers/loss-report/'));
@@ -1111,6 +1121,346 @@ describe('built information architecture', () => {
     expect(broken).toEqual([]);
   });
 
+
+  it('builds the migration guides, whitepapers and integration pages', () => {
+    const added = GUIDE_SECTIONS.filter((section) => section.key !== 'core')
+      .flatMap((section) => section.pages);
+    expect(added.length).toBe(8);
+    for (const page of added) {
+      expect(builtFile(outDir, page.path), `new guide route ${page.path}`).not.toBeNull();
+      expect(page.title, page.path).toBeTruthy();
+      expect((page.description ?? '').length, page.path).toBeGreaterThanOrEqual(40);
+    }
+    expect(builtFile(outDir, '/developers/quickstarts/'), 'quickstarts route').not.toBeNull();
+    for (const href of GUIDE_FOOTER_LINKS.map((link) => link.href)) {
+      expect(builtFile(outDir, href), `footer guide route ${href}`).not.toBeNull();
+    }
+  });
+
+  it('renders the Ghostscript migration guide with real commands, lenses and boundaries', () => {
+    const html = readBuilt(outDir, '/guide/migrating-from-ghostscript/');
+    const text = stripTags(html);
+    for (const term of [
+      'Ghostscript',
+      'claricle convert figure.eps --to png',
+      'claricle convert document.pdf --to svg',
+      'LossReport',
+      'conformance',
+      'verify-receipt',
+      'claricle.receipt',
+      'PDF/A-4',
+      'PDF/UA-2',
+      'WTPDF',
+      'No PDF editing or signing; tagged generation pending',
+      'Eikogram::Pdf.validate_file',
+      'operator-unsupported',
+    ]) {
+      expect(text, `ghostscript guide term ${term}`).toContain(term);
+    }
+    expect(html).toContain('href="/guide/pdf-a4-ua2-wtpdf/"');
+    expect(html).toContain('href="/developers/loss-report/"');
+  });
+
+  it('renders the ImageMagick migration guide with the matrix and codec facts', () => {
+    const html = readBuilt(outDir, '/guide/migrating-from-imagemagick/');
+    const text = stripTags(html);
+    for (const term of [
+      'ImageMagick',
+      '289 ordered pairs',
+      '256 wired',
+      '148',
+      'LossReport',
+      'alpha_dropped',
+      'chroma_subsampling',
+      'lossy_compression',
+      'Eikopixel Surface',
+      'JPEG',
+      'WebP',
+      'TIFF',
+      'GIF',
+      'BMP',
+      'AVIF',
+      'JPEG XL',
+      'HEIC',
+      'Format::Jpeg',
+      'eikogram validate',
+      'eikopixel validate',
+      'eikomatrix validate',
+      'pixel editing',
+    ]) {
+      expect(text, `imagemagick guide term ${term}`).toContain(term);
+    }
+    expect(html).toContain('href="/formats/"');
+  });
+
+  it('renders the vectory migration guide with the rename, new packages and docs links', () => {
+    const html = readBuilt(outDir, '/guide/migrating-from-vectory/');
+    const text = stripTags(html);
+    for (const term of [
+      'vectory',
+      'eikogram-svg',
+      '0.14.10',
+      '0.3.12',
+      '0.4.8',
+      'Eikogram::Svg',
+      'Claricle.convert',
+      'claricle convert diagram.emf --to svg',
+      'vectory publish',
+      'eikogram-svg publish',
+      'claricle/claricle#125',
+      'eikogram/eikogram-svg-ruby#159',
+    ]) {
+      expect(text, `vectory guide term ${term}`).toContain(term);
+    }
+    expect(html).toContain('href="/guide/document-pipeline/"');
+    expect(html).toContain('href="/guide/metanorma-figure-pipeline/"');
+  });
+
+  it('renders the S1000D/ATA WebCGM guide with the shipped lens and roadmap boundary', () => {
+    const html = readBuilt(outDir, '/guide/webcgm-s1000d-ata/');
+    const text = stripTags(html);
+    for (const term of [
+      'S1000D',
+      'ATA',
+      'WebCGM 2.1',
+      'eikogram-cgm 0.1.4',
+      'Eikogram::Cgm.validate_file',
+      'webcgm-2.1',
+      'clear-text',
+      'webcgm.non_binary_encoding',
+      'S1000D/ATA-specific WebCGM profile refresh',
+      'Roadmap',
+      'claricle convert illustration.cgm --to svg',
+      'claricle convert illustration.cgm --to pdf',
+      'cgm-lower-draw-field',
+    ]) {
+      expect(text, `webcgm guide term ${term}`).toContain(term);
+    }
+  });
+
+  it('renders the PDF archival and accessibility guide with the 0.8.19 evidence', () => {
+    const html = readBuilt(outDir, '/guide/pdf-a4-ua2-wtpdf/');
+    const text = stripTags(html);
+    for (const term of [
+      'eikogram-pdf 0.8.19',
+      '11 flavours',
+      'PDF/UA-1',
+      'PDF/UA-2',
+      'WTPDF',
+      'wt1a',
+      'wt1r',
+      '180/180',
+      'veraPDF 1.30.2',
+      '12 flavours',
+      '15 fixtures',
+      'pull request',
+      'Eikogram::Pdf.validate_file',
+      'pdfa4',
+      'pdfua2',
+      'wtpdf',
+      'tagged generation',
+      'Roadmap',
+    ]) {
+      expect(text, `pdf guide term ${term}`).toContain(term);
+    }
+    expect(html).toContain('href="/measurements/"');
+    expect(html).toContain('href="/compare/#conformance-evidence"');
+  });
+
+  it('renders the AI-agent guide with five MCP tools, wasm repair and receipts', () => {
+    const html = readBuilt(outDir, '/guide/ai-agent-graphics-pipelines/');
+    const text = stripTags(html);
+    for (const term of [
+      'claricle-mcp',
+      'claricle_repair',
+      'claricle_formats',
+      'claricle_supports',
+      'claricle_convert',
+      'claricle_conform',
+      'claricle-wasm',
+      'repair',
+      'verify-receipt',
+      'Ed25519',
+      'validate → repair → convert → receipt',
+      'svg.illegal_character_removed',
+      'viewbox_generation',
+      '2FA',
+      'not yet published on npm',
+      'publish = false',
+    ]) {
+      expect(text, `ai-agent guide term ${term}`).toContain(term);
+    }
+    expect(html).toContain('href="/developers/mcp/"');
+    expect(html).toContain('href="/guide/conversion-receipts/"');
+  });
+
+  it('renders the clean-room guide with licences, codec dependencies and the jixel choice', () => {
+    const html = readBuilt(outDir, '/guide/clean-room-no-gpl/');
+    const text = stripTags(html);
+    for (const term of [
+      'Clean-room',
+      'BSD-2-Clause',
+      'BSD-3-Clause',
+      'jxl-encoder',
+      'AGPL-3.0-only',
+      'jixel',
+      'jxl-oxide',
+      'heifer',
+      'ravif',
+      'image-webp',
+      'libz-sys',
+      'eikopixel-bmp',
+      'no GPL',
+      'Ghostscript',
+      'ImageMagick',
+    ]) {
+      expect(text, `clean-room guide term ${term}`).toContain(term);
+    }
+    expect(html).toContain('href="/trust/#license"');
+  });
+
+  it('renders the Metanorma figure pipeline guide with the Asciidoctor extension and receipts', () => {
+    const html = readBuilt(outDir, '/guide/metanorma-figure-pipeline/');
+    const text = stripTags(html);
+    for (const term of [
+      'Asciidoctor',
+      'Metanorma',
+      'eikogram/svg/asciidoctor',
+      'eikogram-svg-conformance=error',
+      'eikogram-svg-receipt',
+      'claricle convert',
+      'claricle conform',
+      'verify-receipt',
+      'eikopixel validate',
+      'receipt',
+      'explicit fonts',
+    ]) {
+      expect(text, `metanorma guide term ${term}`).toContain(term);
+    }
+    expect(html).toContain('href="/guide/document-pipeline/"');
+    expect(html).toContain('href="/guide/conversion-receipts/"');
+  });
+
+  it('renders the quickstarts and MCP clients page with registries, npm status and client configs', () => {
+    const html = readBuilt(outDir, '/developers/quickstarts/');
+    const text = stripTags(html);
+    for (const term of [
+      'Quickstarts and MCP clients',
+      'RubyGems',
+      'crates.io',
+      'PyPI',
+      'npm',
+      'claricle',
+      '0.3.12',
+      '0.4.8',
+      '0.1.0',
+      'claricle-ffi',
+      'claricle-wasm',
+      'not yet published',
+      '2FA',
+      'eikogram-ps==0.1.2',
+      'eikogram-svg==0.1.0',
+      'eikogram-pdf==0.1.1',
+      'eikogram-cgm==0.1.2',
+      'eikogram-emf==0.1.0',
+      'eikopixel-png==0.1.0',
+      'eikomatrix-qr==0.1.0',
+      'claude mcp add claricle',
+      'mcpServers',
+      'mcp_servers.claricle',
+      '.cursor/mcp.json',
+      'claude_desktop_config.json',
+      'eikogram validate',
+      'eikopixel validate',
+      'eikomatrix validate',
+      'claricle_repair',
+    ]) {
+      expect(text, `quickstarts term ${term}`).toContain(term);
+    }
+    expect(html).toContain('href="/developers/mcp/"');
+    expect(html).toMatch(/<a[^>]*href="\/developers\/quickstarts\/"[^>]*aria-current="page"[^>]*>\s*Quickstarts\s*<\/a>/);
+  });
+
+  it('sets page metadata, structured data and guide sub-navigation on every new guide page', () => {
+    const routes = [
+      ...GUIDE_SECTIONS.filter((section) => section.key !== 'core').flatMap((section) =>
+        section.pages.map((page) => page.path),
+      ),
+      '/developers/quickstarts/',
+    ];
+    for (const route of routes) {
+      const html = readBuilt(outDir, route);
+      expect(html, route).toContain('<main id="main"');
+      expect((html.match(/<h1\b/g) ?? []).length, `${route} h1 count`).toBe(1);
+      expect(html, `${route} canonical`).toContain(`<link rel="canonical" href="https://www.eikogram.org${route}"`);
+      expect(html, `${route} description`).toMatch(/<meta name="description" content="[^"]{40,}"/);
+      expect(html, `${route} JSON-LD`).toContain('application/ld+json');
+      expect(html, `${route} TechArticle`).toContain('"TechArticle"');
+      expect(html, `${route} breadcrumb`).toContain('"BreadcrumbList"');
+      expect(html, `${route} skip link`).toContain('Skip to content');
+      expect(html, `${route} nav toggle`).toContain('aria-controls="primary-nav"');
+      expect(html, `${route} nav menu`).toContain('id="primary-nav"');
+      expect(html, `${route} footer link`).toContain(`href="${route}"`);
+    }
+    for (const page of GUIDE_PAGES.filter((entry) => entry.group !== 'core')) {
+      const html = readBuilt(outDir, page.path);
+      expect(html, `${page.path} guide nav current`).toMatch(
+        new RegExp(`<a[^>]*href="${page.path}"[^>]*aria-current="page"[^>]*>`),
+      );
+      expect(html, `${page.path} guide group`).toContain('Migration guides');
+    }
+    const quickstarts = readBuilt(outDir, '/developers/quickstarts/');
+    expect(quickstarts).toMatch(/<a[^>]*href="\/developers\/quickstarts\/"[^>]*aria-current="page"[^>]*>\s*Quickstarts\s*<\/a>/);
+  });
+
+  it('resolves every internal link on the new guide and integration pages', () => {
+    const routes = [
+      ...GUIDE_SECTIONS.filter((section) => section.key !== 'core').flatMap((section) =>
+        section.pages.map((page) => page.path),
+      ),
+      '/developers/quickstarts/',
+    ];
+    const broken: string[] = [];
+    for (const route of routes) {
+      const html = readBuilt(outDir, route);
+      for (const href of internalHrefs(html)) {
+        if (!builtFile(outDir, href)) broken.push(`${route} -> ${href}`);
+      }
+    }
+    expect(broken).toEqual([]);
+  });
+
+  it('keeps the guide register and developer sub-navigation consistent', () => {
+    const paths = GUIDE_PAGES.map((page) => page.path);
+    expect(new Set(paths).size).toBe(paths.length);
+    expect(GUIDE_SECTIONS.map((section) => section.key)).toEqual([
+      'core',
+      'migration',
+      'whitepapers',
+      'integration',
+    ]);
+    for (const section of GUIDE_SECTIONS.filter((entry) => entry.key !== 'core')) {
+      for (const page of section.pages) {
+        expect(page.title, page.path).toBeTruthy();
+        expect((page.description ?? '').length, page.path).toBeGreaterThanOrEqual(40);
+        expect(page.group, page.path).toBe(section.key);
+      }
+    }
+    for (const link of GUIDE_FOOTER_LINKS) {
+      expect(link.href.startsWith('/'), link.href).toBe(true);
+      expect(link.label.length, link.href).toBeGreaterThan(0);
+    }
+    expect(DEVELOPER_SUBNAV.map((link) => link.href)).toEqual([
+      '/developers/',
+      '/developers/rust/',
+      '/developers/ruby/',
+      '/developers/cli/',
+      '/developers/mcp/',
+      '/developers/quickstarts/',
+      '/developers/loss-report/',
+    ]);
+  });
+
   it('uses no retired package name in the new pages or their data', () => {
     const routes = [
       '/',
@@ -1138,9 +1488,15 @@ describe('built information architecture', () => {
       const end = html.indexOf('cta-band', start);
       return end === -1 ? html.slice(0, start) : html.slice(0, start) + html.slice(end);
     };
+    // The vectory migration guide is the one page that names the retired
+    // package deliberately. It is linked from the footer of every page, so
+    // that one footer anchor is removed before the scan; the guide itself is
+    // checked separately for its migration content.
+    const withoutVectoryMigrationLink = (html: string): string =>
+      html.replace(/<a\b[^>]*href="\/guide\/migrating-from-vectory\/"[^>]*>[\s\S]*?<\/a>/gi, '');
     for (const route of routes) {
       const raw = readBuilt(outDir, route);
-      const html = (route === '/' ? withoutProjectGrid(raw) : raw).toLowerCase();
+      const html = withoutVectoryMigrationLink(route === '/' ? withoutProjectGrid(raw) : raw).toLowerCase();
       for (const retired of RETIRED_NAMES) {
         expect(html, `${route} mentions retired name ${retired}`).not.toContain(retired);
       }

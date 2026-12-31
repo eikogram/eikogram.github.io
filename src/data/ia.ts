@@ -7,6 +7,8 @@
  * against the build output.
  */
 
+import { GUIDE_FOOTER_LINKS } from './guides';
+
 export interface NavLink {
   href: string;
   label: string;
@@ -56,6 +58,10 @@ export const FOOTER_GROUPS: FooterGroup[] = [
       { href: '/receipts/', label: 'Receipts' },
       { href: '/projects/', label: 'Projects' },
     ],
+  },
+  {
+    title: 'Guides and migration',
+    links: GUIDE_FOOTER_LINKS,
   },
   {
     title: 'Project',

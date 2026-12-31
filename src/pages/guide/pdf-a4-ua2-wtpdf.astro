@@ -1,0 +1,281 @@
+---
+import GuideLayout from '../../components/GuideLayout.astro';
+import { GUIDE_PAGES } from '../../data/guides';
+
+const entry = GUIDE_PAGES.find((page) => page.path === '/guide/pdf-a4-ua2-wtpdf/')!;
+
+const CLI = `# PDF/A-4 through the claricle CLI
+claricle conform archival.pdf --profile pdf_a --level a4 --json
+
+# PDF/UA-1 is the default level of the pdf_ua profile
+claricle conform report.pdf --profile pdf_ua --json
+
+# The eikogram validation CLI runs the same lens
+eikogram validate archival.pdf --profile pdf_a --level a4 --json
+eikogram validate report.pdf --profile pdf_ua --json`;
+
+const RUBY = `require "eikogram/pdf"
+
+# PDF/A covers all 11 flavours: a1a, a1b, a2a, a2b, a2u, a3a, a3b, a3u, a4, a4e, a4f
+report = Eikogram::Pdf.validate_file("archival.pdf", profile: :pdf_a, level: :a4f)
+report.valid                     # => true or false
+report.profile.id                # => a profile id such as "pdf-a-4"
+report.diagnostics.first.kind    # => the rule id, e.g. "6.1-2"
+report.diagnostics.first.requirement_id # => "pdf.6.1-2"
+
+# PDF/UA-1 and PDF/UA-2
+Eikogram::Pdf.validate_file("report.pdf", profile: :pdf_ua, level: :ua1).valid
+Eikogram::Pdf.validate_file("report.pdf", profile: :pdf_ua, level: :ua2).valid
+
+# WTPDF 1.0 Accessibility and Reuse
+Eikogram::Pdf.validate_file("report.pdf", profile: :wtpdf, level: :wt1a).valid
+Eikogram::Pdf.validate_file("report.pdf", profile: :wtpdf, level: :wt1r).valid`;
+
+const RUST = `use claricle::Format;
+
+let bytes = std::fs::read("archival.pdf")?;
+let report = claricle::conform(&bytes, Format::Pdf, Some("pdfa4"))?;
+println!("{} valid: {}", report.profile.id, report.is_valid());
+
+let ua = claricle::conform(&bytes, Format::Pdf, Some("pdfua2"))?;
+let wtpdf = claricle::conform(&bytes, Format::Pdf, Some("wtpdf"))?;`;
+
+const REPRODUCE = `# In a checkout of eikogram-pdf-ruby at the 0.8.19 release, with veraPDF 1.30.2 installed:
+bundle exec rspec spec/eikogram/pdf/conformance/verapdf_parity_spec.rb`;
+---
+
+<GuideLayout frontmatter={{ title: entry.title!, description: entry.description! }}>
+  <h2>The archival and accessibility question</h2>
+  <p>
+    A PDF that opens and looks right has shown only that a viewer is tolerant.
+    PDF/A (ISO 19005) asks whether a document can be archived; PDF/UA
+    (ISO 14289) asks whether it is accessible; WTPDF (Well-Tagged PDF 1.0)
+    asks whether it is reliably tagged for accessibility or for reuse.
+    Establishing any of these means checking the document's structure,
+    metadata, fonts, colour and tagging against the profile — usually with a
+    specialist validator bolted onto the end of a pipeline that already
+    converted the document.
+  </p>
+  <p>
+    <code>eikogram-pdf</code> 0.8.19 puts the conformance lens inside the same
+    library that holds the typed Arlington-model PDF model. The lens validates
+    a document against 32 measured profile entries — including PDF/A in all
+    11 flavours, PDF/UA-1 and PDF/UA-2, and WTPDF 1.0 Accessibility and Reuse
+    — and returns a diagnostics-v1 report with requirement identifiers and
+    object paths. Its veraPDF 1.30.2 parity harness records 180/180 agreeing
+    pass/fail verdicts across 12 flavours over 15 fixtures.
+  </p>
+
+  <h2>What the lens covers</h2>
+  <div class="table-scroll" role="region" aria-label="PDF conformance profile families" tabindex="0">
+    <table>
+      <caption>The PDF conformance families in eikogram-pdf 0.8.19 and their levels.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Family</th>
+          <th scope="col">Levels (default first)</th>
+          <th scope="col">Standard</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">PDF/A</th>
+          <td><code>a1a</code>, <code>a1b</code>, <code>a2a</code>, <code>a2b</code> (default), <code>a2u</code>, <code>a3a</code>, <code>a3b</code>, <code>a3u</code>, <code>a4</code>, <code>a4e</code>, <code>a4f</code></td>
+          <td>ISO 19005: PDF/A-1 to PDF/A-4</td>
+        </tr>
+        <tr>
+          <th scope="row">PDF/UA</th>
+          <td><code>ua1</code> (default), <code>ua2</code></td>
+          <td>ISO 14289: PDF/UA-1 and PDF/UA-2 (ISO 14289-2:2024)</td>
+        </tr>
+        <tr>
+          <th scope="row">WTPDF</th>
+          <td><code>wt1a</code> (default), <code>wt1r</code></td>
+          <td>WTPDF 1.0 Accessibility (<code>wt1a</code>) and Reuse (<code>wt1r</code>)</td>
+        </tr>
+        <tr>
+          <th scope="row">PDF/X</th>
+          <td><code>x1a</code>, <code>x3</code>, <code>x4</code> (default), <code>x6</code></td>
+          <td>ISO 15930</td>
+        </tr>
+        <tr>
+          <th scope="row">PDF/VT</th>
+          <td><code>vt1</code> (default), <code>vt2</code></td>
+          <td>ISO 16612-2</td>
+        </tr>
+        <tr>
+          <th scope="row">PAdES</th>
+          <td><code>B-B</code> (default), <code>B-T</code>, <code>B-LT</code>, <code>B-LTA</code></td>
+          <td>ETSI EN 319 142-1</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>ltv</code>, <code>pdf_2_af</code>, <code>tagged_pdf</code>, <code>structure_elements</code></th>
+          <td>no level</td>
+          <td>ETSI EN 319 102-1; PDF 2.0 App Note 002; ISO 32000-2</td>
+        </tr>
+        <tr>
+          <th scope="row">Deep rule sets</th>
+          <td><code>pdf_a4_deep</code>, <code>pdf_ua2_deep</code>, <code>pdf_ua_tagging_deep</code></td>
+          <td>The deep checks behind the profiles above</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>PDF/A: all 11 flavours</h3>
+  <p>
+    PDF/A coverage spans the three generations of ISO 19005: PDF/A-1
+    (<code>a1a</code>, <code>a1b</code>), PDF/A-2 (<code>a2a</code>,
+    <code>a2b</code>, <code>a2u</code>), PDF/A-3 (<code>a3a</code>,
+    <code>a3b</code>, <code>a3u</code>) and PDF/A-4 (<code>a4</code>,
+    <code>a4e</code>, <code>a4f</code>). The 0.8.19 release added the
+    PDF/A-2u and PDF/A-3u Unicode-mapping rules, the PDF/A-4e 3D stream subtype
+    checks and the PDF/A-4f <code>EmbeddedFiles</code> name-tree checks, along
+    with per-level XMP <code>pdfaid</code> identification and strict level
+    validation. PDF/A-4 (base) keeps the historical embedded-file prohibition;
+    <code>a4e</code> (engineering) and <code>a4f</code> (file attachment)
+    permit embedded files per ISO 19005-4, and <code>a4f</code> requires the
+    <code>EmbeddedFiles</code> name tree.
+  </p>
+
+  <h3>PDF/UA and WTPDF</h3>
+  <p>
+    PDF/UA is leveled: <code>ua1</code> is PDF/UA-1 and <code>ua2</code> is
+    PDF/UA-2. The 0.8.19 release added the PDF/UA-2 rule set (accessibility
+    and UA-2 identification rules) and completed the PDF/UA-1 metadata,
+    <code>DisplayDocTitle</code>, embedded-font and tagging checks. WTPDF 1.0
+    adds two levels: <code>wt1a</code> (Accessibility), which carries the
+    PDF/UA-2 requirement set with the WTPDF declaration in place of the
+    PDF/UA identification schema, and <code>wt1r</code> (Reuse), which
+    relaxes the accessibility-only rules — figure alternate descriptions,
+    math nesting, private-use-area text, optional-content names, annotation
+    descriptions and <code>ViewerPreferences</code>
+    <code>DisplayDocTitle</code> — for documents reused outside an
+    accessibility context.
+  </p>
+
+  <h2>The evidence: 180/180 against veraPDF 1.30.2</h2>
+  <p>
+    The 0.8.19 release carries a parity harness that compares the embedded
+    lens's pass/fail verdicts with the installed veraPDF 1.30.2 on the
+    repository's pinned corpus fixtures and on generated PDF/A, PDF/UA and
+    WTPDF documents: 15 fixtures (3 pinned corpus fixtures plus 12 generated
+    documents). Across 12 flavours — 1b, 2b, 2u, 3b, 3u, 4, 4e, 4f, ua1, ua2,
+    wt1a and wt1r — <strong>180 of 180 verdicts agree</strong>.
+  </p>
+  <div class="table-scroll" role="region" aria-label="Recorded veraPDF parity evidence" tabindex="0">
+    <table>
+      <caption>Recorded veraPDF parity evidence from the eikogram-pdf 0.8.19 release.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Evidence</th>
+          <th scope="col">Recorded value</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Package</th>
+          <td><code>eikogram-pdf</code> 0.8.19, repository <code>eikogram/eikogram-pdf-ruby</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Validator</th>
+          <td>veraPDF 1.30.2</td>
+        </tr>
+        <tr>
+          <th scope="row">Verdict parity</th>
+          <td>180/180 agreeing pass/fail verdicts across 12 flavours</td>
+        </tr>
+        <tr>
+          <th scope="row">Fixtures</th>
+          <td>15 fixtures (3 pinned corpus + 12 generated)</td>
+        </tr>
+        <tr>
+          <th scope="row">Harness</th>
+          <td><a class="ia-link" href="https://github.com/eikogram/eikogram-pdf-ruby/blob/main/spec/eikogram/pdf/conformance/verapdf_parity_spec.rb" target="_blank" rel="noopener"><code>spec/eikogram/pdf/conformance/verapdf_parity_spec.rb</code></a></td>
+        </tr>
+        <tr>
+          <th scope="row">Recorded pull request</th>
+          <td><a class="ia-link" href="https://github.com/eikogram/eikogram-pdf-ruby/pull/209" target="_blank" rel="noopener">eikogram/eikogram-pdf-ruby#209</a></td>
+        </tr>
+        <tr>
+          <th scope="row">Status</th>
+          <td>Recorded evidence from the release; this site does not run veraPDF and does not present it as a live measurement.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <pre><code class="lang-sh">{REPRODUCE}</code></pre>
+  <p>
+    The <a class="ia-link" href="/compare/#conformance-evidence">compare page</a>
+    carries the recorded flavour and embedded-profile tables; the
+    <a class="ia-link" href="/benchmarks/#conformance">benchmarks page</a>
+    documents the same evidence and its reproduction pointer; the
+    <a class="ia-link" href="/measurements/">measurements page</a> publishes
+    the 32 per-profile rows generated by the lens scripts.
+  </p>
+
+  <h2>Running the check</h2>
+  <p>
+    The claricle 0.3.12 CLI exposes the <code>pdf_a</code> levels a1b, a1a,
+    a2b, a2a, a3b, a3a and a4 and the <code>pdf_ua</code> profile at its
+    default level. The full 0.8.19 set — the a2u, a3u, a4e and a4f PDF/A
+    levels, PDF/UA-2 and WTPDF 1.0 wt1a/wt1r — is available through
+    <code>Eikogram::Pdf.validate</code> and <code>validate_file</code>, and
+    the Rust hub composes the folded lens under the <code>pdfa4</code>,
+    <code>pdfua2</code> and <code>wtpdf</code> profiles (with
+    <code>structural</code> as the default).
+  </p>
+  <pre><code class="lang-sh">{CLI}</code></pre>
+  <pre><code class="lang-ruby">{RUBY}</code></pre>
+  <pre><code class="lang-rust">{RUST}</code></pre>
+  <p>
+    A level the profile family does not define raises
+    <code>ArgumentError</code>, and a profile without levels rejects a
+    <code>--level</code> argument; a wrong profile pairing is a bad
+    invocation (CLI exit 2), not a silent fallback. Each diagnostic carries
+    the rule id as <code>kind</code>, its requirement id prefixed
+    <code>pdf.</code>, the family's standard as its citation, and its
+    context.
+  </p>
+
+  <h2>Generation, editing and signing: the roadmap boundary</h2>
+  <p>
+    Validation and generation are different jobs. The embedded lens validates
+    PDF/A, PDF/UA and WTPDF requirements over the typed model, including the
+    PAdES and LTV signature profiles and the tagged-PDF and structure-element
+    rules. It does not create signatures, and the conversion pipeline does
+    not edit existing PDF pages or add a structure tree. On the hub conversion
+    path, a drawing is lowered into a one-page PDF content stream; it does
+    not add an XMP metadata stream, an output intent or a structure tree, so
+    a converted PDF is not automatically PDF/A, PDF/UA-2 or WTPDF
+    conformant.
+  </p>
+  <p>
+    Generating archival or tagged PDF output through the conversion pipeline,
+    editing existing PDF content and signing remain roadmap; the shipped
+    capability is validation, and the lens is the evidence you bring to a
+    document produced elsewhere. In the other direction, projecting an
+    accessible PDF into a drawing for conversion records
+    <code>marked-content</code> in the LossReport when tagged content is not
+    carried, so a round trip through SVG or PNG does not silently keep or
+    drop the tagging unnoticed.
+  </p>
+
+  <h2>Boundaries</h2>
+  <ul>
+    <li><strong>The lens is a structural subset.</strong> It covers the requirements decidable over the typed <code>Eikogram::Pdf</code> model. Table-regularity geometry, glyph-level font checks, marked-content/<code>StructParent</code> mapping and the PDF/UA-2 <code>FENote</code>/<code>TOCI</code> details remain outside it. A passing report is pipeline evidence, not a claim that every clause of ISO 19005 or ISO 14289 is checked; veraPDF remains the specialist for exhaustive validation.</li>
+    <li><strong>Diagnostics-v1, not a certificate.</strong> The report carries <code>kind</code>, <code>requirement_id</code>, severity, message, context and citations. It is not a signed conformance certificate, and a conversion receipt is separate evidence about bytes.</li>
+    <li><strong>PDF inspection bounds.</strong> PDF inspection enforces a five-second deadline and caps decoded stream size at 16 MiB (claricle 0.3.9+); it is not yet memory-bounded, so run it on trusted input or in a process you can cap and kill.</li>
+    <li><strong>No PDF editing, signing or tagged generation in the conversion pipeline.</strong> The lens checks PAdES and LTV signature profiles and the tagged-PDF requirements without creating or editing signatures, tags or structure trees; those workflows remain roadmap.</li>
+    <li><strong>PDF/A-4 base vs 4e and 4f.</strong> Embedded files are prohibited in PDF/A-4 base and permitted under the <code>a4e</code> and <code>a4f</code> levels per ISO 19005-4; <code>a4f</code> requires the <code>EmbeddedFiles</code> name tree.</li>
+  </ul>
+
+  <h2>Read next</h2>
+  <ul>
+    <li><a class="ia-link" href="/guide/migrating-from-ghostscript/">Migrating from Ghostscript to claricle</a></li>
+    <li><a class="ia-link" href="/formats/pdf/">PDF format</a> and <a class="ia-link" href="/solutions/digital-preservation/">Digital preservation and archives</a></li>
+    <li><a class="ia-link" href="/solutions/accessibility/">Accessibility and compliance</a></li>
+    <li><a class="ia-link" href="/trust/#conformance">Trust: conformance evidence</a></li>
+    <li><a class="ia-link" href="/guide/metanorma-figure-pipeline/">Metanorma and Asciidoctor figure pipeline integration</a></li>
+  </ul>
+</GuideLayout>

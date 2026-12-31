@@ -3,10 +3,21 @@
  * vocabulary.
  *
  * Every snippet here is taken from a published package's own documentation:
- * the Rust hub crate claricle 0.4.7, the claricle 0.3.12 Ruby gem and its
+ * the Rust hub crate claricle 0.4.8, the claricle 0.3.12 Ruby gem and its
  * CLI. In-progress runtimes are named as in progress and carry no install
  * snippet, because they are not published yet.
  */
+
+/** The developers-section sub-navigation shared by every developer page. */
+export const DEVELOPER_SUBNAV: { href: string; label: string }[] = [
+  { href: '/developers/', label: 'Overview' },
+  { href: '/developers/rust/', label: 'Rust' },
+  { href: '/developers/ruby/', label: 'Ruby' },
+  { href: '/developers/cli/', label: 'CLI' },
+  { href: '/developers/mcp/', label: 'MCP' },
+  { href: '/developers/quickstarts/', label: 'Quickstarts' },
+  { href: '/developers/loss-report/', label: 'LossReport' },
+];
 
 export interface QuickstartLink {
   label: string;
@@ -35,7 +46,7 @@ export const QUICKSTARTS: Quickstart[] = [
     runtime: 'Rust crate',
     status: 'published',
     packageName: 'claricle',
-    version: '0.4.7',
+    version: '0.4.8',
     install: 'cargo add claricle',
     language: 'rust',
     code: `use claricle::Format;
@@ -56,7 +67,7 @@ let (traced, report) = claricle::convert(&png, Format::Png, Format::Svg)?;
 let pdf = std::fs::read("archival.pdf")?;
 let report = claricle::conform(&pdf, Format::Pdf, Some("pdfa4"))?;
 println!("{} valid: {}", report.profile.id, report.is_valid());`,
-    note: 'claricle 0.4.7 is the Rust hub crate: 17 formats, 289 ordered pairs, 256 wired. eikogram 0.1.6 is the underlying drawing super-model: the tracing feature added in 0.1.4 wires every raster format to SVG/EMF/CGM/PDF/PS, the 0.1.5 raster feature adds clip-from-path, pattern and hatch fills and embedded PNG/JPEG image compositing, and 0.1.6 adds gradient fills. eikogram-svg, eikogram-emf, eikogram-cgm, eikogram-pdf and eikogram-ps are the format models it composes, and the eikopixel 0.2 Surface lane carries PNG, DIB and the eight raster codec crates.',
+    note: 'claricle 0.4.8 is the Rust hub crate: the 17-format, 289-ordered-pair matrix of 0.4.7 (256 wired) plus deterministic SVG repair through claricle::repair. eikogram 0.1.6 is the underlying drawing super-model: the tracing feature added in 0.1.4 wires every raster format to SVG/EMF/CGM/PDF/PS, the 0.1.5 raster feature adds clip-from-path, pattern and hatch fills and embedded PNG/JPEG image compositing, and 0.1.6 adds gradient fills. eikogram-svg, eikogram-emf, eikogram-cgm, eikogram-pdf and eikogram-ps are the format models it composes, and the eikopixel 0.2 Surface lane carries PNG, DIB and the eight raster codec crates.',
     links: [
       { label: 'Rust quickstart', href: '/developers/rust/' },
       { label: 'crates.io', href: 'https://crates.io/crates/claricle', external: true },
@@ -155,7 +166,7 @@ export const IN_PROGRESS_RUNTIMES: InProgressRuntime[] = [
     name: 'WASM',
     status: 'in-progress',
     summary:
-      'claricle-wasm is a wasm-bindgen binding crate in the claricle-rs workspace (convert, supports, formats and conform); its claricle-wasm 0.1.0 npm package is built but not yet published on npm: publication is pending the owner’s 2FA.',
+      'claricle-wasm is a wasm-bindgen binding crate in the claricle-rs workspace (convert, supports, formats, conform and repair); its claricle-wasm 0.1.0 npm package is built but not yet published on npm: publication is pending the owner’s 2FA.',
     href: '/roadmap/#bindings-wasm',
   },
 ];

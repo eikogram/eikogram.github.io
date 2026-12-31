@@ -1,0 +1,351 @@
+---
+import GuideLayout from '../../components/GuideLayout.astro';
+import { GUIDE_PAGES } from '../../data/guides';
+
+const entry = GUIDE_PAGES.find((page) => page.path === '/guide/migrating-from-imagemagick/')!;
+
+const VECTOR_RASTER = `# SVG -> PNG
+magick figure.svg figure.png
+claricle convert figure.svg --to png --output figure.png \\
+   --receipt figure.png.receipt.json
+
+# SVG -> WebP
+magick figure.svg figure.webp
+claricle convert figure.svg --to webp --output figure.webp \\
+   --receipt figure.webp.receipt.json
+
+# PNG -> AVIF
+magick figure.png figure.avif
+claricle convert figure.png --to avif --output figure.avif \\
+   --receipt figure.avif.receipt.json`;
+
+const DOCUMENT_CONVERSIONS = `# PDF -> PNG
+magick document.pdf page.png
+claricle convert document.pdf --to png --output page.png \\
+   --receipt page.png.receipt.json
+
+# EMF -> SVG
+magick figure.emf figure.svg
+claricle convert figure.emf --to svg --output figure.svg \\
+   --receipt figure.svg.receipt.json
+
+# EPS -> PNG
+magick figure.eps figure.png
+claricle convert figure.eps --to png --output figure.png`;
+
+const RUST_CODECS = `use claricle::Format;
+
+// The eight raster codec formats are named explicitly in the Rust hub.
+let input = std::fs::read("photo.jpeg")?;
+let (webp, report) = claricle::convert(&input, Format::Jpeg, Format::Webp)?;
+if !report.is_faithful() {
+    for entry in report.entries() {
+        eprintln!("{}: {}", entry.code, entry.detail);
+    }
+}
+std::fs::write("photo.webp", webp)?;`;
+
+const VALIDATE = `eikogram validate figure.svg --profile base --json
+eikogram validate figure.emf --profile strict --json
+eikogram validate drawing.cgm --profile webcgm21 --json
+eikopixel validate figure.png --profile archive --json
+eikomatrix validate symbol.txt --json`;
+
+const REPAIR_RECEIPT = `claricle conform draft.svg --profile base --json
+claricle repair draft.svg --output draft.fixed.svg --json
+claricle convert draft.fixed.svg --to png --output draft.png \\
+   --receipt draft.png.receipt.json
+claricle verify-receipt draft.png.receipt.json --output draft.png`;
+---
+
+<GuideLayout frontmatter={{ title: entry.title!, description: entry.description! }}>
+  <h2>The job ImageMagick does today</h2>
+  <p>
+    ImageMagick is a broad raster image processing suite: resizing, filters,
+    compositing, retouching and a large catalogue of pixel formats, with
+    delegates for some vector and document formats. For a conversion-driven
+    documentation or engineering pipeline, three properties matter more than
+    the size of the catalogue: whether the conversion is model-based or
+    delegate-based, whether the loss is reported, and whether the output is
+    deterministic. ImageMagick's vector and document support depends on the
+    delegates installed on the host — the recorded benchmark environment had
+    no EMF or CGM decoder and its SVG coder invoked Inkscape — and it is
+    best-effort: a converter that cannot express a feature still produces an
+    image, without a structured record of what was dropped.
+  </p>
+  <p>
+    eikogram is not an image editor, and this guide does not suggest
+    replacing ImageMagick's editing, compositing or retouching work. It
+    replaces the conversion and conformance jobs: the 17-format hub matrix,
+    model-native vector conversions, ten raster formats over the Eikopixel
+    Surface, a deterministic
+    <a class="ia-link" href="/developers/loss-report/">LossReport</a> on every
+    conversion, embedded conformance lenses and verifiable conversion
+    receipts.
+  </p>
+
+  <h2>Capability comparison</h2>
+  <div class="table-scroll" role="region" aria-label="ImageMagick and claricle capability comparison" tabindex="0">
+    <table>
+      <caption>Where ImageMagick and claricle overlap, and where each one is the right tool.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Capability</th>
+          <th scope="col">ImageMagick</th>
+          <th scope="col">eikogram and claricle</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Pixel editing, filters, compositing, retouching</th>
+          <td>The specialist; broad and mature</td>
+          <td>Not supported; use ImageMagick for these jobs</td>
+        </tr>
+        <tr>
+          <th scope="row">Format matrix</th>
+          <td>Large catalogue, coders and host-dependent delegates</td>
+          <td>17 hub formats, 289 ordered pairs: 256 wired, 33 unsupported (17 same-format, 16 targeting source-only WMF)</td>
+        </tr>
+        <tr>
+          <th scope="row">Vector conversions: SVG, PDF, PS/EPS, CGM, EMF</th>
+          <td>Through delegates; support varies by host</td>
+          <td>Parsed into typed models and projected through the Eikogram Drawing Model; WMF is source-only</td>
+        </tr>
+        <tr>
+          <th scope="row">Raster codecs: JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL, HEIC</th>
+          <td>Coders and delegates, depending on the build</td>
+          <td>Eight published pure-Rust codec crates over the Eikopixel Surface, plus PNG and DIB models</td>
+        </tr>
+        <tr>
+          <th scope="row">Loss reporting</th>
+          <td>Best-effort output; no structured loss report</td>
+          <td>A faithful-or-loud LossReport with stable codes on every conversion; refused projections return <code>Error::Projection</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Conformance</th>
+          <td>Structural formats identification only</td>
+          <td>52 conformance profiles across SVG, PDF, CGM (WebCGM 2.1), EMF, PostScript and PNG/APNG/MNG/JNG, returning diagnostics-v1 reports</td>
+        </tr>
+        <tr>
+          <th scope="row">Determinism and receipts</th>
+          <td>Configuration and delegate dependent</td>
+          <td>Pinned encoders and defaults; deterministic claricle.receipt v1 JSON with optional Ed25519 signature, verified offline</td>
+        </tr>
+        <tr>
+          <th scope="row">QR symbols</th>
+          <td>Not a QR encode/decode tool</td>
+          <td>QR Code, Micro QR and rMQR through the Eikomatrix Matrix model; <code>eikomatrix validate</code> checks module-grid files</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>The conversion matrix by lane</h2>
+  <p>
+    The hub routes every conversion through one of three typed super-models:
+    the Eikogram Drawing Model for vector formats, the Eikopixel Surface for
+    raster formats and the Eikomatrix Matrix for QR symbols.
+  </p>
+  <div class="table-scroll" role="region" aria-label="Conversion matrix lanes" tabindex="0">
+    <table>
+      <caption>The three lanes of the 17-format conversion matrix.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Lane</th>
+          <th scope="col">Formats</th>
+          <th scope="col">What is wired</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Vector (Drawing Model)</th>
+          <td>SVG, EMF, CGM, PDF, PS/EPS, WMF (source-only)</td>
+          <td>SVG, EMF, CGM, PDF and PostScript/EPS convert in every direction; WMF plays into the model and converts to 16 targets; no WMF writer.</td>
+        </tr>
+        <tr>
+          <th scope="row">Raster (Eikopixel Surface)</th>
+          <td>PNG, DIB, JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL, HEIC</td>
+          <td>Every raster format converts to every other raster format and to QR, and every raster format traces to SVG, EMF, CGM, PDF and PostScript through the eikogram tracing lane (polygonal, lossy).</td>
+        </tr>
+        <tr>
+          <th scope="row">Matrix (Eikomatrix Matrix)</th>
+          <td>QR</td>
+          <td>QR converts to 15 targets and accepts 16 sources; its canonical bytes are a PNG rendering and the QR lane is selected explicitly.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    On the canonical source fixtures 148 of the 256 wired pairs are faithful,
+    86 are lossy and 22 are refused; the ledger is
+    <code>tests/fixtures/conversion-matrix.tsv</code> in claricle-rs, and the
+    per-pair outcomes are shown on the <a class="ia-link" href="/formats/">format matrix</a>.
+  </p>
+
+  <h2>Side by side</h2>
+  <p>
+    The ImageMagick commands below assume the coders and delegates are present
+    on the host; the claricle commands assume the native hub library is loaded
+    (claricle-ffi 0.1.0, shipped in the eikogram-svg platform gems). Where a
+    host lacks an ImageMagick delegate, that half of the pair is simply
+    unavailable, while the claricle matrix is fixed by the published crates.
+  </p>
+  <pre><code class="lang-sh">{VECTOR_RASTER}</code></pre>
+  <pre><code class="lang-sh">{DOCUMENT_CONVERSIONS}</code></pre>
+  <p>
+    For the eight raster codec formats as <em>sources</em>, the Ruby CLI's
+    detector does not probe their signatures; the Rust hub addresses them
+    explicitly as <code>Format::Jpeg</code>, <code>Format::Webp</code>,
+    <code>Format::Tiff</code>, <code>Format::Gif</code>,
+    <code>Format::Bmp</code>, <code>Format::Avif</code>,
+    <code>Format::Jxl</code> and <code>Format::Heic</code>. PNG, DIB and the
+    vector sources can convert to those formats through the claricle CLI's
+    native hub lane.
+  </p>
+  <pre><code class="lang-rust">{RUST_CODECS}</code></pre>
+  <p>
+    The same conversion is the <code>claricle_convert</code> tool of the MCP
+    server and the <code>convert</code> export of claricle-wasm; both take
+    the format name explicitly.
+  </p>
+
+  <h2>Checking the output</h2>
+  <p>
+    ImageMagick has no conformance lens. The eikogram lenses check the format
+    a document claims after the conversion, and their reports sit beside the
+    conversion receipt:
+  </p>
+  <pre><code class="lang-sh">{VALIDATE}</code></pre>
+  <p>
+    <code>eikogram validate</code> detects SVG, PDF, CGM, EMF and
+    PostScript/EPS and runs that family's lens (<code>--profile</code> and
+    <code>--level</code> select the profile); <code>eikopixel validate</code>
+    runs the eikopixel-png chunk validator over PNG, MNG and JNG, and
+    <code>eikomatrix validate</code> decodes a module-grid text file (one line
+    per row, <code>#</code> dark and <code>.</code> light) as a QR symbol.
+  </p>
+  <p>
+    When the conversion produced an SVG that fails structural checks, the
+    deterministic repair and receipt sequence cleans up only what is safe and
+    records the result:
+  </p>
+  <pre><code class="lang-sh">{REPAIR_RECEIPT}</code></pre>
+
+  <h2>What the LossReport will tell you</h2>
+  <p>
+    The outcomes below are recorded on the canonical fixtures of the
+    conversion ledger; any real file records its own report. They show the
+    shape of the answer ImageMagick does not give.
+  </p>
+  <div class="table-scroll" role="region" aria-label="Representative conversion outcomes and loss codes" tabindex="0">
+    <table>
+      <caption>Representative matrix pairs, their recorded outcome and the loss codes behind it.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Conversion</th>
+          <th scope="col">Recorded outcome</th>
+          <th scope="col">Loss codes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">SVG → PNG</th>
+          <td>faithful</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <th scope="row">SVG → JPEG</th>
+          <td>lossy</td>
+          <td><code>alpha_dropped</code>, <code>chroma_subsampling</code>, <code>lossy_compression</code></td>
+        </tr>
+        <tr>
+          <th scope="row">SVG → PDF</th>
+          <td>lossy</td>
+          <td><code>run-device-paint</code></td>
+        </tr>
+        <tr>
+          <th scope="row">SVG → CGM</th>
+          <td>refused (<code>Error::Projection</code>)</td>
+          <td><code>cgm-lower-draw-field</code></td>
+        </tr>
+        <tr>
+          <th scope="row">EMF → CGM</th>
+          <td>refused (<code>Error::Projection</code>)</td>
+          <td><code>cgm-lower-line-style</code></td>
+        </tr>
+        <tr>
+          <th scope="row">PNG → AVIF</th>
+          <td>lossy</td>
+          <td><code>lossy_compression</code></td>
+        </tr>
+        <tr>
+          <th scope="row">JPEG → PNG</th>
+          <td>lossy</td>
+          <td><code>chroma_subsampling</code>, <code>lossy_compression</code></td>
+        </tr>
+        <tr>
+          <th scope="row">PNG → SVG (tracing)</th>
+          <td>faithful on the canonical fixture; lossy by construction in general</td>
+          <td>decode losses plus tracer codes such as <code>partial-alpha</code>, <code>color-bands</code>, <code>small-region</code>, <code>polygon-limit</code>, <code>vertex-limit</code>, <code>color-space</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    A refusal is loud, not a damaged file: the hub returns
+    <code>Error::Projection</code> with the LossReport attached and the CLI
+    exits 4. A lossy pair returns the target bytes together with the entries
+    that explain the loss, and the conversion receipt records the same
+    verdict and entries.
+  </p>
+
+  <h2>Raster codec defaults</h2>
+  <div class="table-scroll" role="region" aria-label="Raster codec default encode settings" tabindex="0">
+    <table>
+      <caption>Default encode settings of the eight eikopixel codec crates 0.1.0, as recorded in the hub ledger.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Format</th>
+          <th scope="col">Default encode</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">JPEG</th><td>quality 85 with 4:2:0 chroma subsampling; alpha dropped</td></tr>
+        <tr><th scope="row">WebP</th><td>lossless</td></tr>
+        <tr><th scope="row">TIFF</th><td>uncompressed; multi-page TIFF decodes its first page only</td></tr>
+        <tr><th scope="row">GIF</th><td>palette quantisation; alpha binarised; animated GIF decodes its first frame only</td></tr>
+        <tr><th scope="row">BMP</th><td>default depth choice; a 24-bit target drops alpha</td></tr>
+        <tr><th scope="row">AVIF</th><td>lossy at quality 80, speed 6, alpha quality 80 (heifer decode, ravif/rav1e encode)</td></tr>
+        <tr><th scope="row">JPEG XL</th><td>lossless distance 0, effort 2 (jxl-oxide decode, jixel encode)</td></tr>
+        <tr><th scope="row">HEIC</th><td>lossy at quality 80 in YCbCr 4:2:0, medium speed preset (heifer decode and encode)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    A 16-bit channel crossing from the eikopixel 0.2 Surface to the 0.1-line
+    projections records <code>bit_depth_reduced</code>, and a CMYK surface
+    records <code>colorspace_converted</code>; the bridge records both rather
+    than converting silently.
+  </p>
+
+  <h2>Boundaries</h2>
+  <ul>
+    <li><strong>No image editing.</strong> Resizing, cropping, filters, compositing, retouching and pixel-level batch transforms are ImageMagick's domain and are not eikogram capabilities.</li>
+    <li><strong>No WMF writer.</strong> WMF is source-only: it converts to 16 targets and no conversion targets WMF; same-format pairs are unsupported.</li>
+    <li><strong>Raster → vector tracing is polygonal and lossy.</strong> Every raster format traces to SVG, EMF, CGM, PDF and PostScript, but the trace is an exact pixel-boundary polygon projection under the tracer's budgets, not a reconstructed drawing; the tracer records its loss codes in the LossReport.</li>
+    <li><strong>Text and rasterisation.</strong> The eikogram raster lane renders clip-from-path, pattern and hatch fills, embedded PNG/JPEG images and gradient fills; text runs remain lossy and recorded as <code>text</code>. The Ruby PNG path requires explicit fonts and never searches system fonts.</li>
+    <li><strong>Raster source detection.</strong> The claricle 0.3.12 Ruby detector recognises PNG, SVG, EMF, WMF, EPS/PS, PDF, CGM and DIB, but not the signatures of JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL or HEIC; use the Rust hub, MCP tool or wasm binding with the explicit format for those sources.</li>
+    <li><strong>PDF is a one-page projection and has no editing or signing.</strong> PDF sources project their first page; claricle does not edit existing PDFs or sign them, and tagged generation remains roadmap. PDF/A-4, PDF/UA-2 and WTPDF validation shipped in eikogram-pdf 0.8.19.</li>
+    <li><strong>No speed claim.</strong> The <a class="ia-link" href="/benchmarks/">benchmarks page</a> publishes dated, reproducible runs including ImageMagick rows on the recorded host; this page makes no comparative performance claim.</li>
+  </ul>
+
+  <h2>Read next</h2>
+  <ul>
+    <li><a class="ia-link" href="/guide/migrating-from-ghostscript/">Migrating from Ghostscript to claricle</a></li>
+    <li><a class="ia-link" href="/guide/clean-room-no-gpl/">Clean-room, no-GPL conversion</a></li>
+    <li><a class="ia-link" href="/formats/">The 17-format conversion matrix</a></li>
+    <li><a class="ia-link" href="/developers/loss-report/">How the LossReport works</a></li>
+    <li><a class="ia-link" href="/developers/cli/">CLI quickstart</a> and <a class="ia-link" href="/developers/quickstarts/">Quickstarts and MCP clients</a></li>
+    <li><a class="ia-link" href="/compare/">Compare: different tools, different jobs</a></li>
+  </ul>
+</GuideLayout>

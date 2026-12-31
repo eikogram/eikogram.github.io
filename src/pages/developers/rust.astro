@@ -2,7 +2,7 @@
 import BaseLayout from '../../components/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import SubNav from '../../components/SubNav.astro';
-import { QUICKSTARTS } from '../../data/developers';
+import { QUICKSTARTS, DEVELOPER_SUBNAV } from '../../data/developers';
 import { PACKAGES } from '../../data/formats';
 import { webPageLd, breadcrumbLd } from '../../data/seo';
 
@@ -11,16 +11,9 @@ const hubCrate = PACKAGES['claricle-crate'];
 const superModel = PACKAGES['eikogram-crate'];
 
 const DESCRIPTION =
-  'Rust quickstart for the eikogram hub: add the claricle 0.4.7 crate, convert among seventeen formats through the super-models, trace raster formats to vector targets, read the LossReport and run a diagnostics-v1 conformance lens.';
+  'Rust quickstart for the eikogram hub: add the claricle 0.4.8 crate, convert among seventeen formats through the super-models, trace raster formats to vector targets, read the LossReport and run a diagnostics-v1 conformance lens.';
 
-const subnav = [
-  { href: '/developers/', label: 'Overview' },
-  { href: '/developers/rust/', label: 'Rust' },
-  { href: '/developers/ruby/', label: 'Ruby' },
-  { href: '/developers/cli/', label: 'CLI' },
-  { href: '/developers/mcp/', label: 'MCP' },
-  { href: '/developers/loss-report/', label: 'LossReport' },
-];
+const subnav = DEVELOPER_SUBNAV;
 ---
 
 <BaseLayout
@@ -161,7 +154,7 @@ const subnav = [
         <li><code>Error::Unsupported</code> for a pair the hub does not implement (including same-format pairs and every pair targeting WMF), <code>Error::Decode</code> for invalid input, <code>Error::Projection</code> carrying the <code>LossReport</code> when a projection would lose content.</li>
         <li>WMF is in the <code>Format</code> enum as a source-only format: the hub plays WMF into the Drawing Model through eikogram-emf 0.1.1 and has no WMF writer.</li>
         <li>Raster → vector tracing is wired for every raster format through eikogram's <code>tracing</code> feature (0.1.4); it is polygonal and lossy, reporting <code>partial-alpha</code>, <code>color-bands</code>, <code>small-region</code>, <code>polygon-limit</code>, <code>vertex-limit</code> and <code>color-space</code> where the pixel grid cannot be represented. Same-format pairs remain <code>Error::Unsupported</code>.</li>
-        <li>The Rust hub crate is 0.4.7. The <code>claricle-mcp</code> crate in the claricle-rs workspace ships as a local stdio MCP server binary (<code>publish = false</code>, not a crates.io release); <code>claricle-wasm</code> 0.1.0 is built in the workspace and its npm publication is pending the owner’s 2FA; Python and TypeScript hub bindings are in progress.</li>
+        <li>The Rust hub crate is 0.4.8. The <code>claricle-mcp</code> crate in the claricle-rs workspace ships as a local stdio MCP server binary (<code>publish = false</code>, not a crates.io release) with five tools; <code>claricle-wasm</code> 0.1.0 is built in the workspace (including <code>repair</code>) and its npm publication is pending the owner’s 2FA; Python and TypeScript hub bindings are in progress.</li>
         <li>PDF inspection is bounded in time but not in memory; rasterisation still records text runs as losses.</li>
       </ul>
     </section>

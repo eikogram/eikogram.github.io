@@ -1,0 +1,184 @@
+---
+import GuideLayout from '../../components/GuideLayout.astro';
+import { GUIDE_PAGES } from '../../data/guides';
+
+const entry = GUIDE_PAGES.find((page) => page.path === '/guide/migrating-from-vectory/')!;
+
+const INSTALL = `# Before: the vectory gem is frozen at 0.13.7 and prints a deprecation
+# notice pointing at claricle.
+gem install vectory
+
+# After: the SVG library and the conversion hub are two packages.
+gem install eikogram-svg    # 0.14.10 — SVG model, manipulation, PNG/PDF output, lens
+gem install claricle        # 0.3.12  — pairwise conversion, CLI, receipts, repair`;
+
+const RUBY_BEFORE_AFTER = `# Before (vectory 0.13.x)
+require "vectory"
+svg = Vectory::Emf.from_path("diagram.emf").to_svg.content
+emf = Vectory::Svg.from_path("diagram.svg").to_emf.content
+
+# After: the SVG model is Eikogram::Svg, and conversions route through claricle.
+require "eikogram/svg"
+svg = Eikogram::Svg::Svg.from_path("diagram.svg").content
+
+require "claricle"
+Claricle.convert("diagram.emf", to: :svg, receipt: "diagram.svg.receipt.json")
+Claricle.convert("diagram.eps", to: :emf)
+Claricle.convert("diagram.svg", to: :emf)`;
+
+const CLI = `# Before
+vectory -f svg diagram.emf
+
+# After: conversion in claricle, SVG model operations in eikogram-svg
+claricle convert diagram.emf --to svg --output diagram.svg \\
+   --receipt diagram.svg.receipt.json
+claricle convert diagram.svg --to emf --output diagram.emf \\
+   --receipt diagram.emf.receipt.json
+claricle conform diagram.svg --profile base --json
+eikogram-svg -f png -o diagram.png diagram.svg`;
+
+const RUST = `use claricle::Format;
+
+let input = std::fs::read("diagram.emf")?;
+let (svg, report) = claricle::convert(&input, Format::Emf, Format::Svg)?;
+std::fs::write("diagram.svg", svg)?;`;
+
+const PUBLISH = `# The successor to the old publish command for SVG figures:
+eikogram-svg publish diagram.svg --targets html,print --out build/diagram
+
+# For a recorded run that predates claricle 0.3.0 and the rename, see the
+# document pipeline guide; it preserves the original command and receipt.
+# New pipelines convert first and keep the receipt and lens report beside it:
+claricle convert diagram.emf --to svg --output diagram.svg \\
+   --receipt diagram.svg.receipt.json
+claricle conform diagram.svg --profile base --json
+claricle verify-receipt diagram.svg.receipt.json --output diagram.svg`;
+---
+
+<GuideLayout frontmatter={{ title: entry.title!, description: entry.description! }}>
+  <h2>What happened to vectory</h2>
+  <p>
+    The <code>vectory</code> gem is retired. The rename is recorded in the
+    eikogram-svg gem README and CHANGELOG (0.13.7, 0.13.8 and 0.14.0), in
+    <a class="ia-link" href="https://github.com/claricle/claricle/issues/125" target="_blank" rel="noopener">claricle/claricle#125</a>
+    and in
+    <a class="ia-link" href="https://github.com/eikogram/eikogram-svg-ruby/issues/159" target="_blank" rel="noopener">eikogram/eikogram-svg-ruby#159</a>;
+    this guide restates those records and does not assert a separate
+    announcement post.
+  </p>
+  <p>
+    The retirement happened in three steps. In 0.13.7 the <code>vectory</code>
+    gem was frozen, the name retired, and <code>gem install vectory</code>
+    began printing a deprecation notice pointing at <code>claricle</code>;
+    existing users could keep installing the frozen gem, but no new features
+    land under the <code>vectory</code> name. In 0.13.8 the gem was renamed to
+    <code>eikogram-svg</code>: the module is <code>Eikogram::Svg</code>, the
+    require path is <code>eikogram/svg</code>, and the CLI executable is
+    <code>eikogram-svg</code>. In 0.14.0 the EMF/EPS/PS conversion layer
+    moved out of the gem to the <code>claricle</code> hub: the
+    <code>Emf</code>, <code>Eps</code> and <code>Ps</code> classes and the
+    <code>Svg#to_emf</code>, <code>#to_eps</code> and <code>#to_ps</code>
+    methods were removed, and <code>eikogram-svg</code> became the SVG model,
+    manipulation, PNG/PDF output and lens library.
+  </p>
+  <p>
+    The current packages are <code>eikogram-svg</code> 0.14.10 on RubyGems
+    (the Rust SVG model crate <code>eikogram-svg</code> 0.2.2 is on
+    crates.io), <code>claricle</code> 0.3.12 on RubyGems and the
+    <code>claricle</code> Rust crate 0.4.8 on crates.io, with
+    <code>claricle-ffi</code> 0.1.0 as the native hub library loaded through
+    the eikogram-svg platform gems.
+  </p>
+
+  <h2>Where each responsibility went</h2>
+  <div class="table-scroll" role="region" aria-label="vectory responsibilities and their new homes" tabindex="0">
+    <table>
+      <caption>What each vectory responsibility became after the rename and the 0.14.0 split.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Old (vectory 0.13.x)</th>
+          <th scope="col">New</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Gem <code>vectory</code></th>
+          <td>Gem <code>eikogram-svg</code> 0.14.10 (SVG library) and gem <code>claricle</code> 0.3.12 (conversion hub, CLI, receipts, repair)</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>require "vectory"</code>, <code>Vectory::*</code></th>
+          <td><code>require "eikogram/svg"</code>, <code>Eikogram::Svg::*</code></td>
+        </tr>
+        <tr>
+          <th scope="row"><code>Vectory::Emf</code>, <code>Vectory::Eps</code>, <code>Vectory::Ps</code>, <code>Svg#to_emf/#to_eps/#to_ps</code></th>
+          <td><code>Claricle.convert</code> / <code>claricle convert</code> / <code>claricle::convert</code> in the Rust hub; SVG ↔ EMF and SVG ↔ EPS/PS run in the Ruby handlers, and the full 17-format matrix runs through the native hub library</td>
+        </tr>
+        <tr>
+          <th scope="row">CLI <code>vectory</code></th>
+          <td><code>eikogram-svg</code> for the SVG model (SVG → PNG and SVG → PDF), <code>claricle</code> for cross-format conversion, conformance, repair and receipts, <code>eikogram</code> for validation</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>vectory publish</code></th>
+          <td><code>eikogram-svg publish</code> for SVG figures (html → SVG, print → PNG) or a <code>claricle convert</code> + <code>claricle conform</code> + receipt step for other sources</td>
+        </tr>
+        <tr>
+          <th scope="row">SVG conformance</th>
+          <td>The embedded lens in <code>eikogram-svg</code>: <code>Eikogram::Svg.validate</code> / <code>validate_file</code>, also reachable as <code>eikogram validate</code> and <code>claricle conform</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Install and migrate</h2>
+  <pre><code class="lang-sh">{INSTALL}</code></pre>
+  <h3>Ruby code</h3>
+  <pre><code class="lang-ruby">{RUBY_BEFORE_AFTER}</code></pre>
+  <h3>Command line</h3>
+  <pre><code class="lang-sh">{CLI}</code></pre>
+  <h3>Rust</h3>
+  <p>
+    The Rust hub crate <code>claricle</code> 0.4.8 is the entry point for
+    conversions; it composes the format models through the Drawing Model, the
+    Eikopixel Surface and the Eikomatrix Matrix.
+  </p>
+  <pre><code class="lang-rust">{RUST}</code></pre>
+
+  <h2>Publication pipelines</h2>
+  <p>
+    If your document build called <code>vectory publish</code>, the
+    replacement depends on the source format. For SVG figures,
+    <code>eikogram-svg publish</code> publishes the html target (SVG) and the
+    print target (PNG) and writes a receipt beside the outputs; the
+    Asciidoctor extension in the same gem uses that pipeline. For EMF, EPS,
+    PS, CGM, PDF or WMF figures, convert with <code>claricle</code> and keep
+    the conversion receipt and the conformance report beside the output.
+  </p>
+  <pre><code class="lang-sh">{PUBLISH}</code></pre>
+  <p>
+    The site's <a class="ia-link" href="/guide/document-pipeline/">document
+    pipeline guide</a> preserves a recorded run that predates claricle 0.3.0
+    and the rename: its commands still name the old executable and its receipt
+    keeps the original SVG failure. It is useful as history and as a
+    reproduction record, not as the current command line. The
+    <a class="ia-link" href="/guide/metanorma-figure-pipeline/">Metanorma and
+    Asciidoctor figure pipeline guide</a> describes the current integration.
+  </p>
+
+  <h2>Boundaries</h2>
+  <ul>
+    <li><strong>The <code>vectory</code> name is frozen.</strong> The last release is 0.13.7; installing it continues to work for its frozen functionality, but no fixes or features land under that name. Move the Gemfile entry to <code>eikogram-svg</code> and add <code>claricle</code> for conversion.</li>
+    <li><strong>eikogram-svg no longer converts between vector formats.</strong> From 0.14.0 the gem is the SVG model, manipulation, PNG/PDF output and lens library. Converting SVG to EMF or EPS/PS (or back) requires <code>claricle</code>; the full 17-format matrix requires the native hub library.</li>
+    <li><strong>eikogram-svg CLI outputs are PNG and PDF only.</strong> The input is SVG and is detected from content; PNG and PDF are output-only, and same-format conversion is an error. PNG and PDF output with text requires explicit fonts through the Ruby API; the renderer does not search system fonts.</li>
+    <li><strong>Publication targets are html (SVG) and print (PNG).</strong> <code>eikogram-svg publish</code> does not produce EPS, PDF or EMF; the Asciidoctor extension publishes local block images whose target ends in <code>.svg</code> and leaves other backends and remote targets untouched.</li>
+    <li><strong>PostScript/PDF limits still apply.</strong> Conversions through the hub are one-page projections with a LossReport; claricle does not edit or sign PDFs and tagged generation remains roadmap, while PDF/A-4, PDF/UA-2 and WTPDF validation shipped in eikogram-pdf 0.8.19.</li>
+  </ul>
+
+  <h2>Read next</h2>
+  <ul>
+    <li><a class="ia-link" href="/developers/ruby/">Ruby quickstart</a> and <a class="ia-link" href="/developers/cli/">CLI quickstart</a></li>
+    <li><a class="ia-link" href="/guide/metanorma-figure-pipeline/">Metanorma and Asciidoctor figure pipeline integration</a></li>
+    <li><a class="ia-link" href="/guide/document-pipeline/">The document pipeline guide (recorded pre-rename run)</a></li>
+    <li><a class="ia-link" href="/guide/migrating-from-imagemagick/">Migrating from ImageMagick to claricle</a></li>
+    <li><a class="ia-link" href="https://github.com/eikogram/eikogram-svg-ruby" target="_blank" rel="noopener">eikogram-svg-ruby on GitHub</a> and <a class="ia-link" href="https://github.com/claricle/claricle" target="_blank" rel="noopener">claricle on GitHub</a></li>
+  </ul>
+</GuideLayout>

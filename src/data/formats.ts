@@ -309,10 +309,10 @@ export const PACKAGES: Record<string, PackageRef> = {
   'claricle-crate': {
     id: 'claricle-crate',
     name: 'claricle',
-    version: '0.4.7',
+    version: '0.4.8',
     ecosystem: 'crates.io',
     url: 'https://crates.io/crates/claricle',
-    note: 'Rust hub crate (17 formats, 289 ordered pairs, 256 wired)',
+    note: 'Rust hub crate (17 formats, 289 ordered pairs, 256 wired; deterministic SVG repair in 0.4.8)',
   },
   'eikogram-crate': {
     id: 'eikogram-crate',
