@@ -69,10 +69,10 @@ const CONFORMANCE_PROFILES: Record<string, string[]> = {
 
 const CONFORMANCE_SOURCES: Record<string, string> = {
   conformance: 'https://github.com/eikogram/eikogram-svg-ruby',
-  conformance_pdf: 'https://github.com/eikogram/eikogram-pdf-conform',
-  conformance_cgm: 'https://github.com/eikogram/eikogram-cgm-conform',
-  conformance_emf: 'https://github.com/eikogram/eikogram-emf-conform',
-  conformance_postscript: 'https://github.com/eikogram/eikogram-ps-conform',
+  conformance_pdf: 'https://github.com/eikogram/eikogram-pdf-ruby',
+  conformance_cgm: 'https://github.com/eikogram/eikogram-cgm-ruby',
+  conformance_emf: 'https://github.com/eikogram/eikogram-emf-ruby',
+  conformance_postscript: 'https://github.com/eikogram/eikogram-ps-ruby',
   conformance_png: 'https://github.com/eikopixel/eikopixel-png-ruby',
 };
 

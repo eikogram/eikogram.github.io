@@ -4,8 +4,8 @@
  * `measurements.json` is the single source of truth. Its benchmark summary is
  * the verbatim artifact of the benchmark workflow in eikogram-svg-ruby, and
  * each conformance section is the verbatim `data/conformance_metrics.json` of
- * its lens repository: eikogram-svg-ruby (the SVG lens), eikogram-pdf-conform,
- * eikogram-cgm-conform, eikogram-emf-conform, eikogram-ps-conform and
+ * its lens repository: eikogram-svg-ruby (the SVG lens), eikogram-pdf-ruby,
+ * eikogram-cgm-ruby, eikogram-emf-ruby, eikogram-ps-ruby and
  * eikopixel-png-ruby. This module only derives the view (budget
  * ratios, section descriptors and formatted values) the measurements page
  * renders; no number is asserted, adjusted or invented here.
