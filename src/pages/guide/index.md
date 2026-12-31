@@ -27,4 +27,4 @@ The [transformers page](/guide/transformers/) describes the two transformers car
 
 The getting-started page covers installation and the first conversion. Readers who want the conversion model itself begin with the models page; readers who validate documents begin with the lenses page. The complete register, with status and links for every project, is on the [projects page](/projects/).
 
-The [document pipeline](/guide/document-pipeline/) follows one EMF figure from an Asciidoctor or Metanorma source document through claricle to SVG, EPS and PNG, with the emitted files and their conformance receipts together.
+The [conversion receipts page](/guide/conversion-receipts/) explains the deterministic `claricle.receipt` v1 record: writing it on convert, verifying it offline, signing it with Ed25519 and the boundary between a receipt and a conformance verdict. The [document pipeline](/guide/document-pipeline/) follows one EMF figure from an Asciidoctor or Metanorma source document through claricle to SVG, EPS and PNG, with the emitted files and their conformance receipts together.

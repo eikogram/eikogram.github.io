@@ -64,6 +64,7 @@ const HOME_DESCRIPTION =
       <h2 id="quickstart-heading">Three published runtimes, one API</h2>
       <p class="lede">
         Install the published package and convert a drawing in a few lines.
+        The claricle-mcp stdio server exposes the same hub to agents;
         Python/TypeScript hub bindings and claricle-wasm are in progress and
         carry no install snippet until they ship.
       </p>
@@ -71,6 +72,8 @@ const HOME_DESCRIPTION =
     <DeveloperQuickstart ids={['rust', 'ruby', 'cli']} />
     <p class="more-link">
       <a href="/developers/">All quickstarts, the LossReport and the roadmap &rarr;</a>
+      &nbsp;&middot;&nbsp;
+      <a href="/developers/mcp/">MCP server &rarr;</a>
     </p>
   </section>
 
@@ -82,7 +85,7 @@ const HOME_DESCRIPTION =
     <div class="ia-grid">
       <a class="ia-card ia-card-link" href="/trust/">
         <h3>Trust</h3>
-        <p>Conformance evidence, security and fuzzing, licences, SLSA/Sigstore provenance and verifiable receipts.</p>
+        <p>Conformance evidence, veraPDF parity, security and fuzzing, licences, SLSA/Sigstore provenance and deterministic conversion receipts with optional Ed25519 signatures.</p>
         <span class="ia-card-more">Read the trust page &rarr;</span>
       </a>
       <a class="ia-card ia-card-link" href="/measurements/">
@@ -126,10 +129,10 @@ const HOME_DESCRIPTION =
       <p class="eyebrow">SOTA-2027 roadmap</p>
       <h2 id="roadmap-heading">What is shipped, what is next</h2>
       <p>
-        Bidirectional conversions first, raster codec parity, rendering
-        fidelity, PDF engine work, the MCP server, verifiable receipts,
-        benchmarks, and bindings and WASM &mdash; each workstream with its
-        status stated plainly.
+        Bidirectional conversions, the MCP server, verifiable conversion
+        receipts and benchmarks are shipped; raster codec parity, rendering
+        fidelity, PDF engine depth and bindings/WASM carry their remaining
+        work with the status stated plainly.
       </p>
       <div class="cta-actions">
         <a class="cta-primary" href="/roadmap/">Read the roadmap</a>

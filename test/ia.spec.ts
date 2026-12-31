@@ -106,7 +106,7 @@ describe('format register and conversion matrix', () => {
     }
   });
 
-  it('wires every ordered vector pair, vector to raster, png <-> dib and qr to all', () => {
+  it('wires every ordered vector pair, vector to raster, png <-> dib, raster tracing and qr to all', () => {
     expect(VECTOR_FORMATS).toEqual(['svg', 'emf', 'cgm', 'pdf', 'ps']);
     expect(RASTER_FORMATS).toEqual(['png', 'dib']);
     expect(MATRIX_FORMATS).toEqual(['qr']);
@@ -122,19 +122,19 @@ describe('format register and conversion matrix', () => {
       expect(targets).not.toContain(source);
       expect(targets).not.toContain('wmf');
     }
-    expect(CONVERSION_MATRIX.png).toEqual(['dib', 'qr']);
-    expect(CONVERSION_MATRIX.dib).toEqual(['png', 'qr']);
+    expect(CONVERSION_MATRIX.png).toEqual(['svg', 'emf', 'cgm', 'pdf', 'ps', 'dib', 'qr']);
+    expect(CONVERSION_MATRIX.dib).toEqual(['svg', 'emf', 'cgm', 'pdf', 'ps', 'png', 'qr']);
     for (const source of RASTER_FORMATS) {
       for (const vector of VECTOR_FORMATS) {
-        expect(CONVERSION_MATRIX[source], `${source} -> ${vector} tracing`).not.toContain(vector);
+        expect(CONVERSION_MATRIX[source], `${source} -> ${vector} tracing`).toContain(vector);
       }
     }
     expect(CONVERSION_MATRIX.qr).toEqual(['svg', 'emf', 'cgm', 'pdf', 'ps', 'png', 'dib']);
     expect(CONVERSION_MATRIX.wmf).toEqual([]);
   });
 
-  it('counts 46 directed conversions among the eight hub formats', () => {
-    expect(conversionPairCount()).toBe(46);
+  it('counts 56 directed conversions among the eight hub formats', () => {
+    expect(conversionPairCount()).toBe(56);
     for (const slug of ALL_FORMATS) {
       for (const target of CONVERSION_MATRIX[slug]) {
         expect(HUB_FORMATS).toContain(target);
@@ -155,8 +155,6 @@ describe('format register and conversion matrix', () => {
           expect(cell.status).toBe('supported');
         } else if (source === 'wmf') {
           expect(cell.status).toBe('detect-only');
-        } else if (isRaster(source) && isVector(target)) {
-          expect(cell.status).toBe('trace-unavailable');
         } else {
           expect(cell.status).toBe('not-a-target');
         }
@@ -198,7 +196,7 @@ describe('format register and conversion matrix', () => {
     let total = 0;
     for (const section of CONFORMANCE_SECTIONS) total += section.measurement.profiles.length;
     expect(conformanceProfileCount()).toBe(total);
-    expect(conformanceProfileCount()).toBe(45);
+    expect(conformanceProfileCount()).toBe(52);
     for (const slug of ALL_FORMATS) {
       const entry = FORMATS[slug];
       if (entry.profileSection) {
@@ -217,15 +215,16 @@ describe('format register and conversion matrix', () => {
 
   it('states only the published package versions', () => {
     const expected: Record<string, string> = {
-      'claricle-gem': '0.3.8',
-      'claricle-crate': '0.4.3',
-      'eikogram-crate': '0.1.4',
+      'claricle-gem': '0.3.11',
+      'claricle-crate': '0.4.4',
+      'eikogram-crate': '0.1.5',
       'eikogram-svg-gem': '0.14.9',
       'eikogram-ps-gem': '0.2.9',
-      'eikogram-pdf-gem': '0.8.18',
+      'eikogram-pdf-gem': '0.8.19',
       'eikogram-cgm-gem': '0.1.4',
       'eikogram-emf-gem': '0.2.7',
       'eikogram-ps-py': '0.1.2',
+      'eikopixel-png': '0.2.2',
     };
     expect(Object.keys(PACKAGES).sort()).toEqual(Object.keys(expected).sort());
     for (const [id, version] of Object.entries(expected)) {
@@ -273,7 +272,7 @@ describe('audiences, developers and roadmap data', () => {
       expect(entry.code.length).toBeGreaterThan(0);
     }
     const inProgress = new Set(IN_PROGRESS_RUNTIMES.map((runtime) => runtime.id));
-    expect([...inProgress].sort()).toEqual(['mcp', 'python', 'typescript', 'wasm']);
+    expect([...inProgress].sort()).toEqual(['python', 'typescript', 'wasm']);
     for (const runtime of IN_PROGRESS_RUNTIMES) {
       expect(['in-progress', 'planned']).toContain(runtime.status);
       expect(runtime.summary).toMatch(/not (yet )?(published|shipped)|in progress/i);
@@ -285,6 +284,9 @@ describe('audiences, developers and roadmap data', () => {
     }
     expect(LOSS_EXAMPLES.map((entry) => entry.code)).toContain('shape-approximated');
     expect(LOSS_EXAMPLES.map((entry) => entry.code)).toContain('run-device-paint');
+    for (const code of ['partial-alpha', 'color-bands', 'small-region', 'polygon-limit', 'vertex-limit', 'color-space', 'gradient-fill']) {
+      expect(LOSS_EXAMPLES.map((entry) => entry.code), code).toContain(code);
+    }
   });
 
   it('lists the eight SOTA-2027 workstreams with closed status labels', () => {
@@ -308,7 +310,25 @@ describe('audiences, developers and roadmap data', () => {
       expect(item.now.length).toBeGreaterThan(0);
       expect(item.next.length).toBeGreaterThan(0);
     }
-    expect(new Set(ROADMAP.map((item) => item.status)).size).toBe(3);
+    const byStatus = (status: string) =>
+      ROADMAP.filter((item) => item.status === status).map((item) => item.id);
+    expect(byStatus('shipped')).toEqual([
+      'bidirectional-conversions',
+      'mcp-server',
+      'verifiable-receipts',
+      'benchmarks',
+    ]);
+    expect(byStatus('in-progress')).toEqual([
+      'raster-codec-parity',
+      'rendering-fidelity',
+      'pdf-engine-sota',
+      'bindings-wasm',
+    ]);
+    expect(byStatus('planned')).toEqual([]);
+    const roadmapText = JSON.stringify(ROADMAP);
+    for (const term of ['veraPDF', '180/180', 'claricle-mcp', 'claricle.receipt', 'Ed25519', 'C2PA', 'SBOM', 'AVIF', 'HEIC', 'npm']) {
+      expect(roadmapText, term).toContain(term);
+    }
   });
 });
 
@@ -342,6 +362,8 @@ describe('navigation', () => {
       '/compare/',
       '/roadmap/',
       '/developers/loss-report/',
+      '/developers/mcp/',
+      '/guide/conversion-receipts/',
     ]) {
       expect(footer, `footer link ${href}`).toContain(href);
     }
@@ -385,6 +407,8 @@ describe('built information architecture', () => {
       '/guide/engines/',
       '/guide/rasterization/',
       '/guide/document-pipeline/',
+      '/guide/conversion-receipts/',
+      '/developers/mcp/',
       '/projects/',
       '/measurements/',
       '/benchmarks/',
@@ -409,7 +433,7 @@ describe('built information architecture', () => {
     expect(home).toContain('SLSA');
     expect(home).toContain('SOTA-2027 roadmap');
     const rawHome = readBuilt(outDir, '/');
-    for (const href of ['/formats/', '/solutions/', '/developers/', '/trust/', '/compare/', '/roadmap/', '/developers/loss-report/']) {
+    for (const href of ['/formats/', '/solutions/', '/developers/', '/trust/', '/compare/', '/roadmap/', '/developers/loss-report/', '/developers/mcp/']) {
       expect(rawHome, `home link ${href}`).toContain(`href="${href}"`);
     }
     expect(rawHome).toContain('cargo add claricle');
@@ -429,9 +453,9 @@ describe('built information architecture', () => {
       expect(text, `format ${slug}`).toContain(FORMATS[slug].name);
       expect(html, `format card ${slug}`).toContain(`href="${formatHref(slug)}"`);
     }
-    expect(text).toContain('Raster → vector tracing is not provided yet.');
+    expect(text).toContain('trace to the five vector formats through the eikogram 0.1.4 tracing feature');
     expect(text).toContain('detect only');
-    expect(text).toContain('46 directed conversions');
+    expect(text).toContain('56 directed conversions');
     expect(text).toContain('LossReport');
     expect(text).toContain('WMF is detected and parsed but has no hub conversion');
   });
@@ -467,7 +491,12 @@ describe('built information architecture', () => {
         expect(text).toContain('no hub conversion targets');
       }
       if (slug === 'png' || slug === 'dib') {
-        expect(text).toContain('Raster → vector tracing is not provided yet');
+        expect(text).toContain(`Raster → vector tracing: ${FORMATS[slug].name} traces to SVG, EMF, CGM, PDF`);
+        expect(text).toContain('tracing feature');
+      }
+      if (slug === 'pdf') {
+        expect(text).toContain('PDF/A in all 11 flavours');
+        expect(text).toContain('180/180');
       }
     }
   });
@@ -492,6 +521,14 @@ describe('built information architecture', () => {
       for (const provider of solution.provides) {
         expect(text, `${solution.slug} provides ${provider.title}`).toContain(provider.title);
       }
+      if (solution.integration) {
+        expect(text, `${solution.slug} integration heading`).toContain('Integration');
+        expect(text, `${solution.slug} integration title`).toContain(solution.integration.title);
+        for (const step of solution.integration.steps) {
+          expect(text, `${solution.slug} integration step ${step.title}`).toContain(step.title);
+        }
+        expect(text, `${solution.slug} integration boundary`).toContain(solution.integration.boundary);
+      }
       for (const format of solution.formats) {
         expect(html, `${solution.slug} format link ${format}`).toContain(`href="${formatHref(format)}"`);
       }
@@ -508,16 +545,19 @@ describe('built information architecture', () => {
       expect(text, `developers term ${term}`).toContain(term);
     }
     expect(text).toContain('Quickstarts');
-    expect(text).toContain('In progress and planned');
+    expect(text).toContain('In progress');
     expect(text).toContain('cargo add claricle');
     expect(text).toContain('gem install claricle');
     expect(text).toContain('not published yet');
     expect(html).toContain('href="/developers/loss-report/"');
-    expect(html).toContain('href="/roadmap/#mcp-server"');
+    expect(html).toContain('href="/developers/mcp/"');
     expect(html).toContain('href="/roadmap/#bindings-wasm"');
     expect(html).toContain('href="/guide/lenses/"');
+    for (const term of ['claricle_formats', 'claricle_supports', 'claricle_convert', 'claricle_conform']) {
+      expect(text, `developers MCP term ${term}`).toContain(term);
+    }
 
-    for (const route of ['/developers/rust/', '/developers/ruby/', '/developers/cli/', '/developers/loss-report/']) {
+    for (const route of ['/developers/rust/', '/developers/ruby/', '/developers/cli/', '/developers/mcp/', '/developers/loss-report/']) {
       expect(builtFile(outDir, route), route).not.toBeNull();
     }
     const rust = stripTags(readBuilt(outDir, '/developers/rust/'));
@@ -525,14 +565,25 @@ describe('built information architecture', () => {
     expect(rust).toContain('claricle::convert');
     expect(rust).toContain('LossReport');
     expect(rust).toContain('diagnostics-v1');
+    expect(rust).toContain('Format::Png');
+    expect(rust).toContain('0.4.4');
     const ruby = stripTags(readBuilt(outDir, '/developers/ruby/'));
     expect(ruby).toContain('gem install claricle');
     expect(ruby).toContain('Claricle.convert');
     expect(ruby).toContain('Eikogram::Svg::Conform');
+    expect(ruby).toContain('Claricle::Receipt.verify');
+    expect(ruby).toContain('Claricle.repair');
+    expect(ruby).toContain('Models::Issue#remediation');
     const cli = stripTags(readBuilt(outDir, '/developers/cli/'));
     expect(cli).toContain('claricle conform');
     expect(cli).toContain('claricle convert');
+    expect(cli).toContain('claricle repair');
+    expect(cli).toContain('claricle verify-receipt');
     expect(cli).toContain('Exit codes');
+    const mcp = stripTags(readBuilt(outDir, '/developers/mcp/'));
+    for (const term of ['claricle-mcp', 'claricle_formats', 'claricle_supports', 'claricle_convert', 'claricle_conform', 'Claude Code', 'Cursor', 'Codex', 'no_conform_lens', 'publish = false']) {
+      expect(mcp, `mcp term ${term}`).toContain(term);
+    }
     const loss = stripTags(readBuilt(outDir, '/developers/loss-report/'));
     expect(loss).toContain('faithful');
     expect(loss).toContain('LossReport');
@@ -554,7 +605,7 @@ describe('built information architecture', () => {
       'SLSA',
       'Sigstore',
       'SHA256SUMS',
-      'Verifiable receipts',
+      'Verifiable conversion receipts',
     ]) {
       expect(text, `trust term ${term}`).toContain(term);
     }
@@ -569,6 +620,11 @@ describe('built information architecture', () => {
     expect(text).toContain('emf-rs');
     expect(text).toContain('eikogram-ps');
     expect(text).toContain('eikopixel-png');
+    for (const term of ['180/180', 'veraPDF 1.30.2', 'Ed25519', 'claricle.receipt', 'verify-receipt', 'claricle 0.4.4', 'eikogram 0.1.4', 'Comparative benchmarks']) {
+      expect(text, `trust evidence ${term}`).toContain(term);
+    }
+    expect(html).toContain('href="/benchmarks/"');
+    expect(html).toContain('href="/guide/conversion-receipts/"');
   });
 
   it('renders the compare page with every named alternative and the measured benchmark pointer', () => {
@@ -602,6 +658,9 @@ describe('built information architecture', () => {
     expect(text).toContain(`medians of ${BENCHMARKS.methodology.runs} runs`);
     expect(html).toContain('href="/benchmarks/"');
     expect(text).toContain('What eikogram does not claim');
+    expect(text).toContain('180/180');
+    expect(text).toContain('32 measured profile entries');
+    expect(text).toContain('Raster → vector tracing is polygonal and lossy');
     // No comparative performance numbers are asserted in the comparison table.
     expect(text).not.toMatch(/\d+(\.\d+)?\s*(x|times)\s+(faster|slower)/i);
   });
@@ -674,6 +733,7 @@ describe('built information architecture', () => {
       '/developers/rust/',
       '/developers/ruby/',
       '/developers/cli/',
+      '/developers/mcp/',
       '/developers/loss-report/',
       '/trust/',
       '/compare/',
@@ -715,6 +775,7 @@ describe('built information architecture', () => {
       '/developers/rust/',
       '/developers/ruby/',
       '/developers/cli/',
+      '/developers/mcp/',
       '/developers/loss-report/',
       '/trust/',
       '/compare/',
@@ -742,6 +803,7 @@ describe('built information architecture', () => {
       '/developers/rust/',
       '/developers/ruby/',
       '/developers/cli/',
+      '/developers/mcp/',
       '/developers/loss-report/',
       '/trust/',
       '/compare/',

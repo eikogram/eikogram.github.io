@@ -261,63 +261,99 @@
         "description": "PDF/A-1 (a1a)",
         "fixtures": null,
         "profile": "pdf_a/a1a",
-        "registered": 14,
+        "registered": 15,
         "registered_percent": 100.0,
-        "rules": 14,
+        "rules": 15,
         "specification": "https://www.iso.org/obp/ui/#iso:std:iso:19005"
       },
       {
         "description": "PDF/A-1 (a1b)",
         "fixtures": null,
         "profile": "pdf_a/a1b",
-        "registered": 14,
+        "registered": 15,
         "registered_percent": 100.0,
-        "rules": 14,
+        "rules": 15,
         "specification": "https://www.iso.org/obp/ui/#iso:std:iso:19005"
       },
       {
         "description": "PDF/A-2 (a2a)",
         "fixtures": null,
         "profile": "pdf_a/a2a",
-        "registered": 13,
+        "registered": 14,
         "registered_percent": 100.0,
-        "rules": 13,
+        "rules": 14,
         "specification": "https://www.iso.org/obp/ui/#iso:std:iso:19005"
       },
       {
         "description": "PDF/A-2 (a2b)",
         "fixtures": null,
         "profile": "pdf_a/a2b",
-        "registered": 13,
+        "registered": 14,
         "registered_percent": 100.0,
-        "rules": 13,
+        "rules": 14,
+        "specification": "https://www.iso.org/obp/ui/#iso:std:iso:19005"
+      },
+      {
+        "description": "PDF/A-2u (a2u)",
+        "fixtures": null,
+        "profile": "pdf_a/a2u",
+        "registered": 16,
+        "registered_percent": 100.0,
+        "rules": 16,
         "specification": "https://www.iso.org/obp/ui/#iso:std:iso:19005"
       },
       {
         "description": "PDF/A-3 (a3a)",
         "fixtures": null,
         "profile": "pdf_a/a3a",
-        "registered": 10,
+        "registered": 11,
         "registered_percent": 100.0,
-        "rules": 10,
+        "rules": 11,
         "specification": "https://www.iso.org/obp/ui/#iso:std:iso:19005"
       },
       {
         "description": "PDF/A-3 (a3b)",
         "fixtures": null,
         "profile": "pdf_a/a3b",
-        "registered": 10,
+        "registered": 11,
         "registered_percent": 100.0,
-        "rules": 10,
+        "rules": 11,
+        "specification": "https://www.iso.org/obp/ui/#iso:std:iso:19005"
+      },
+      {
+        "description": "PDF/A-3u (a3u)",
+        "fixtures": null,
+        "profile": "pdf_a/a3u",
+        "registered": 13,
+        "registered_percent": 100.0,
+        "rules": 13,
         "specification": "https://www.iso.org/obp/ui/#iso:std:iso:19005"
       },
       {
         "description": "PDF/A-4 (a4)",
         "fixtures": null,
         "profile": "pdf_a/a4",
-        "registered": 15,
+        "registered": 16,
         "registered_percent": 100.0,
-        "rules": 15,
+        "rules": 16,
+        "specification": "https://www.iso.org/obp/ui/#iso:std:iso:19005"
+      },
+      {
+        "description": "PDF/A-4e (a4e)",
+        "fixtures": null,
+        "profile": "pdf_a/a4e",
+        "registered": 18,
+        "registered_percent": 100.0,
+        "rules": 18,
+        "specification": "https://www.iso.org/obp/ui/#iso:std:iso:19005"
+      },
+      {
+        "description": "PDF/A-4f (a4f)",
+        "fixtures": null,
+        "profile": "pdf_a/a4f",
+        "registered": 18,
+        "registered_percent": 100.0,
+        "rules": 18,
         "specification": "https://www.iso.org/obp/ui/#iso:std:iso:19005"
       },
       {
@@ -330,12 +366,21 @@
         "specification": "https://www.iso.org/obp/ui/#iso:std:iso:19005"
       },
       {
-        "description": "PDF/UA-1",
+        "description": "PDF/UA-1 (ua1)",
         "fixtures": null,
-        "profile": "pdf_ua",
-        "registered": 11,
+        "profile": "pdf_ua/ua1",
+        "registered": 17,
         "registered_percent": 100.0,
-        "rules": 11,
+        "rules": 17,
+        "specification": "https://www.iso.org/obp/ui/#iso:std:iso:14289"
+      },
+      {
+        "description": "PDF/UA-2 (ua2)",
+        "fixtures": null,
+        "profile": "pdf_ua/ua2",
+        "registered": 42,
+        "registered_percent": 100.0,
+        "rules": 42,
         "specification": "https://www.iso.org/obp/ui/#iso:std:iso:14289"
       },
       {
@@ -427,6 +472,24 @@
         "registered_percent": 100.0,
         "rules": 5,
         "specification": "https://www.iso.org/obp/ui/#iso:std:iso:32000"
+      },
+      {
+        "description": "WTPDF 1.0 Accessibility (wt1a)",
+        "fixtures": null,
+        "profile": "wtpdf/wt1a",
+        "registered": 42,
+        "registered_percent": 100.0,
+        "rules": 42,
+        "specification": "https://pdfa.org/resource/wtpdf-1-0/"
+      },
+      {
+        "description": "WTPDF 1.0 Reuse (wt1r)",
+        "fixtures": null,
+        "profile": "wtpdf/wt1r",
+        "registered": 33,
+        "registered_percent": 100.0,
+        "rules": 33,
+        "specification": "https://pdfa.org/resource/wtpdf-1-0/"
       }
     ],
     "schema": 1,

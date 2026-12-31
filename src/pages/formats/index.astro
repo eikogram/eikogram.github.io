@@ -8,12 +8,13 @@ import {
   CAPABILITY_ORDER,
   FORMATS,
   MODELS,
+  conversionPairCount,
   formatHref,
 } from '../../data/formats';
 import { webPageLd, breadcrumbLd } from '../../data/seo';
 
-const DESCRIPTION =
-  'The eikogram format matrix: eight hub formats — SVG, EMF, CGM, PDF, PostScript/EPS, PNG, DIB and QR — with 46 wired conversions through three typed super-models, plus the detect-only WMF.';
+const pairCount = conversionPairCount();
+const DESCRIPTION = `The eikogram format matrix: eight hub formats — SVG, EMF, CGM, PDF, PostScript/EPS, PNG, DIB and QR — with ${pairCount} wired conversions through three typed super-models including raster-to-vector tracing, plus the detect-only WMF.`;
 
 const subnav = [
   { href: '/formats/', label: 'Overview' },
@@ -50,8 +51,8 @@ const subnav = [
         <p>
           Rows are source formats and columns are target formats. A tick marks
           a directed conversion wired in the Rust hub crate <code>claricle</code>
-          0.4.3, exposed to Ruby through <code>claricle-ffi</code> (shipped in
-          the eikogram-svg platform gems).
+          0.4.4, exposed to Ruby through <code>claricle-ffi</code> 0.1.0
+          (shipped in the eikogram-svg platform gems).
         </p>
       </header>
       <FormatMatrix />
@@ -74,9 +75,10 @@ const subnav = [
           <h3>Raster and matrix lanes</h3>
           <p>
             PNG and DIB convert to each other and to QR through the Eikopixel
-            Surface; QR converts to and from all seven other hub formats
-            through the Eikomatrix Matrix. Raster → vector tracing is not
-            provided yet.
+            Surface, and trace to the five vector formats through the eikogram
+            0.1.4 tracing feature — polygonal and lossy, with loud loss codes.
+            QR converts to and from all seven other hub formats through the
+            Eikomatrix Matrix.
           </p>
         </div>
         <div class="ia-card">
@@ -91,9 +93,9 @@ const subnav = [
         <div class="ia-card">
           <h3>Without the native hub library</h3>
           <p>
-            The Ruby handlers in <code>claricle</code> 0.3.8 cover SVG, EMF,
+            The Ruby handlers in <code>claricle</code> 0.3.11 cover SVG, EMF,
             EPS and PS conversions plus CGM → PDF on their own. The full
-            matrix loads through <code>claricle-ffi</code>; without it,
+            matrix loads through <code>claricle-ffi</code> 0.1.0; without it,
             conversions the handlers do not declare raise an unsupported-format
             error.
           </p>
@@ -166,6 +168,7 @@ const subnav = [
         <a class="ia-btn ia-btn-primary" href="/developers/">Developer quickstart</a>
         <a class="ia-btn ia-btn-secondary" href="/developers/loss-report/">How the LossReport works</a>
         <a class="ia-btn ia-btn-secondary" href="/trust/">Trust and conformance evidence</a>
+        <a class="ia-btn ia-btn-secondary" href="/benchmarks/">Benchmarks</a>
         <a class="ia-btn ia-btn-secondary" href="/compare/">Compare</a>
       </div>
     </section>

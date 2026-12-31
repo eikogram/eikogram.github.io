@@ -384,7 +384,7 @@ const CASES = [
     from: 'pbm',
     to: 'svg',
     tools: ['potrace', 'claricle'],
-    note: 'Trace the 148×148 monochrome bitmap (PBM) to SVG with potrace. claricle provides no raster → vector tracing and does not accept PBM, so its row records the failed attempt.',
+    note: 'Trace the 148×148 monochrome bitmap (PBM) to SVG with potrace. claricle does not accept PBM, so its row records the failed attempt; PNG and DIB raster → vector tracing ships in the claricle 0.4.4 hub crate.',
   },
 ];
 

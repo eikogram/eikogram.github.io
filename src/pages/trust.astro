@@ -5,7 +5,7 @@ import { conformanceProfileCount, conversionPairCount, HUB_FORMATS } from '../da
 import { webPageLd, breadcrumbLd } from '../data/seo';
 
 const DESCRIPTION =
-  'How eikogram backs its claims: published conformance measurements and receipts, fuzzed parsers, permissive clean-room licences with no GPL or Ghostscript, SLSA/Sigstore release provenance, and the roadmap for verifiable receipts.';
+  'How eikogram backs its claims: published conformance measurements and receipts, veraPDF parity evidence, deterministic conversion receipts with optional Ed25519 signatures verified offline, fuzzed parsers, permissive clean-room licences, SLSA/Sigstore release provenance and reproducible benchmarks.';
 
 const profileCount = conformanceProfileCount();
 const pairCount = conversionPairCount();
@@ -32,8 +32,10 @@ const benchmarkCases = MEASUREMENTS.benchmark.summary.cases.length;
       <h1>Claims with evidence beside them</h1>
       <p class="ia-lede">
         The claims on this site point at the evidence that supports them:
-        published measurements and receipts, named fuzz targets, permissive
-        licences, and release provenance a third party can verify.
+        published measurements and receipts, deterministic conversion receipts
+        that can be signed and verified offline, conformance parity against
+        veraPDF, named fuzz targets, permissive licences, release provenance
+        and reproducible benchmarks a third party can re-run.
       </p>
     </header>
 
@@ -43,6 +45,7 @@ const benchmarkCases = MEASUREMENTS.benchmark.summary.cases.length;
       <a href="#license">Licence</a>
       <a href="#provenance">Provenance</a>
       <a href="#verifiable-receipts">Verifiable receipts</a>
+      <a href="/benchmarks/">Benchmarks</a>
     </nav>
 
     <section class="ia-section" id="conformance" aria-labelledby="conformance-heading">
@@ -84,10 +87,37 @@ const benchmarkCases = MEASUREMENTS.benchmark.summary.cases.length;
       </div>
       <p class="ia-note trust-note">
         The hub wires {pairCount} directed conversions across {HUB_FORMATS.length}
-        hub formats in claricle 0.4.3; the correctness receipts publish what
-        each Rust engine parsed, rejected and round-tripped over its corpus,
-        with a provenance sentence beside every figure.
+        hub formats in claricle 0.4.4, including PNG and DIB tracing to the
+        five vector targets through the eikogram 0.1.4 tracing feature; the
+        correctness receipts publish what each Rust engine parsed, rejected and
+        round-tripped over its corpus, with a provenance sentence beside every
+        figure.
       </p>
+      <div class="ia-grid ia-grid-2">
+        <div class="ia-card">
+          <h3>PDF conformance: 32 measured profile entries</h3>
+          <p>
+            eikogram-pdf 0.8.19 checks PDF/A in all 11 flavours (a1a, a1b,
+            a2a, a2b, a2u, a3a, a3b, a3u, a4, a4e, a4f), PDF/UA-1 and
+            PDF/UA-2, WTPDF 1.0 (wt1a Accessibility, wt1r Reuse), PDF/X,
+            PDF/VT, PAdES, LTV, PDF 2.0 AF, tagged PDF and structure elements,
+            plus the deep checks, returning diagnostics-v1 reports with
+            requirement identifiers and object paths.
+          </p>
+        </div>
+        <div class="ia-card">
+          <h3>veraPDF 1.30.2 parity evidence</h3>
+          <p>
+            The eikogram-pdf 0.8.19 parity harness records
+            <strong>180/180</strong> agreeing pass/fail verdicts with veraPDF
+            1.30.2 across 12 flavours: 1b, 2b, 2u, 3b, 3u, 4, 4e, 4f, ua1,
+            ua2, wt1a and wt1r. The harness compares verdicts over pinned
+            corpus fixtures and generated documents; the lens remains a
+            structural subset and does not claim to replace exhaustive
+            standalone PDF/A or PDF/UA validation.
+          </p>
+        </div>
+      </div>
       <div class="ia-actions trust-actions">
         <a class="ia-btn ia-btn-primary" href="/measurements/">Measurements</a>
         <a class="ia-btn ia-btn-secondary" href="/benchmarks/">Comparative benchmarks</a>
@@ -100,7 +130,9 @@ const benchmarkCases = MEASUREMENTS.benchmark.summary.cases.length;
         fake pass: the Rust hub returns <code>Error::NoConformLens</code>, and
         the CLI exits with a non-zero code. The SVG benchmark publishes
         {' '}{benchmarkCases} measured cases with pinned budgets and input
-        digests on the <a class="ia-link" href="/measurements/">measurements page</a>.
+        digests on the <a class="ia-link" href="/measurements/">measurements page</a>,
+        and the comparative harness publishes dated, reproducible runs on the
+        {' '}<a class="ia-link" href="/benchmarks/">benchmarks page</a>.
       </p>
     </section>
 
@@ -143,7 +175,8 @@ const benchmarkCases = MEASUREMENTS.benchmark.summary.cases.length;
             The PostScript and PDF lanes parse from the specifications; they
             never execute embedded PostScript or invoke Ghostscript or
             ImageMagick. The svgpng renderer accepts no filesystem, network or
-            loader input and pins its fonts and PNG encoder.
+            loader input and pins its fonts and PNG encoder. The MCP server
+            speaks stdio only and makes no network calls.
           </p>
         </div>
         <div class="ia-card">
@@ -151,8 +184,10 @@ const benchmarkCases = MEASUREMENTS.benchmark.summary.cases.length;
           <p>
             PDF inspection enforces a time bound and does not yet enforce a
             memory bound, so run it on trusted input or in a process you can
-            cap and kill. Raster → vector tracing and WMF conversion are not
-            provided yet.
+            cap and kill. WMF conversion is not provided (detect-only). Raster
+            → vector tracing is polygonal and lossy: PNG and DIB trace to
+            SVG, EMF, CGM, PDF and PostScript with loss codes rather than a
+            fidelity claim.
           </p>
         </div>
       </div>
@@ -223,14 +258,16 @@ const benchmarkCases = MEASUREMENTS.benchmark.summary.cases.length;
           <p>
             Crate releases are not part of the provenance rollout yet; the
             rollout covers the RubyGems release workflows of eikogram and
-            eikogram-svg.
+            eikogram-svg. claricle-ffi 0.1.0 is published on crates.io.
           </p>
         </div>
         <div class="ia-card">
-          <h3>Roadmap</h3>
+          <h3>Remaining work</h3>
           <p>
-            Extending provenance to every gem and to crate releases is tracked
-            on the <a class="ia-link" href="/roadmap/#verifiable-receipts">verifiable receipts workstream</a>.
+            C2PA content credentials, SLSA build provenance for crate releases
+            and SBOM publication remain to be added. Extending provenance to
+            every gem and crate release is tracked on the
+            <a class="ia-link" href="/roadmap/#verifiable-receipts">verifiable receipts workstream</a>.
           </p>
         </div>
       </div>
@@ -238,21 +275,86 @@ const benchmarkCases = MEASUREMENTS.benchmark.summary.cases.length;
 
     <section class="ia-section" id="verifiable-receipts" aria-labelledby="receipts-heading">
       <header class="ia-section-head">
-        <p class="eyebrow">Roadmap</p>
-        <h2 id="receipts-heading">Verifiable receipts</h2>
+        <p class="eyebrow">Shipped · claricle 0.3.10+</p>
+        <h2 id="receipts-heading">Verifiable conversion receipts</h2>
         <p>
-          Correctness receipts and measurements are published today as
-          committed data with a provenance sentence beside each figure. The
-          roadmap takes the next step: a conversion or conformance receipt
-          becomes a signed, offline-verifiable record of the binary, inputs,
-          profile and outputs.
+          Since claricle 0.3.10, a conversion can leave behind a receipt: a
+          deterministic <code>claricle.receipt</code> v1 JSON record of what
+          went in, what came out, how lossy the conversion was and which
+          version of claricle produced it. The receipt can be signed with
+          Ed25519 and verified offline, so an auditor can check the bytes and
+          the recorded losses without trusting the machine that produced them.
         </p>
       </header>
-      <div class="ia-actions">
-        <a class="ia-btn ia-btn-primary" href="/roadmap/#verifiable-receipts">Verifiable receipts workstream</a>
-        <a class="ia-btn ia-btn-secondary" href="/developers/loss-report/">The LossReport</a>
-        <a class="ia-btn ia-btn-secondary" href="/compare/">Compare</a>
+      <div class="ia-grid ia-grid-2">
+        <div class="ia-card">
+          <h3>Write and verify a receipt</h3>
+          <pre class="ia-code"><code class="lang-sh">claricle convert diagram.emf --to svg \
+  --output diagram.svg --receipt diagram.receipt.json
+
+claricle verify-receipt diagram.receipt.json --output diagram.svg
+# diagram.svg: valid</code></pre>
+          <p>
+            <code>convert</code> also accepts <code>--issued-at TIME</code>
+            (ISO 8601 with a UTC offset) and <code>--sign-key FILE</code>;
+            <code>verify-receipt</code> takes <code>--verify-key FILE</code>.
+            The same API is available in Ruby as
+            <code>Claricle.convert(..., receipt:)</code>,
+            <code>Claricle::Receipt.verify</code> and
+            <code>Claricle::Receipt.build</code>.
+          </p>
+        </div>
+        <div class="ia-card">
+          <h3>What the receipt records</h3>
+          <ul class="ia-status-list">
+            <li>Schema <code>claricle.receipt</code> version 1 and the tool name and version.</li>
+            <li>Source and target format, SHA-256 digest and byte size; source basename when given.</li>
+            <li>Lossiness verdict and the complete loss entries, each with <code>code</code> and optional <code>detail</code>.</li>
+            <li>Optional <code>issued_at</code>; nothing reads the clock unless the caller supplies it, so the same input and options produce byte-identical canonical JSON.</li>
+            <li>Optional <code>signature</code> (<code>alg: ed25519</code>) over the canonical unsigned bytes.</li>
+          </ul>
+        </div>
+        <div class="ia-card">
+          <h3>Signing and verification</h3>
+          <p>
+            Receipts are signed with the OpenSSL that ships with Ruby — no
+            extra gem dependency is added, and unsigned receipts never load
+            it. Signing is deterministic. <code>verify-receipt</code> checks
+            the schema and version, recomputes the output’s SHA-256 digest and
+            byte size, and confirms that the output bytes detect as the target
+            format. Exit <code>0</code> is valid, <code>1</code> any mismatch
+            (including malformed receipt JSON), and <code>2</code> a bad
+            invocation. A signed receipt without a verification key, or a key
+            against an unsigned receipt, fails.
+          </p>
+        </div>
+        <div class="ia-card">
+          <h3>Auditability boundary</h3>
+          <p>
+            A receipt records bytes, lossiness and losses; it does not issue a
+            conformance verdict and does not validate the surrounding document.
+            Conformance evidence comes from the lenses and their published
+            measurements, and performance evidence from the reproducible
+            benchmarks. The receipt is written only after a conversion
+            succeeds; a failing conversion leaves neither output nor receipt.
+          </p>
+        </div>
       </div>
+      <div class="ia-actions">
+        <a class="ia-btn ia-btn-primary" href="/guide/conversion-receipts/">Receipts guide</a>
+        <a class="ia-btn ia-btn-secondary" href="/developers/cli/">CLI quickstart</a>
+        <a class="ia-btn ia-btn-secondary" href="/developers/ruby/">Ruby quickstart</a>
+        <a class="ia-btn ia-btn-secondary" href="/benchmarks/">Benchmarks</a>
+        <a class="ia-btn ia-btn-secondary" href="/receipts/">Correctness receipts</a>
+      </div>
+      <p class="ia-note trust-note">
+        Deterministic repair (claricle 0.3.11+) complements the receipt: the
+        same <code>claricle repair</code> input and profile produce
+        byte-identical output, and conformance issues carry a
+        <code>remediation</code> hint naming the safe fix. The
+        <a class="ia-link" href="/roadmap/#verifiable-receipts">roadmap workstream</a>
+        records what remains beyond the receipt core.
+      </p>
     </section>
   </div>
 </BaseLayout>

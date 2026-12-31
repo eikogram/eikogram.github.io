@@ -17,13 +17,14 @@ const modelGems = [
 ];
 
 const DESCRIPTION =
-  'Ruby quickstart for eikogram: install the claricle 0.3.8 gem, convert between SVG, EMF, EPS, PS, CGM, PDF, PNG, DIB and QR, read the lossiness verdict and run the embedded conformance lenses.';
+  'Ruby quickstart for eikogram: install the claricle 0.3.11 gem, convert between SVG, EMF, EPS, PS, CGM, PDF, PNG, DIB and QR, read the lossiness verdict, write and verify Ed25519-signable conversion receipts, repair SVG deterministically and run the embedded conformance lenses.';
 
 const subnav = [
   { href: '/developers/', label: 'Overview' },
   { href: '/developers/rust/', label: 'Rust' },
   { href: '/developers/ruby/', label: 'Ruby' },
   { href: '/developers/cli/', label: 'CLI' },
+  { href: '/developers/mcp/', label: 'MCP' },
   { href: '/developers/loss-report/', label: 'LossReport' },
 ];
 ---
@@ -47,8 +48,10 @@ const subnav = [
       <h1>Ruby</h1>
       <p class="ia-lede">
         The <code>claricle</code> gem is the hub: one object and one report
-        model over detection, inspection, conformance and conversion, with the
-        native hub lane loaded from the eikogram-svg platform gems.
+        model over detection, inspection, conformance, conversion,
+        deterministic SVG repair and verifiable conversion receipts, with the
+        native hub lane loaded from the eikogram-svg platform gems through
+        claricle-ffi 0.1.0.
       </p>
     </header>
 
@@ -85,6 +88,68 @@ const subnav = [
       </header>
       <pre class="ia-code"><code class="lang-ruby">{quickstart.code}</code></pre>
       <p class="ia-note">{quickstart.note}</p>
+    </section>
+
+    <section class="ia-section" aria-labelledby="receipts-heading">
+      <header class="ia-section-head">
+        <h2 id="receipts-heading">Verifiable conversion receipts</h2>
+        <p>
+          Since claricle 0.3.10 a conversion can write a deterministic
+          <code>claricle.receipt</code> v1 JSON record: source and target
+          format, SHA-256 digest and byte size, lossiness verdict and loss
+          entries, with optional <code>issued_at</code> and optional Ed25519
+          signature via OpenSSL. Nothing reads the clock unless the caller
+          supplies <code>issued_at</code>, so the same input and options
+          produce byte-identical receipts.
+        </p>
+      </header>
+      <pre class="ia-code"><code class="lang-ruby">conversion = Claricle.convert("diagram.emf", to: :svg, receipt: "diagram.receipt.json")
+conversion = Claricle.convert("diagram.emf", to: :svg, receipt: true)  # diagram.svg.receipt.json
+
+result = Claricle::Receipt.verify(File.read("diagram.receipt.json"), File.binread("diagram.svg"))
+result.valid?  # =&gt; true
+result.errors  # =&gt; []
+
+receipt = Claricle::Receipt.build(
+  source_format: :emf, source_bytes: File.binread("diagram.emf"),
+  target_format: :svg, target_bytes: File.binread("diagram.svg"),
+  lossiness: "unknown", source_path: "diagram.emf"
+)
+receipt.to_json  # canonical JSON; byte-identical for the same inputs</code></pre>
+      <ul class="ia-status-list">
+        <li><code>receipt: true</code> writes <code>&lt;output&gt;.receipt.json</code> beside the output; a String or Pathname writes to that path. The receipt is written only after the conversion succeeds, so a failing conversion leaves neither output nor receipt behind.</li>
+        <li><code>receipt.sign(key)</code> adds an <code>ed25519</code> signature over the canonical unsigned receipt bytes; <code>Claricle::Receipt.verify(..., verify_key: key)</code> checks it. Signing uses the OpenSSL that ships with Ruby — no extra gem dependency, and unsigned receipts never load it.</li>
+        <li>A signed receipt without a verification key, or a key against an unsigned receipt, is a failure; <code>claricle verify-receipt</code> exits 0 valid, 1 mismatch and 2 bad invocation.</li>
+        <li>The <a class="ia-link" href="/guide/conversion-receipts/">conversion receipts guide</a> follows the shape and the offline verification step by step.</li>
+      </ul>
+    </section>
+
+    <section class="ia-section" aria-labelledby="repair-heading">
+      <header class="ia-section-head">
+        <h2 id="repair-heading">Deterministic SVG repair</h2>
+        <p>
+          <code>Claricle.repair</code> (claricle 0.3.11) validates an SVG file,
+          applies only safe deterministic remediations, re-validates, and
+          writes output only when no errors remain. The pre-pass removes
+          characters forbidden by XML 1.0, moves a stray XML declaration back
+          to the start and adds a missing root SVG namespace; profile
+          remediations from the eikogram-svg engine cover viewBox generation,
+          profile-declared namespace-attribute stripping, style promotion,
+          disallowed-attribute removal and external CSS reference removal.
+        </p>
+      </header>
+      <pre class="ia-code"><code class="lang-ruby">result = Claricle.repair("diagram.svg", output: "diagram.fixed.svg")
+result.valid   # =&gt; "yes", "suspicious" or "no"
+result.fixes   # =&gt; the deterministic fixes applied
+result.issues  # =&gt; remaining issues after re-validation
+result.output  # =&gt; repaired bytes
+
+result = Claricle.repair("diagram.svg", profile: :lucid_fix)</code></pre>
+      <ul class="ia-status-list">
+        <li>Colours, fonts, embedded resources, invalid ID references and foreign-namespace element removal are never changed.</li>
+        <li>Conformance issues carry <code>Models::Issue#remediation</code> naming the safe remediation that can fix them, so the repair path is discoverable from <code>claricle conform --json</code>.</li>
+        <li>Non-SVG formats have no deterministic repair: <code>Claricle.repair</code> raises <code>Claricle::UnsupportedFormat</code> and the CLI exits 3.</li>
+      </ul>
     </section>
 
     <section class="ia-section" aria-labelledby="lenses-heading">
@@ -124,7 +189,7 @@ const subnav = [
             <tr>
               <th scope="row"><code>eikogram-pdf</code></th>
               <td><code>Eikogram::Pdf::Conform</code></td>
-              <td>25 profile entries, including PDF/A, PDF/UA, PDF/X, PDF/VT and PAdES.</td>
+              <td>32 measured profile entries, including PDF/A all 11 flavours, PDF/UA-1 and PDF/UA-2, WTPDF wt1a/wt1r, PDF/X, PDF/VT and PAdES.</td>
             </tr>
             <tr>
               <th scope="row"><code>eikogram-ps</code></th>
@@ -146,10 +211,10 @@ const subnav = [
         <h2 id="native-heading">The native hub lane</h2>
       </header>
       <ul class="ia-status-list">
-        <li>With the native hub library loaded (<code>claricle-ffi</code>, shipped in the eikogram-svg platform gems), the full 8-format matrix of claricle 0.4.3 is available from the gem.</li>
-        <li>Without it, the Ruby handlers cover SVG, EMF, EPS and PS conversions plus CGM → PDF; other conversions raise <code>Claricle::UnsupportedFormat</code>.</li>
+        <li>With the native hub library loaded (<code>claricle-ffi</code> 0.1.0, published on crates.io and shipped in the eikogram-svg platform gems, pinned to claricle 0.4.4 and eikogram 0.1.5), the full 8-format matrix of 56 directed pairs — including PNG/DIB → vector tracing through the eikogram 0.1.4 tracing feature — is available from the gem.</li>
+        <li>Without it, the Ruby handlers cover SVG, EMF, EPS and PS conversions plus CGM → PDF; CGM inspect and conform are registered in the 0.3.11 gem. Other conversions raise <code>Claricle::UnsupportedFormat</code>.</li>
         <li>DIB and QR are hub-only formats: they appear in <code>Claricle.formats</code> only when the native hub lane is loadable.</li>
-        <li>The hub conform command is registered for SVG, PDF, EMF and PNG; the PostScript and CGM lenses are available directly in their format-model gems.</li>
+        <li>The claricle 0.3.11 Ruby CLI registers conform for SVG, PDF, EMF, PNG, CGM (WebCGM 2.1) and PostScript/EPS (levels 1–3). The Rust hub's conform composes the folded PDF and CGM lenses and answers <code>Error::NoConformLens</code> for the others.</li>
       </ul>
     </section>
 
@@ -157,6 +222,7 @@ const subnav = [
       <a class="ia-btn ia-btn-primary" href="/developers/loss-report/">How the LossReport works</a>
       <a class="ia-btn ia-btn-secondary" href="https://rubygems.org/gems/claricle" target="_blank" rel="noopener">claricle on RubyGems</a>
       <a class="ia-btn ia-btn-secondary" href="https://github.com/claricle/claricle" target="_blank" rel="noopener">claricle on GitHub</a>
+      <a class="ia-btn ia-btn-secondary" href="/guide/conversion-receipts/">Guide: Conversion receipts</a>
       <a class="ia-btn ia-btn-secondary" href="/guide/lenses/">Guide: Lenses</a>
     </nav>
   </div>

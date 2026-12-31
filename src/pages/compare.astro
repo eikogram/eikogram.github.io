@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../components/BaseLayout.astro';
 import { webPageLd, breadcrumbLd } from '../data/seo';
+import { conformanceProfileCount } from '../data/formats';
 import {
   BENCHMARKS,
   BENCHMARK_CASE_NAMES,
@@ -9,11 +10,12 @@ import {
 } from '../data/benchmarks';
 
 const DESCRIPTION =
-  'An honest comparison of eikogram with ImageMagick, Ghostscript, fig2dev-rs, resvg, hayro/krilla, veraPDF and Arlington, and cloud converters: different scope, different guarantees, and dated, reproducible benchmark results published for the cases that were measured.';
+  'An honest comparison of eikogram with ImageMagick, Ghostscript, fig2dev-rs, resvg, hayro/krilla, veraPDF and Arlington, and cloud converters: different scope, different guarantees, veraPDF parity evidence and dated, reproducible benchmark results published for the cases that were measured.';
 
 const okRows = measuredRowCount();
 const okTools = measuredToolCount();
 const caseCount = BENCHMARK_CASE_NAMES.length;
+const profileCount = conformanceProfileCount();
 
 interface Comparison {
   name: string;
@@ -45,7 +47,7 @@ const COMPARISONS: Comparison[] = [
     name: 'fig2dev-rs',
     strength: 'Converts Xfig FIG drawings to vector and raster output formats, implemented in Rust.',
     difference:
-      'eikogram converts among eight hub formats (SVG, EMF, CGM, PDF, PostScript/EPS, PNG, DIB, QR), composing through three super-models with a LossReport and embedded conformance lenses.',
+      'eikogram converts among eight hub formats (SVG, EMF, CGM, PDF, PostScript/EPS, PNG, DIB, QR) across 56 directed pairs, including PNG and DIB tracing to the five vector targets through the eikogram 0.1.4 tracing feature, composing through three super-models with a LossReport and embedded conformance lenses.',
     boundary:
       'If your source drawings are Xfig FIG files, fig2dev-rs is purpose-built for that input; FIG is not a hub format.',
   },
@@ -62,7 +64,7 @@ const COMPARISONS: Comparison[] = [
     strength:
       'Rust libraries for PDF: hayro renders PDF pages, and krilla creates PDF documents.',
     difference:
-      'eikogram’s PDF lane is a typed model, a converter and a 25-profile conformance lens inside the same hub; it returns diagnostics-v1 and a LossReport.',
+      'eikogram’s PDF lane is a typed model, a converter and a 32-profile conformance lens inside the same hub; it returns diagnostics-v1 and a LossReport.',
     boundary:
       'eikogram is not a PDF rendering engine and not a PDF authoring library; use a renderer or generator for those jobs.',
   },
@@ -71,9 +73,9 @@ const COMPARISONS: Comparison[] = [
     strength:
       'veraPDF is a dedicated PDF/A and PDF/UA validator; the Arlington PDF Model is the machine-readable PDF model from the PDF Association, and it is the source of eikogram-pdf’s typed model.',
     difference:
-      'eikogram embeds its PDF lens in the same library that models and converts PDF, in Ruby and Rust, returning diagnostics-v1 with requirement identifiers. The Arlington tables underpin the model rather than duplicating the spec by hand.',
+      'eikogram embeds its PDF lens in the same library that models and converts PDF, in Ruby and Rust, returning diagnostics-v1 with requirement identifiers. eikogram-pdf 0.8.19 covers PDF/A in all 11 flavours, PDF/UA-1 and UA-2 and WTPDF wt1a/wt1r, and its veraPDF 1.30.2 parity harness records 180/180 agreeing verdicts across 12 flavours. The Arlington tables underpin the model rather than duplicating the spec by hand.',
     boundary:
-      'For exhaustive standalone PDF/A and PDF/UA validation, veraPDF is the established specialist; eikogram’s lens covers 25 profile entries and does not claim to replace every check a dedicated validator makes.',
+      'For exhaustive standalone PDF/A and PDF/UA validation, veraPDF is the established specialist; eikogram’s lens covers 32 measured profile entries over a structural subset and does not claim to replace every check a dedicated validator makes.',
   },
   {
     name: 'Cloud converters',
@@ -93,11 +95,11 @@ const DIFFERENTIATORS = [
   },
   {
     title: 'A LossReport on every conversion',
-    body: 'The result carries a faithful-or-loud record of what the target could not hold, with stable codes and details; a strict projection failure returns the report rather than a damaged file.',
+    body: 'The result carries a faithful-or-loud record of what the target could not hold, with stable codes and details; a strict projection failure returns the report rather than a damaged file. PNG/DIB → vector tracing is polygonal and reports its loss codes (partial-alpha, color-bands, small-region, polygon-limit, vertex-limit, color-space).',
   },
   {
     title: 'Embedded conformance lenses',
-    body: '45 conformance profiles across SVG, PDF, CGM (WebCGM 2.1), EMF, PostScript and PNG/APNG/MNG/JNG return diagnostics-v1 from the same libraries, with no fake pass for formats that lack a lens.',
+    body: `${profileCount} conformance profiles across SVG, PDF, CGM (WebCGM 2.1), EMF, PostScript and PNG/APNG/MNG/JNG return diagnostics-v1 from the same libraries, with no fake pass for formats that lack a lens. eikogram-pdf 0.8.19 covers PDF/A all 11 flavours, PDF/UA-1 and UA-2 and WTPDF wt1a/wt1r, with 180/180 veraPDF 1.30.2 parity verdicts across 12 flavours.`,
   },
   {
     title: 'Permissive, clean-room stack',
@@ -105,11 +107,11 @@ const DIFFERENTIATORS = [
   },
   {
     title: 'Multi-runtime backend',
-    body: 'Rust crates and the hub, Ruby gems and the CLI, a PostScript Python binding, with Python/TypeScript hub bindings and claricle-wasm in progress. One conversion matrix behind all of them.',
+    body: 'Rust crates and the hub, Ruby gems and the CLI, the claricle-mcp stdio server for agents and a PostScript Python binding, with Python/TypeScript hub bindings and the claricle-wasm npm package in progress. One conversion matrix behind all of them.',
   },
   {
     title: 'Deterministic output',
-    body: 'Pinned encoders and explicit fonts make two runs of the same drawing over the same version produce the same bytes, offline.',
+    body: 'Pinned encoders and explicit fonts make two runs of the same drawing over the same version produce the same bytes, offline. A conversion can also emit a deterministic claricle.receipt v1 JSON with optional Ed25519 signature, verified offline.',
   },
 ];
 ---
@@ -238,14 +240,17 @@ const DIFFERENTIATORS = [
       <ul class="ia-status-list">
         <li>It is not a raster image editor: no filters, compositing or retouching.</li>
         <li>It does not execute PostScript or embed an interpreter.</li>
-        <li>It is not a PDF renderer or a PDF authoring library.</li>
-        <li>Raster → vector tracing is not provided yet, and WMF is detect-only.</li>
+        <li>It is not a PDF renderer, editor or signing library; the lens checks PAdES and LTV signatures but does not create them.</li>
+        <li>Raster → vector tracing is polygonal and lossy: PNG and DIB trace to SVG, EMF, CGM, PDF and PostScript with loss codes, not pixel-faithful vectorisation. WMF is detect-only and conversion is not provided.</li>
+        <li>Rasterisation renders clip-from-path, pattern and hatch fills and embedded PNG/JPEG images through eikogram 0.1.5, but text runs and gradient fills remain lossy and recorded in the LossReport.</li>
+        <li>The MCP server is a local stdio binary built from claricle-rs (not a hosted service and not a crates.io release); claricle-wasm is not yet published on npm.</li>
         <li>It does not claim to replace a dedicated validator, renderer or converter for every job; the table above states the boundary in each row.</li>
       </ul>
       <div class="ia-actions claims-actions">
         <a class="ia-btn ia-btn-primary" href="/formats/">See the format matrix</a>
         <a class="ia-btn ia-btn-secondary" href="/trust/">Trust and evidence</a>
         <a class="ia-btn ia-btn-secondary" href="/measurements/">Measurements</a>
+        <a class="ia-btn ia-btn-secondary" href="/benchmarks/">Benchmarks</a>
       </div>
     </section>
   </div>

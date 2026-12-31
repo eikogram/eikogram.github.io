@@ -166,7 +166,7 @@ const description = `${entry.summary} Detect, inspect, conform and convert ${ent
       {entry.withoutNativeHub.length > 0 && (
         <p class="ia-note conversion-note">
           <strong>Without the native hub library</strong> (Ruby handlers in
-          claricle 0.3.8): {entry.withoutNativeHub.map((target, index) => (
+          claricle 0.3.11): {entry.withoutNativeHub.map((target, index) => (
             <>{index > 0 ? ', ' : ''}<a class="ia-link" href={formatHref(target)}>{getFormat(target).name}</a></>
           ))}{entry.withoutNativeNote ? `. ${entry.withoutNativeNote}` : '.'}
         </p>
@@ -174,13 +174,16 @@ const description = `${entry.summary} Detect, inspect, conform and convert ${ent
       {targets.length > 0 && entry.withoutNativeHub.length === 0 && (
         <p class="ia-note conversion-note">
           Conversions for {entry.name} run through the native hub library
-          (<code>claricle-ffi</code>, shipped in the eikogram-svg platform gems).
+          (<code>claricle-ffi</code> 0.1.0, shipped in the eikogram-svg platform gems).
         </p>
       )}
       {isRaster(slug) && (
         <p class="ia-note conversion-note">
-          Raster → vector tracing is not provided yet: {entry.name} has no
-          conversion to a vector target.
+          Raster → vector tracing: {entry.name} traces to SVG, EMF, CGM, PDF
+          and PostScript through the eikogram 0.1.4 tracing feature. The trace
+          is polygonal and lossy, and records its loss codes (partial-alpha,
+          color-bands, small-region, polygon-limit, vertex-limit, color-space)
+          in the LossReport.
         </p>
       )}
       {slug !== 'wmf' && (

@@ -16,7 +16,7 @@ The PostScript transformer, `Claricle::Postsvg`, converts between PostScript, EP
 
 ## claricle: the hub surface
 
-The `claricle` library is the hub surface: it carries the transformer layer itself, detects the format of a file from its bytes, inspects and checks it, and converts SVG, EMF, EPS and PS pairwise, through one command-line tool and one Ruby API. Its purpose is the publication workflow, in which a single figure enters the pipeline in whatever format it arrived and leaves in every format the publication touches.
+The `claricle` library is the hub surface: it detects the format of a file from its bytes, inspects and checks it, carries the transformer layer (`Claricle::Emfsvg` and `Claricle::Postsvg`), and composes the Rust hub matrix of 56 directed conversions through the Eikogram Drawing Model, the Eikopixel Surface and the Eikomatrix Matrix. Through the Rust hub crate `claricle` 0.4.4 and `claricle-ffi` 0.1.0, the matrix includes PNG and DIB tracing to the five vector targets, conversion receipts and deterministic SVG repair. Its purpose is the publication workflow, in which a single figure enters the pipeline in whatever format it arrived and leaves in every format the publication touches.
 
 ## Conversion discipline
 

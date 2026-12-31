@@ -48,7 +48,9 @@ export const FOOTER_GROUPS: FooterGroup[] = [
     links: [
       { href: '/guide/', label: 'Guide' },
       { href: '/guide/getting-started/', label: 'Getting started' },
+      { href: '/guide/conversion-receipts/', label: 'Conversion receipts' },
       { href: '/developers/loss-report/', label: 'LossReport' },
+      { href: '/developers/mcp/', label: 'MCP server' },
       { href: '/measurements/', label: 'Measurements' },
       { href: '/benchmarks/', label: 'Benchmarks' },
       { href: '/receipts/', label: 'Receipts' },

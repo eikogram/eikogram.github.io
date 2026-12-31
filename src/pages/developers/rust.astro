@@ -11,13 +11,14 @@ const hubCrate = PACKAGES['claricle-crate'];
 const superModel = PACKAGES['eikogram-crate'];
 
 const DESCRIPTION =
-  'Rust quickstart for the eikogram hub: add the claricle 0.4.3 crate, convert between eight formats through the super-models, read the LossReport and run a diagnostics-v1 conformance lens.';
+  'Rust quickstart for the eikogram hub: add the claricle 0.4.4 crate, convert between eight formats through the super-models, trace PNG and DIB to vector targets, read the LossReport and run a diagnostics-v1 conformance lens.';
 
 const subnav = [
   { href: '/developers/', label: 'Overview' },
   { href: '/developers/rust/', label: 'Rust' },
   { href: '/developers/ruby/', label: 'Ruby' },
   { href: '/developers/cli/', label: 'CLI' },
+  { href: '/developers/mcp/', label: 'MCP' },
   { href: '/developers/loss-report/', label: 'LossReport' },
 ];
 ---
@@ -41,8 +42,9 @@ const subnav = [
       <h1>Rust</h1>
       <p class="ia-lede">
         The <code>claricle</code> crate is the hub: one call to convert between
-        the eight hub formats through the super-models, one call to run a
-        conformance lens, and a LossReport on every conversion.
+        the eight hub formats through the super-models — including PNG and DIB
+        tracing to the five vector targets — one call to run a conformance
+        lens, and a LossReport on every conversion.
       </p>
     </header>
 
@@ -56,11 +58,16 @@ const subnav = [
       <p class="ia-note install-note">
         Hub crate <code>claricle</code> {hubCrate.version}. The drawing
         super-model is <code>eikogram</code> {superModel.version}, published on
-        crates.io; the format models it composes are <code>eikogram-svg</code>,
-        <code>eikogram-emf</code>, <code>eikogram-cgm</code>,
-        <code>eikogram-pdf</code> and <code>eikogram-ps</code>, with
-        <code>eikopixel-png</code>, <code>eikopixel-dib</code> and
-        <code>eikomatrix-qr</code> for the raster and matrix lanes.
+        crates.io; its <code>tracing</code> feature (0.1.4) wires PNG and DIB to
+        SVG, EMF, CGM, PDF and PostScript, and its <code>raster</code> feature
+        renders ClipFromPath clipping, pattern and hatch fills and embedded
+        PNG/JPEG images (0.1.5). The format models it composes are
+        <code>eikogram-svg</code>, <code>eikogram-emf</code>,
+        <code>eikogram-cgm</code>, <code>eikogram-pdf</code> and
+        <code>eikogram-ps</code>, with <code>eikopixel-png</code> 0.2.2,
+        <code>eikopixel-dib</code> and <code>eikomatrix-qr</code> for the
+        raster and matrix lanes; the Ruby lane reaches the same hub through
+        <code>claricle-ffi</code> 0.1.0.
       </p>
     </section>
 
@@ -69,11 +76,14 @@ const subnav = [
         <h2 id="convert-heading">Convert and conform</h2>
         <p>
           <code>claricle::convert</code> returns the target bytes and a
-          <code>LossReport</code>. <code>claricle::conform</code> returns a
-          diagnostics-v1 report. The <code>Format</code> enum names the eight
-          hub formats: <code>Svg</code>, <code>Emf</code>, <code>Cgm</code>,
-          <code>Pdf</code>, <code>Ps</code>, <code>Png</code>, <code>Dib</code>
-          and <code>Qr</code>.
+          <code>LossReport</code>; it wires 56 directed pairs, including PNG and
+          DIB tracing to SVG, EMF, CGM, PDF and PostScript (polygonal and
+          lossy, with the tracer's loss codes composed ahead of the target's).
+          <code>claricle::conform</code> returns a diagnostics-v1 report. The
+          <code>Format</code> enum names the eight hub formats: <code>Svg</code>,
+          <code>Emf</code>, <code>Cgm</code>, <code>Pdf</code>,
+          <code>Ps</code>, <code>Png</code>, <code>Dib</code> and
+          <code>Qr</code>.
         </p>
       </header>
       <pre class="ia-code"><code class="lang-rust">{quickstart.code}</code></pre>
@@ -112,7 +122,9 @@ const subnav = [
                 Composes the folded Rust lenses: PDF (<code>pdfa4</code>,
                 <code>pdfua2</code>, <code>wtpdf</code>; default
                 <code>structural</code>) and CGM (<code>webcgm21</code>). Other
-                formats answer <code>Error::NoConformLens</code>.
+                formats answer <code>Error::NoConformLens</code>. The embedded
+                eikogram-pdf lens covers PDF/A all 11 flavours, PDF/UA-1/UA-2
+                and WTPDF wt1a/wt1r.
               </td>
             </tr>
             <tr>
@@ -137,8 +149,9 @@ const subnav = [
       <ul class="ia-status-list">
         <li><code>Error::Unsupported</code> for a pair the hub does not implement (including same-format pairs), <code>Error::Decode</code> for invalid input, <code>Error::Projection</code> carrying the <code>LossReport</code> when a projection would lose content.</li>
         <li>WMF is not in the <code>Format</code> enum: the hub treats WMF as detect-only.</li>
-        <li>Raster → vector tracing is not provided yet and answers <code>Error::Unsupported</code>.</li>
-        <li>The Rust hub crate is 0.4.3; the Python and TypeScript hub bindings and the WASM package are in progress and not published yet.</li>
+        <li>Raster → vector tracing is wired for PNG and DIB through eikogram 0.1.4's <code>tracing</code> feature; it is polygonal and lossy, reporting <code>partial-alpha</code>, <code>color-bands</code>, <code>small-region</code>, <code>polygon-limit</code>, <code>vertex-limit</code> and <code>color-space</code> where the pixel grid cannot be represented. Same-format pairs remain <code>Error::Unsupported</code>.</li>
+        <li>The Rust hub crate is 0.4.4. The <code>claricle-mcp</code> crate in the claricle-rs workspace ships as a local stdio MCP server binary (<code>publish = false</code>, not a crates.io release); <code>claricle-wasm</code> is a workspace wasm-bindgen crate whose npm package is not yet published; Python and TypeScript hub bindings are in progress.</li>
+        <li>PDF inspection is bounded in time but not in memory; Rasterisation still records text runs and gradient fills as losses.</li>
       </ul>
     </section>
 
@@ -146,6 +159,7 @@ const subnav = [
       <a class="ia-btn ia-btn-primary" href="/developers/loss-report/">How the LossReport works</a>
       <a class="ia-btn ia-btn-secondary" href="https://crates.io/crates/claricle" target="_blank" rel="noopener">claricle on crates.io</a>
       <a class="ia-btn ia-btn-secondary" href="https://github.com/claricle/claricle-rs" target="_blank" rel="noopener">claricle-rs on GitHub</a>
+      <a class="ia-btn ia-btn-secondary" href="/developers/mcp/">MCP server</a>
       <a class="ia-btn ia-btn-secondary" href="/guide/engines/">Guide: Engines</a>
     </nav>
   </div>

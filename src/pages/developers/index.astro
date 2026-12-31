@@ -7,13 +7,14 @@ import { PACKAGES } from '../../data/formats';
 import { webPageLd, breadcrumbLd } from '../../data/seo';
 
 const DESCRIPTION =
-  'Developer quickstarts for the eikogram hub: Rust crate, Ruby gem and CLI, the LossReport on every conversion, links to the guide and API documentation, and the MCP server and WASM roadmap.';
+  'Developer quickstarts for the eikogram hub: Rust crate, Ruby gem, CLI and MCP server, verifiable conversion receipts and deterministic SVG repair, the LossReport on every conversion, and the Python, TypeScript and WASM roadmap.';
 
 const subnav = [
   { href: '/developers/', label: 'Overview' },
   { href: '/developers/rust/', label: 'Rust' },
   { href: '/developers/ruby/', label: 'Ruby' },
   { href: '/developers/cli/', label: 'CLI' },
+  { href: '/developers/mcp/', label: 'MCP' },
   { href: '/developers/loss-report/', label: 'LossReport' },
 ];
 
@@ -51,8 +52,9 @@ const published = Object.values(PACKAGES);
         <p class="eyebrow">Published packages</p>
         <h2 id="quickstarts-heading">Quickstarts</h2>
         <p>
-          The Rust hub crate, the claricle Ruby gem and the CLI are published
-          today. Each snippet is taken from the package’s own documentation.
+          The Rust hub crate, the claricle Ruby gem, the CLI and the
+          claricle-mcp stdio server are published today. Each snippet is taken
+          from the package’s own documentation.
         </p>
       </header>
       <DeveloperQuickstart />
@@ -61,11 +63,10 @@ const published = Object.values(PACKAGES);
     <section class="ia-section" aria-labelledby="progress-heading">
       <header class="ia-section-head">
         <p class="eyebrow">Not yet published</p>
-        <h2 id="progress-heading">In progress and planned</h2>
+        <h2 id="progress-heading">In progress</h2>
         <p>
-          These runtimes and interfaces are on the roadmap. They carry no
-          install snippet or package version because they are not published
-          yet.
+          These runtimes are on the roadmap. They carry no install snippet or
+          package version because they are not published yet.
         </p>
       </header>
       <div class="ia-grid">
@@ -142,20 +143,44 @@ const published = Object.values(PACKAGES);
       </div>
     </section>
 
-    <section class="ia-section" aria-labelledby="roadmap-heading">
+    <section class="ia-section" aria-labelledby="mcp-heading">
       <header class="ia-section-head">
-        <p class="eyebrow">Roadmap</p>
-        <h2 id="roadmap-heading">MCP server and WASM</h2>
+        <p class="eyebrow">Agent interface</p>
+        <h2 id="mcp-heading">MCP server, receipts and repair</h2>
         <p>
-          An MCP server exposing deterministic conversion, inspection and
-          conformance tools is planned, and claricle-wasm for browser and edge
-          runtimes is in progress. Neither is published yet; the roadmap
-          records both workstreams with their status.
+          The claricle-mcp crate in claricle/claricle-rs is a Model Context
+          Protocol server over stdio with four tools: claricle_formats,
+          claricle_supports, claricle_convert and claricle_conform. It is a
+          local binary built from the workspace and makes no network calls.
+          Alongside it, claricle 0.3.10 and 0.3.11 add verifiable conversion
+          receipts and deterministic SVG repair with remediation hints.
         </p>
       </header>
+      <div class="ia-grid ia-grid-2">
+        <a class="ia-card ia-card-link" href="/developers/mcp/">
+          <h3>MCP server</h3>
+          <p>Tool schemas, protocol details, error mapping and client configuration for Claude Code, Claude Desktop, Cursor and Codex.</p>
+          <span class="ia-card-more">Open the MCP page &rarr;</span>
+        </a>
+        <a class="ia-card ia-card-link" href="/guide/conversion-receipts/">
+          <h3>Verifiable conversion receipts</h3>
+          <p>Deterministic claricle.receipt v1 JSON, offline verification and optional Ed25519 signatures.</p>
+          <span class="ia-card-more">Read the receipts guide &rarr;</span>
+        </a>
+        <a class="ia-card ia-card-link" href="/developers/cli/">
+          <h3>Repair and receipts in the CLI</h3>
+          <p>claricle repair, claricle convert --receipt and claricle verify-receipt with typed exit codes and JSON output.</p>
+          <span class="ia-card-more">Open the CLI quickstart &rarr;</span>
+        </a>
+        <a class="ia-card ia-card-link" href="/roadmap/#bindings-wasm">
+          <h3>Bindings and WASM</h3>
+          <p>claricle-wasm is a wasm-bindgen binding crate in the claricle-rs workspace; its npm package and the Python/TypeScript hub bindings are not yet published.</p>
+          <span class="ia-card-more">See the roadmap &rarr;</span>
+        </a>
+      </div>
       <div class="ia-actions">
-        <a class="ia-btn ia-btn-primary" href="/roadmap/#mcp-server">MCP server workstream</a>
-        <a class="ia-btn ia-btn-secondary" href="/roadmap/#bindings-wasm">Bindings and WASM workstream</a>
+        <a class="ia-btn ia-btn-primary" href="/developers/mcp/">MCP server quickstart</a>
+        <a class="ia-btn ia-btn-secondary" href="/trust/#verifiable-receipts">Trust: verifiable receipts</a>
         <a class="ia-btn ia-btn-secondary" href="/roadmap/">Full roadmap</a>
       </div>
     </section>

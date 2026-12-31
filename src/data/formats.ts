@@ -7,13 +7,17 @@
  * matrix table, the per-format pages and the tests cannot drift apart.
  *
  * The conversion matrix is the matrix of the Rust hub crate `claricle`
- * 0.4.3, exposed to other runtimes through `claricle-ffi` (shipped in the
- * eikogram-svg platform gems). Every conversion composes through one of the
- * three typed super-models:
+ * 0.4.4, exposed to other runtimes through `claricle-ffi` 0.1.0 (published
+ * on crates.io and shipped in the eikogram-svg platform gems). Every
+ * conversion composes through one of the three typed super-models:
  *
  *   - the Eikogram Drawing Model (`eikogram`) for the vector formats,
  *   - the Eikopixel Surface (`eikopixel`) for the raster formats,
  *   - the Eikomatrix Matrix (`eikomatrix`) for the QR lane.
+ *
+ * Raster sources (PNG, DIB) trace to the five vector targets through the
+ * `tracing` feature of the `eikogram` super-model crate (0.1.4): the trace
+ * is polygonal and records its losses in the LossReport.
  *
  * WMF is not part of the hub matrix: the hub treats it as detect-only. The
  * eikogram-emf model parses WMF records alongside EMF and EMF+, but no WMF
@@ -98,7 +102,9 @@ export const MATRIX_FORMATS: HubFormatSlug[] = ['qr'];
 /**
  * The hub's conversion matrix: for each source format, every target format
  * the hub wires. Mirrors the `Format coverage` table of the claricle hub
- * crate 0.4.3 (claricle-rs README). A same-format pair is never a conversion.
+ * crate 0.4.4 (claricle-rs README). A same-format pair is never a conversion.
+ * PNG and DIB trace to the five vector targets through the eikogram 0.1.4
+ * `tracing` feature.
  */
 export const CONVERSION_MATRIX: Record<FormatSlug, FormatSlug[]> = {
   svg: ['emf', 'cgm', 'pdf', 'ps', 'png', 'dib', 'qr'],
@@ -106,8 +112,8 @@ export const CONVERSION_MATRIX: Record<FormatSlug, FormatSlug[]> = {
   cgm: ['svg', 'emf', 'pdf', 'ps', 'png', 'dib', 'qr'],
   pdf: ['svg', 'emf', 'cgm', 'ps', 'png', 'dib', 'qr'],
   ps: ['svg', 'emf', 'cgm', 'pdf', 'png', 'dib', 'qr'],
-  png: ['dib', 'qr'],
-  dib: ['png', 'qr'],
+  png: ['svg', 'emf', 'cgm', 'pdf', 'ps', 'dib', 'qr'],
+  dib: ['svg', 'emf', 'cgm', 'pdf', 'ps', 'png', 'qr'],
   qr: ['svg', 'emf', 'cgm', 'pdf', 'ps', 'png', 'dib'],
   wmf: [],
 };
@@ -126,7 +132,6 @@ export const conversionPairCount = (): number =>
 export type CellStatus =
   | 'supported'
   | 'self'
-  | 'trace-unavailable'
   | 'detect-only'
   | 'not-a-target';
 
@@ -164,13 +169,6 @@ export const matrixCell = (from: FormatSlug, to: FormatSlug): MatrixCell => {
       note: 'WMF is detect-only and is not a conversion target.',
     };
   }
-  if (isRaster(from) && isVector(to)) {
-    return {
-      status: 'trace-unavailable',
-      mark: 'no tracing',
-      note: 'Raster \u2192 vector tracing is not provided yet.',
-    };
-  }
   return {
     status: 'not-a-target',
     mark: '\u2014',
@@ -196,7 +194,7 @@ export const PACKAGES: Record<string, PackageRef> = {
   'claricle-gem': {
     id: 'claricle-gem',
     name: 'claricle',
-    version: '0.3.8',
+    version: '0.3.11',
     ecosystem: 'RubyGems',
     url: 'https://rubygems.org/gems/claricle',
     note: 'Ruby gem and CLI',
@@ -204,15 +202,15 @@ export const PACKAGES: Record<string, PackageRef> = {
   'claricle-crate': {
     id: 'claricle-crate',
     name: 'claricle',
-    version: '0.4.3',
+    version: '0.4.4',
     ecosystem: 'crates.io',
     url: 'https://crates.io/crates/claricle',
-    note: 'Rust hub crate (8-format matrix via claricle-ffi)',
+    note: 'Rust hub crate (56-pair matrix incl. raster tracing)',
   },
   'eikogram-crate': {
     id: 'eikogram-crate',
     name: 'eikogram',
-    version: '0.1.4',
+    version: '0.1.5',
     ecosystem: 'crates.io',
     url: 'https://crates.io/crates/eikogram',
     note: 'Eikogram Drawing Model super-model',
@@ -234,7 +232,7 @@ export const PACKAGES: Record<string, PackageRef> = {
   'eikogram-pdf-gem': {
     id: 'eikogram-pdf-gem',
     name: 'eikogram-pdf',
-    version: '0.8.18',
+    version: '0.8.19',
     ecosystem: 'RubyGems',
     url: 'https://rubygems.org/gems/eikogram-pdf',
   },
@@ -258,6 +256,14 @@ export const PACKAGES: Record<string, PackageRef> = {
     version: '0.1.2',
     ecosystem: 'PyPI',
     note: 'Python binding for the PostScript model',
+  },
+  'eikopixel-png': {
+    id: 'eikopixel-png',
+    name: 'eikopixel-png',
+    version: '0.2.2',
+    ecosystem: 'crates.io',
+    url: 'https://crates.io/crates/eikopixel-png',
+    note: 'PNG/APNG/MNG/JNG model and chunk lens (wasm allocator fix in 0.2.2)',
   },
 };
 
@@ -313,7 +319,7 @@ export const FORMATS: Record<FormatSlug, FormatEntry> = {
     capabilities: { detect: true, inspect: true, conform: true, convert: true },
     capabilityNotes: {
       conform: 'Embedded in eikogram-svg as Eikogram::Svg::Conform; diagnostics are SVGCheck-compatible.',
-      convert: 'The claricle 0.3.8 handler converts svg → emf, eps and ps; the native hub adds the remaining targets.',
+      convert: 'The claricle 0.3.11 handler converts svg → emf, eps and ps; the native hub adds the remaining targets.',
     },
     profileSection: 'conformance',
     profileSummary:
@@ -322,10 +328,10 @@ export const FORMATS: Record<FormatSlug, FormatEntry> = {
     withoutNativeNote: 'PS and EPS are the same lane in the hub; the Ruby handler writes both.',
     packages: ['eikogram-svg-gem', 'claricle-gem', 'claricle-crate', 'eikogram-crate'],
     statusNote:
-      'eikogram-svg 0.14.9 carries the SVG model, the lens and the svg → emf/eps/ps handlers in claricle 0.3.8; the full SVG row runs through the Rust hub claricle 0.4.3 via claricle-ffi.',
+      'eikogram-svg 0.14.9 carries the SVG model, the lens and the svg → emf/eps/ps handlers in claricle 0.3.11; the full SVG row runs through the Rust hub claricle 0.4.4 via claricle-ffi.',
     boundaries: [
-      'A bare <svg> root without the SVG namespace is not detected.',
-      'SVG → raster records text runs, embedded images, pattern and hatch fills and clip-from-path in the LossReport.',
+      'A bare <svg> root without the SVG namespace is not detected by the base detector; claricle repair adds a missing root namespace as a safe pre-pass remediation.',
+      'SVG → raster renders clip-from-path, pattern and hatch fills and embedded PNG/JPEG images through the eikogram 0.1.5 raster feature; text runs and gradient fills remain recorded in the LossReport.',
       'The SVG 2 secure-static profile is opt-in; base remains the default profile.',
     ],
   },
@@ -340,7 +346,7 @@ export const FORMATS: Record<FormatSlug, FormatEntry> = {
     capabilities: { detect: true, inspect: true, conform: true, convert: true },
     capabilityNotes: {
       conform: 'Embedded in eikogram-emf as Eikogram::Emf::Conform over the MS-WMF, MS-EMF and MS-EMFPLUS rules.',
-      convert: 'The claricle 0.3.8 handler converts emf → svg, eps and ps; the native hub adds the remaining targets.',
+      convert: 'The claricle 0.3.11 handler converts emf → svg, eps and ps; the native hub adds the remaining targets.',
     },
     profileSection: 'conformance_emf',
     profileSummary:
@@ -374,10 +380,10 @@ export const FORMATS: Record<FormatSlug, FormatEntry> = {
     withoutNativeHub: ['pdf'],
     packages: ['eikogram-cgm-gem', 'claricle-gem', 'claricle-crate'],
     statusNote:
-      'eikogram-cgm 0.1.4 carries the CGM model and the WebCGM 2.1 lens; cgm → pdf runs in pure Ruby, and the full CGM row runs through claricle 0.4.3.',
+      'eikogram-cgm 0.1.4 carries the CGM model and the WebCGM 2.1 lens; cgm → pdf runs in pure Ruby, and the full CGM row runs through claricle 0.4.4.',
     boundaries: [
-      'Clear-text CGM is not detected.',
-      'The claricle hub does not yet register CGM for inspect or conform; use the embedded eikogram-cgm lens directly.',
+      'Binary CGM is detected from its headers; ISO/IEC 8632-4 clear-text CGM is detected and decoded by the claricle 0.3.9+ handler.',
+      'The claricle Ruby CLI registers CGM for inspect and conform (webcgm-2.1) since 0.3.9; the Rust hub conform composes the folded CGM lens.',
       'The Rust core cgm-rs carries the framing and the 116-element catalogue behind the gem.',
     ],
   },
@@ -396,15 +402,16 @@ export const FORMATS: Record<FormatSlug, FormatEntry> = {
     },
     profileSection: 'conformance_pdf',
     profileSummary:
-      '25 profile entries: PDF/A-1 to PDF/A-4 (including the deep check), PDF/UA-1, PDF/UA-2-deep, PDF/UA-tagging-deep, PDF/X-1a, X-3, X-4 and X-6, PDF/VT-1 and VT-2, PAdES B-B, B-T, B-LT and B-LTA, LTV, PDF 2.0 AF, tagged PDF and structure elements.',
+      '32 measured profile entries. eikogram-pdf 0.8.19 covers PDF/A in all 11 flavours (a1a, a1b, a2a, a2b, a2u, a3a, a3b, a3u, a4, a4e, a4f), PDF/UA-1 and PDF/UA-2, WTPDF 1.0 (wt1a Accessibility, wt1r Reuse), PDF/X-1a, X-3, X-4 and X-6, PDF/VT-1 and VT-2, PAdES B-B, B-T, B-LT and B-LTA, LTV, PDF 2.0 AF, tagged PDF and structure elements, with the deep checks.',
     withoutNativeHub: [],
     packages: ['eikogram-pdf-gem', 'claricle-gem', 'claricle-crate'],
     statusNote:
-      'eikogram-pdf 0.8.18 carries the Arlington-driven model and the lens; the Rust port is published on crates.io as eikogram-pdf and the Rust hub composes the PDF lens.',
+      'eikogram-pdf 0.8.19 carries the Arlington-driven model and the in-repo conformance lens; its veraPDF 1.30.2 parity harness records 180/180 agreeing verdicts across 12 flavours. The Rust port is published on crates.io as eikogram-pdf and the Rust hub composes the PDF lens.',
     boundaries: [
       'PDF conversion requires the native hub library.',
       'Inspect is bounded in time, not yet in memory; run it on trusted input or in a process you can cap and kill.',
-      'Raster → vector tracing is not provided yet.',
+      'The lens covers the structural requirements decidable over the typed model; table-regularity geometry, glyph-level font checks, marked-content/StructParent mapping and PDF/UA-2 FENote/TOCI details remain outside it.',
+      'The lens checks PAdES and LTV signature profiles but the library does not edit or sign PDFs.',
     ],
   },
   ps: {
@@ -417,8 +424,8 @@ export const FORMATS: Record<FormatSlug, FormatEntry> = {
       'PostScript and Encapsulated PostScript (EPS) are parsed into a typed program model by eikogram-ps, validated against language levels 1–3, and converted without Ghostscript or any external interpreter.',
     capabilities: { detect: true, inspect: true, conform: true, convert: true },
     capabilityNotes: {
-      conform: 'Embedded in eikogram-ps as Eikogram::Ps::Conform; the claricle hub does not yet register PostScript for its conform command.',
-      convert: 'The claricle 0.3.8 handler converts ps and eps to svg, emf and the other PostScript spelling; the native hub adds the remaining targets.',
+      conform: 'Embedded in eikogram-ps as Eikogram::Ps::Conform; the claricle Ruby CLI runs it for EPS and PS since 0.3.9; the Rust hub conform does not compose the PostScript lens.',
+      convert: 'The claricle 0.3.11 handler converts ps and eps to svg, emf and the other PostScript spelling; the native hub adds the remaining targets.',
     },
     profileSection: 'conformance_postscript',
     profileSummary:
@@ -429,7 +436,7 @@ export const FORMATS: Record<FormatSlug, FormatEntry> = {
     statusNote:
       'eikogram-ps 0.2.9 carries the PostScript/EPS model and the level 1–3 lens; the Python binding eikogram-ps-py 0.1.2 is published; conversions run without Ghostscript.',
     boundaries: [
-      'The hub conform command does not yet register PostScript; the lens is available in eikogram-ps.',
+      'The Rust hub conform composes the PDF and CGM lenses only; the PostScript lens is available in eikogram-ps and through the claricle Ruby CLI.',
       'PostScript content the drawing model does not carry — CMYK colour, fill rule, multiple pages and unsupported operators — is recorded in the LossReport.',
       'The Rust core postscript-rs gates on token-stream parity with the Ruby lexer.',
     ],
@@ -451,13 +458,13 @@ export const FORMATS: Record<FormatSlug, FormatEntry> = {
     profileSummary:
       'Six profiles: archive, default, minimal, print, strict and web, with 47 chunk validators across the PNG, APNG, MNG and JNG subformats.',
     withoutNativeHub: [],
-    packages: ['claricle-gem', 'claricle-crate'],
+    packages: ['claricle-gem', 'claricle-crate', 'eikopixel-png'],
     statusNote:
-      'eikopixel-png carries the PNG/APNG/MNG/JNG lens and its Rust chunk core is published on crates.io as eikopixel-png; PNG conversion runs through claricle 0.4.3 (claricle-ffi).',
+      'eikopixel-png 0.2.2 carries the PNG/APNG/MNG/JNG lens and its Rust chunk core is published on crates.io; PNG conversion runs through claricle 0.4.4 (claricle-ffi), and PNG traces to the five vector formats through the eikogram 0.1.4 tracing feature.',
     boundaries: [
       'PNG conversion requires the native hub library.',
-      'Raster → vector tracing is not provided yet.',
-      'Rasterization records text runs, images, pattern and hatch fills and clipping in the LossReport.',
+      'Raster → vector tracing is polygonal and lossy: partial-alpha pixels, colour bands, dropped small regions, exhausted contour or vertex budgets and non-sRGB colour spaces are recorded in the LossReport.',
+      'Rasterization renders clip-from-path, pattern and hatch fills and embedded PNG/JPEG images through eikogram 0.1.5; text runs and gradient fills remain lossy and are recorded in the LossReport.',
     ],
   },
   dib: {
@@ -479,11 +486,11 @@ export const FORMATS: Record<FormatSlug, FormatEntry> = {
     withoutNativeHub: [],
     packages: ['claricle-gem', 'claricle-crate'],
     statusNote:
-      'DIB is a hub format of the Rust hub claricle 0.4.3: it converts to and from PNG and to and from QR, and every vector format rasterises to it.',
+      'DIB is a hub format of the Rust hub claricle 0.4.4: it converts to and from PNG and to and from QR, every vector format rasterises to it, and DIB traces to the five vector formats through the eikogram 0.1.4 tracing feature.',
     boundaries: [
       'No inspect or conformance lens.',
       'Conversions require the native hub library.',
-      'Raster → vector tracing is not provided yet.',
+      'Raster → vector tracing is polygonal and lossy, with the tracer loss codes recorded in the LossReport.',
     ],
   },
   qr: {
@@ -505,7 +512,7 @@ export const FORMATS: Record<FormatSlug, FormatEntry> = {
     withoutNativeHub: [],
     packages: ['claricle-gem', 'claricle-crate'],
     statusNote:
-      'The eikomatrix-qr crate carries the encoder, decoder and QrMatrix model, with Ruby bindings in the eikomatrix-qr gem; the hub converts QR to and from all seven other hub formats.',
+      'The eikomatrix-qr crate carries the encoder, decoder and QrMatrix model, with Ruby bindings in the eikomatrix-qr gem; the hub (claricle 0.4.4) converts QR to and from all seven other hub formats.',
     boundaries: [
       'No inspect or conformance lens.',
       'QR requires the native hub library and is selected explicitly; on disk its canonical form detects as PNG.',
