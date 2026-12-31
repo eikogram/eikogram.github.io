@@ -1,0 +1,722 @@
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import {
+  ALL_FORMATS,
+  CAPABILITY_ORDER,
+  CONVERSION_MATRIX,
+  FORMATS,
+  HUB_FORMATS,
+  MATRIX_FORMATS,
+  MODELS,
+  PACKAGES,
+  RASTER_FORMATS,
+  VECTOR_FORMATS,
+  conformanceProfileCount,
+  conversionPairCount,
+  formatHref,
+  isMatrix,
+  isRaster,
+  isVector,
+  matrixCell,
+  packageRef,
+  profilesFor,
+  type FormatSlug,
+} from '../src/data/formats';
+import { PRIMARY_NAV, FOOTER_GROUPS, isActivePath } from '../src/data/ia';
+import {
+  QUICKSTARTS,
+  IN_PROGRESS_RUNTIMES,
+  LOSS_EXAMPLES,
+} from '../src/data/developers';
+import {
+  SOLUTIONS,
+  DEVELOPER_PATH,
+  solutionHref,
+} from '../src/data/solutions';
+import {
+  ROADMAP,
+  ROADMAP_STATUS_META,
+  ROADMAP_STATUS_ORDER,
+} from '../src/data/roadmap';
+import { CONFORMANCE_SECTIONS } from '../src/data/measurements';
+
+const RETIRED_NAMES = [
+  'eikogram-postsvg',
+  'eikogram-emfsvg',
+  'eikogram-postscript',
+  'eikogram-svg-conform',
+  'eikogram-pdf-conform',
+  'eikogram-cgm-conform',
+  'eikogram-emf-conform',
+  'eikogram-postscript-conform',
+  'eikogram-ps-conform',
+  'vectory',
+  'pixel-surface',
+];
+
+/** Resolve an internal href to a built file. */
+function builtFile(outDir: string, href: string): string | null {
+  const clean = href.split('#')[0].split('?')[0];
+  if (!clean.startsWith('/') || clean.startsWith('//')) return null;
+  const rel = clean.replace(/^\/+/, '');
+  const candidates =
+    rel === ''
+      ? ['index.html']
+      : clean.endsWith('/')
+        ? [`${rel}index.html`]
+        : [rel, `${rel}.html`, `${rel}/index.html`];
+  for (const candidate of candidates) {
+    const full = join(outDir, candidate);
+    if (existsSync(full)) return full;
+  }
+  return null;
+}
+
+const readBuilt = (outDir: string, route: string): string => {
+  const file = builtFile(outDir, route);
+  expect(file, `missing built page ${route}`).not.toBeNull();
+  return readFileSync(file!, 'utf8');
+};
+
+const internalHrefs = (html: string): string[] =>
+  [...html.matchAll(/href="([^"]+)"/g)]
+    .map((match) => match[1])
+    .filter((href) => href.startsWith('/') && !href.startsWith('//'));
+
+const stripTags = (html: string): string => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+
+describe('format register and conversion matrix', () => {
+  it('covers the eight hub formats and the detect-only WMF exactly once', () => {
+    expect(HUB_FORMATS).toEqual(['svg', 'emf', 'cgm', 'pdf', 'ps', 'png', 'dib', 'qr']);
+    expect(ALL_FORMATS).toEqual([...HUB_FORMATS, 'wmf']);
+    expect(Object.keys(CONVERSION_MATRIX).sort()).toEqual([...ALL_FORMATS].sort());
+    for (const slug of ALL_FORMATS) {
+      expect(FORMATS[slug], `${slug} missing from FORMATS`).toBeDefined();
+      expect(FORMATS[slug].slug).toBe(slug);
+    }
+  });
+
+  it('wires every ordered vector pair, vector to raster, png <-> dib and qr to all', () => {
+    expect(VECTOR_FORMATS).toEqual(['svg', 'emf', 'cgm', 'pdf', 'ps']);
+    expect(RASTER_FORMATS).toEqual(['png', 'dib']);
+    expect(MATRIX_FORMATS).toEqual(['qr']);
+    for (const source of VECTOR_FORMATS) {
+      const targets = CONVERSION_MATRIX[source];
+      for (const other of VECTOR_FORMATS) {
+        if (other !== source) expect(targets, `${source} -> ${other}`).toContain(other);
+      }
+      for (const raster of RASTER_FORMATS) {
+        expect(targets, `${source} -> ${raster}`).toContain(raster);
+      }
+      expect(targets, `${source} -> qr`).toContain('qr');
+      expect(targets).not.toContain(source);
+      expect(targets).not.toContain('wmf');
+    }
+    expect(CONVERSION_MATRIX.png).toEqual(['dib', 'qr']);
+    expect(CONVERSION_MATRIX.dib).toEqual(['png', 'qr']);
+    for (const source of RASTER_FORMATS) {
+      for (const vector of VECTOR_FORMATS) {
+        expect(CONVERSION_MATRIX[source], `${source} -> ${vector} tracing`).not.toContain(vector);
+      }
+    }
+    expect(CONVERSION_MATRIX.qr).toEqual(['svg', 'emf', 'cgm', 'pdf', 'ps', 'png', 'dib']);
+    expect(CONVERSION_MATRIX.wmf).toEqual([]);
+  });
+
+  it('counts 46 directed conversions among the eight hub formats', () => {
+    expect(conversionPairCount()).toBe(46);
+    for (const slug of ALL_FORMATS) {
+      for (const target of CONVERSION_MATRIX[slug]) {
+        expect(HUB_FORMATS).toContain(target);
+        expect(target).not.toBe(slug);
+      }
+    }
+  });
+
+  it('classifies every matrix cell without ambiguity', () => {
+    for (const source of ALL_FORMATS) {
+      for (const target of ALL_FORMATS) {
+        const cell = matrixCell(source, target);
+        expect(cell.mark.length, `${source} -> ${target}`).toBeGreaterThan(0);
+        expect(cell.note.length, `${source} -> ${target}`).toBeGreaterThan(0);
+        if (source === target) {
+          expect(cell.status).toBe('self');
+        } else if (CONVERSION_MATRIX[source].includes(target)) {
+          expect(cell.status).toBe('supported');
+        } else if (source === 'wmf') {
+          expect(cell.status).toBe('detect-only');
+        } else if (isRaster(source) && isVector(target)) {
+          expect(cell.status).toBe('trace-unavailable');
+        } else {
+          expect(cell.status).toBe('not-a-target');
+        }
+      }
+    }
+    expect(isMatrix('qr')).toBe(true);
+    expect(isVector('qr')).toBe(false);
+    expect(isRaster('qr')).toBe(false);
+  });
+
+  it('derives each format page entry from the matrix', () => {
+    for (const slug of ALL_FORMATS) {
+      const entry = FORMATS[slug];
+      expect(Object.keys(entry.capabilities).sort()).toEqual([...CAPABILITY_ORDER].sort());
+      for (const key of CAPABILITY_ORDER) {
+        expect(typeof entry.capabilities[key]).toBe('boolean');
+      }
+      if (slug === 'wmf') {
+        expect(entry.capabilities.detect).toBe(true);
+        expect(entry.capabilities.convert).toBe(false);
+        expect(entry.model).toBeNull();
+      } else {
+        expect(entry.model, `${slug} model`).not.toBeNull();
+        expect(Object.keys(MODELS)).toContain(entry.model);
+      }
+      for (const target of entry.withoutNativeHub) {
+        expect(CONVERSION_MATRIX[slug], `${slug} native-free target ${target}`).toContain(target);
+      }
+      for (const packageId of entry.packages) {
+        expect(packageRef(packageId).version).toMatch(/^\d+\.\d+\.\d+$/);
+      }
+      expect(entry.boundaries.length).toBeGreaterThan(0);
+      expect(entry.statusNote.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('aligns conformance capability with the published measurements sections', () => {
+    const sectionsWithProfiles = new Set(CONFORMANCE_SECTIONS.map((section) => section.key));
+    let total = 0;
+    for (const section of CONFORMANCE_SECTIONS) total += section.measurement.profiles.length;
+    expect(conformanceProfileCount()).toBe(total);
+    expect(conformanceProfileCount()).toBe(45);
+    for (const slug of ALL_FORMATS) {
+      const entry = FORMATS[slug];
+      if (entry.profileSection) {
+        expect(sectionsWithProfiles, `${slug} profile section`).toContain(entry.profileSection);
+        expect(entry.capabilities.conform).toBe(true);
+        const section = CONFORMANCE_SECTIONS.find((item) => item.key === entry.profileSection)!;
+        expect(profilesFor(slug).map((row) => row.profile)).toEqual(
+          section.measurement.profiles.map((row) => row.profile)
+        );
+      } else {
+        expect(entry.capabilities.conform, `${slug} conform without a lens`).toBe(false);
+        expect(profilesFor(slug)).toEqual([]);
+      }
+    }
+  });
+
+  it('states only the published package versions', () => {
+    const expected: Record<string, string> = {
+      'claricle-gem': '0.3.8',
+      'claricle-crate': '0.4.3',
+      'eikogram-crate': '0.1.4',
+      'eikogram-svg-gem': '0.14.9',
+      'eikogram-ps-gem': '0.2.9',
+      'eikogram-pdf-gem': '0.8.18',
+      'eikogram-cgm-gem': '0.1.4',
+      'eikogram-emf-gem': '0.2.7',
+      'eikogram-ps-py': '0.1.2',
+    };
+    expect(Object.keys(PACKAGES).sort()).toEqual(Object.keys(expected).sort());
+    for (const [id, version] of Object.entries(expected)) {
+      expect(PACKAGES[id].version, id).toBe(version);
+    }
+  });
+});
+
+describe('audiences, developers and roadmap data', () => {
+  it('registers one solution page per non-developer audience', () => {
+    const slugs = SOLUTIONS.map((solution) => solution.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    expect(slugs).toEqual([
+      'technical-documentation',
+      'digital-preservation',
+      'accessibility',
+      'print-engineering',
+      'ai-agents',
+      'security-offline',
+    ]);
+    for (const solution of SOLUTIONS) {
+      expect(solution.problem.length).toBeGreaterThan(0);
+      expect(solution.provides.length).toBeGreaterThan(0);
+      expect(solution.guarantees.length).toBeGreaterThan(0);
+      expect(solution.formats.length).toBeGreaterThan(0);
+      for (const format of solution.formats) {
+        expect(ALL_FORMATS, `${solution.slug} format ${format}`).toContain(format);
+      }
+      expect(solution.example.code.length).toBeGreaterThan(0);
+      expect(solution.example.note.length).toBeGreaterThan(0);
+      for (const link of solution.links) {
+        expect(link.href.startsWith('/'), `${solution.slug} link ${link.href}`).toBe(true);
+      }
+      expect(solutionHref(solution.slug)).toBe(`/solutions/${solution.slug}/`);
+    }
+    expect(DEVELOPER_PATH.href).toBe('/developers/');
+  });
+
+  it('publishes quickstarts only for published packages and marks the rest in progress', () => {
+    expect(QUICKSTARTS.map((entry) => entry.id)).toEqual(['rust', 'ruby', 'cli']);
+    for (const entry of QUICKSTARTS) {
+      expect(entry.status).toBe('published');
+      expect(entry.version).toMatch(/^\d+\.\d+\.\d+$/);
+      expect(entry.install.length).toBeGreaterThan(0);
+      expect(entry.code.length).toBeGreaterThan(0);
+    }
+    const inProgress = new Set(IN_PROGRESS_RUNTIMES.map((runtime) => runtime.id));
+    expect([...inProgress].sort()).toEqual(['mcp', 'python', 'typescript', 'wasm']);
+    for (const runtime of IN_PROGRESS_RUNTIMES) {
+      expect(['in-progress', 'planned']).toContain(runtime.status);
+      expect(runtime.summary).toMatch(/not (yet )?(published|shipped)|in progress/i);
+      expect(runtime.href.startsWith('/roadmap/#'), runtime.href).toBe(true);
+    }
+    // No in-progress runtime appears among the published quickstarts.
+    for (const runtime of IN_PROGRESS_RUNTIMES) {
+      expect(QUICKSTARTS.map((entry) => entry.id)).not.toContain(runtime.id);
+    }
+    expect(LOSS_EXAMPLES.map((entry) => entry.code)).toContain('shape-approximated');
+    expect(LOSS_EXAMPLES.map((entry) => entry.code)).toContain('run-device-paint');
+  });
+
+  it('lists the eight SOTA-2027 workstreams with closed status labels', () => {
+    expect(ROADMAP.map((item) => item.id)).toEqual([
+      'bidirectional-conversions',
+      'raster-codec-parity',
+      'rendering-fidelity',
+      'pdf-engine-sota',
+      'mcp-server',
+      'verifiable-receipts',
+      'benchmarks',
+      'bindings-wasm',
+    ]);
+    expect(ROADMAP_STATUS_ORDER).toEqual(['shipped', 'in-progress', 'planned']);
+    for (const label of ROADMAP_STATUS_ORDER) {
+      expect(ROADMAP_STATUS_META[label].label.length).toBeGreaterThan(0);
+    }
+    for (const item of ROADMAP) {
+      expect(ROADMAP_STATUS_ORDER, item.id).toContain(item.status);
+      expect(item.summary.length).toBeGreaterThan(0);
+      expect(item.now.length).toBeGreaterThan(0);
+      expect(item.next.length).toBeGreaterThan(0);
+    }
+    expect(new Set(ROADMAP.map((item) => item.status)).size).toBe(3);
+  });
+});
+
+describe('navigation', () => {
+  it('marks a section active for its own page and every page beneath it', () => {
+    expect(isActivePath('/', '/')).toBe(true);
+    expect(isActivePath('/formats/', '/')).toBe(false);
+    expect(isActivePath('/formats/', '/formats/')).toBe(true);
+    expect(isActivePath('/formats/svg/', '/formats/')).toBe(true);
+    expect(isActivePath('/formats', '/formats/')).toBe(true);
+    expect(isActivePath('/developers/rust/', '/developers/')).toBe(true);
+    expect(isActivePath('/developers/rust/', '/formats/')).toBe(false);
+  });
+
+  it('keeps the new sections in the primary navigation and the old routes in the footer', () => {
+    const primary = PRIMARY_NAV.map((link) => link.href);
+    for (const href of ['/formats/', '/solutions/', '/developers/', '/trust/', '/compare/', '/roadmap/']) {
+      expect(primary).toContain(href);
+    }
+    const footer = FOOTER_GROUPS.flatMap((group) => group.links.map((link) => link.href));
+    for (const href of [
+      '/guide/',
+      '/blog/',
+      '/projects/',
+      '/measurements/',
+      '/receipts/',
+      '/privacy/',
+      '/terms/',
+      '/trust/',
+      '/compare/',
+      '/roadmap/',
+      '/developers/loss-report/',
+    ]) {
+      expect(footer, `footer link ${href}`).toContain(href);
+    }
+  });
+});
+
+describe('built information architecture', () => {
+  let outDir: string;
+
+  beforeAll(() => {
+    outDir = mkdtempSync(join(tmpdir(), 'eikogram-ia-'));
+    execFileSync('node', ['node_modules/astro/bin/astro.mjs', 'build', '--outDir', outDir], {
+      stdio: 'pipe',
+    });
+  }, 180_000);
+
+  afterAll(() => {
+    if (outDir) rmSync(outDir, { recursive: true, force: true });
+  });
+
+  it('resolves every primary and footer navigation route', () => {
+    const navHrefs = [
+      ...PRIMARY_NAV.map((link) => link.href),
+      ...FOOTER_GROUPS.flatMap((group) => group.links.map((link) => link.href)),
+    ].filter((href) => href.startsWith('/'));
+    for (const href of navHrefs) {
+      expect(builtFile(outDir, href), `nav route ${href}`).not.toBeNull();
+    }
+  });
+
+  it('keeps every existing route reachable', () => {
+    const existing = [
+      '/',
+      '/about/',
+      '/blog/',
+      '/guide/',
+      '/guide/getting-started/',
+      '/guide/models/',
+      '/guide/lenses/',
+      '/guide/transformers/',
+      '/guide/engines/',
+      '/guide/rasterization/',
+      '/guide/document-pipeline/',
+      '/projects/',
+      '/measurements/',
+      '/receipts/',
+      '/privacy/',
+      '/terms/',
+    ];
+    for (const route of existing) {
+      expect(builtFile(outDir, route), `existing route ${route}`).not.toBeNull();
+    }
+  });
+
+  it('renders the home page with the USP, proof strip, audience cards, quickstarts and trust links', () => {
+    const home = stripTags(readBuilt(outDir, '/'));
+    expect(home).toContain('Convert through models');
+    expect(home).toContain('Conform in the same call');
+    expect(home).toContain('wired conversions');
+    expect(home).toContain('conformance profiles');
+    expect(home).toContain('No GPL. No Ghostscript.');
+    expect(home).toContain('LossReport');
+    expect(home).toContain('Rust, Ruby, Python, WASM');
+    expect(home).toContain('SLSA');
+    expect(home).toContain('SOTA-2027 roadmap');
+    const rawHome = readBuilt(outDir, '/');
+    for (const href of ['/formats/', '/solutions/', '/developers/', '/trust/', '/compare/', '/roadmap/', '/developers/loss-report/']) {
+      expect(rawHome, `home link ${href}`).toContain(`href="${href}"`);
+    }
+    expect(rawHome).toContain('cargo add claricle');
+    expect(rawHome).toContain('gem install claricle');
+    for (const solution of SOLUTIONS) {
+      expect(rawHome, `home audience card ${solution.slug}`).toContain(`href="${solutionHref(solution.slug)}"`);
+    }
+    expect(rawHome).toContain(`href="${DEVELOPER_PATH.href}"`);
+  });
+
+  it('renders the formats index with the conversion matrix and unavailable cells marked', () => {
+    const html = readBuilt(outDir, '/formats/');
+    expect(html).toContain('Conversion matrix');
+    expect(html).toContain('format-matrix');
+    const text = stripTags(html);
+    for (const slug of ALL_FORMATS) {
+      expect(text, `format ${slug}`).toContain(FORMATS[slug].name);
+      expect(html, `format card ${slug}`).toContain(`href="${formatHref(slug)}"`);
+    }
+    expect(text).toContain('Raster → vector tracing is not provided yet.');
+    expect(text).toContain('detect only');
+    expect(text).toContain('46 directed conversions');
+    expect(text).toContain('LossReport');
+    expect(text).toContain('WMF is detected and parsed but has no hub conversion');
+  });
+
+  it('renders every format page with capabilities, profiles, targets and status', () => {
+    for (const slug of ALL_FORMATS) {
+      const html = readBuilt(outDir, formatHref(slug));
+      const text = stripTags(html);
+      const entry = FORMATS[slug];
+      expect(text, slug).toContain(entry.name);
+      expect(text, slug).toContain(entry.longName);
+      for (const heading of ['Capabilities', 'Conformance profiles', 'Conversion targets', 'Status', 'Published packages', 'Boundaries']) {
+        expect(text, `${slug} heading ${heading}`).toContain(heading);
+      }
+      for (const key of CAPABILITY_ORDER) {
+        expect(text, `${slug} capability ${key}`).toContain(key === 'convert' ? 'Convert' : key.charAt(0).toUpperCase() + key.slice(1));
+      }
+      if (entry.profileSection) {
+        for (const row of profilesFor(slug)) {
+          expect(text, `${slug} profile ${row.profile}`).toContain(row.profile);
+        }
+      } else {
+        expect(text, `${slug} no lens`).toContain('No conformance lens');
+      }
+      for (const target of CONVERSION_MATRIX[slug]) {
+        expect(html, `${slug} target ${target}`).toContain(`href="${formatHref(target as FormatSlug)}"`);
+      }
+      for (const packageId of entry.packages) {
+        expect(text, `${slug} package ${packageId}`).toContain(packageRef(packageId).name);
+      }
+      if (slug === 'wmf') {
+        expect(text).toContain('detect-only');
+        expect(text).toContain('no hub conversion targets');
+      }
+      if (slug === 'png' || slug === 'dib') {
+        expect(text).toContain('Raster → vector tracing is not provided yet');
+      }
+    }
+  });
+
+  it('renders the solutions overview and every audience page', () => {
+    const index = stripTags(readBuilt(outDir, '/solutions/'));
+    for (const solution of SOLUTIONS) {
+      expect(index, `solutions index ${solution.slug}`).toContain(solution.name);
+      const html = readBuilt(outDir, solutionHref(solution.slug));
+      const text = stripTags(html);
+      expect(text, solution.slug).toContain(solution.name);
+      for (const heading of [
+        'The problem',
+        'What eikogram provides',
+        'Relevant formats',
+        'Guarantees',
+        'Example',
+        'Read next',
+      ]) {
+        expect(text, `${solution.slug} heading ${heading}`).toContain(heading);
+      }
+      for (const provider of solution.provides) {
+        expect(text, `${solution.slug} provides ${provider.title}`).toContain(provider.title);
+      }
+      for (const format of solution.formats) {
+        expect(html, `${solution.slug} format link ${format}`).toContain(`href="${formatHref(format)}"`);
+      }
+      expect(html, `${solution.slug} example`).toContain('ia-code');
+    }
+    expect(index).toContain('Developers and SDKs');
+    expect(readBuilt(outDir, '/solutions/')).toContain(`href="${DEVELOPER_PATH.href}"`);
+  });
+
+  it('renders the developer hub with published quickstarts, in-progress runtimes, LossReport and roadmap pointers', () => {
+    const html = readBuilt(outDir, '/developers/');
+    const text = stripTags(html);
+    for (const term of ['Rust', 'Ruby', 'CLI', 'Python', 'TypeScript', 'WASM', 'LossReport', 'MCP server']) {
+      expect(text, `developers term ${term}`).toContain(term);
+    }
+    expect(text).toContain('Quickstarts');
+    expect(text).toContain('In progress and planned');
+    expect(text).toContain('cargo add claricle');
+    expect(text).toContain('gem install claricle');
+    expect(text).toContain('not published yet');
+    expect(html).toContain('href="/developers/loss-report/"');
+    expect(html).toContain('href="/roadmap/#mcp-server"');
+    expect(html).toContain('href="/roadmap/#bindings-wasm"');
+    expect(html).toContain('href="/guide/lenses/"');
+
+    for (const route of ['/developers/rust/', '/developers/ruby/', '/developers/cli/', '/developers/loss-report/']) {
+      expect(builtFile(outDir, route), route).not.toBeNull();
+    }
+    const rust = stripTags(readBuilt(outDir, '/developers/rust/'));
+    expect(rust).toContain('cargo add claricle');
+    expect(rust).toContain('claricle::convert');
+    expect(rust).toContain('LossReport');
+    expect(rust).toContain('diagnostics-v1');
+    const ruby = stripTags(readBuilt(outDir, '/developers/ruby/'));
+    expect(ruby).toContain('gem install claricle');
+    expect(ruby).toContain('Claricle.convert');
+    expect(ruby).toContain('Eikogram::Svg::Conform');
+    const cli = stripTags(readBuilt(outDir, '/developers/cli/'));
+    expect(cli).toContain('claricle conform');
+    expect(cli).toContain('claricle convert');
+    expect(cli).toContain('Exit codes');
+    const loss = stripTags(readBuilt(outDir, '/developers/loss-report/'));
+    expect(loss).toContain('faithful');
+    expect(loss).toContain('LossReport');
+    expect(loss).toContain('shape-approximated');
+    expect(loss).toContain('run-device-paint');
+  });
+
+  it('renders the trust page with conformance, security, licence, provenance and verifiable receipts', () => {
+    const html = readBuilt(outDir, '/trust/');
+    const text = stripTags(html);
+    for (const term of [
+      'Conformance evidence',
+      'Security and fuzzing',
+      'No panics',
+      'Typed errors only',
+      'Bounded memory',
+      'No GPL',
+      'Ghostscript',
+      'SLSA',
+      'Sigstore',
+      'SHA256SUMS',
+      'Verifiable receipts',
+    ]) {
+      expect(text, `trust term ${term}`).toContain(term);
+    }
+    expect(html).toContain('href="/measurements/"');
+    expect(html).toContain('href="/receipts/"');
+    expect(html).toContain('id="conformance"');
+    expect(html).toContain('id="security"');
+    expect(html).toContain('id="license"');
+    expect(html).toContain('id="provenance"');
+    expect(html).toContain('id="verifiable-receipts"');
+    expect(text).toContain('fuzz');
+    expect(text).toContain('emf-rs');
+    expect(text).toContain('eikogram-ps');
+    expect(text).toContain('eikopixel-png');
+  });
+
+  it('renders the compare page with every named alternative and no fabricated benchmark numbers', () => {
+    const text = stripTags(readBuilt(outDir, '/compare/'));
+    for (const name of [
+      'ImageMagick',
+      'Ghostscript',
+      'fig2dev-rs',
+      'resvg',
+      'hayro',
+      'krilla',
+      'veraPDF',
+      'Arlington',
+      'Cloud converters',
+    ]) {
+      expect(text, `compare name ${name}`).toContain(name);
+    }
+    for (const differentiator of [
+      'Model-native',
+      'A LossReport on every conversion',
+      'Embedded conformance lenses',
+      'Permissive, clean-room stack',
+      'Multi-runtime backend',
+      'Deterministic output',
+    ]) {
+      expect(text, `differentiator ${differentiator}`).toContain(differentiator);
+    }
+    expect(text).toContain('No benchmark number is claimed');
+    expect(text).toContain('What eikogram does not claim');
+    // No comparative performance numbers are asserted in the comparison table.
+    expect(text).not.toMatch(/\d+(\.\d+)?\s*(x|times)\s+(faster|slower)/i);
+  });
+
+  it('renders the roadmap page with every workstream and its status label', () => {
+    const html = readBuilt(outDir, '/roadmap/');
+    const text = stripTags(html);
+    for (const item of ROADMAP) {
+      expect(html, `roadmap anchor ${item.id}`).toContain(`id="${item.id}"`);
+      expect(text, `roadmap title ${item.id}`).toContain(item.title);
+    }
+    for (const label of ['Shipped', 'In progress', 'Planned']) {
+      expect(text, `status ${label}`).toContain(label);
+    }
+    expect(html).toContain('https://github.com/claricle/claricle/issues/202');
+  });
+
+  it('sets page metadata, structured data and current-page navigation on every new page', () => {
+    const routes = [
+      '/',
+      '/formats/',
+      ...ALL_FORMATS.map((slug) => formatHref(slug)),
+      '/solutions/',
+      ...SOLUTIONS.map((solution) => solutionHref(solution.slug)),
+      '/developers/',
+      '/developers/rust/',
+      '/developers/ruby/',
+      '/developers/cli/',
+      '/developers/loss-report/',
+      '/trust/',
+      '/compare/',
+      '/roadmap/',
+    ];
+    for (const route of routes) {
+      const html = readBuilt(outDir, route);
+      expect(html, route).toContain('<main id="main"');
+      expect((html.match(/<h1\b/g) ?? []).length, `${route} h1 count`).toBe(1);
+      expect(html, `${route} canonical`).toContain(`<link rel="canonical" href="https://www.eikogram.org${route}"`);
+      expect(html, `${route} description`).toMatch(/<meta name="description" content="[^"]{40,}"/);
+      expect(html, `${route} JSON-LD`).toContain('application/ld+json');
+      expect(html, `${route} skip link`).toContain('Skip to content');
+      expect(html, `${route} nav toggle`).toContain('aria-controls="primary-nav"');
+      expect(html, `${route} nav menu`).toContain('id="primary-nav"');
+    }
+    const formatPage = readBuilt(outDir, '/formats/pdf/');
+    expect(formatPage).toMatch(/<a[^>]*href="\/formats\/"[^>]*aria-current="page"[^>]*>\s*Formats\s*<\/a>/);
+    const developerPage = readBuilt(outDir, '/developers/rust/');
+    expect(developerPage).toMatch(/<a[^>]*href="\/developers\/"[^>]*aria-current="page"[^>]*>\s*Developers\s*<\/a>/);
+    const roadmap = JSON.parse(
+      readBuilt(outDir, '/roadmap/').match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)!
+        .map((block) => block.replace(/<script[^>]*>|<\/script>/g, ''))
+        .find((json) => json.includes('"BreadcrumbList"'))!
+    );
+    expect(roadmap['@type']).toBe('BreadcrumbList');
+    expect(roadmap.itemListElement[0].item).toBe('https://www.eikogram.org/roadmap/');
+  });
+
+  it('resolves every internal link on the new pages', () => {
+    const routes = [
+      '/',
+      '/formats/',
+      ...ALL_FORMATS.map((slug) => formatHref(slug)),
+      '/solutions/',
+      ...SOLUTIONS.map((solution) => solutionHref(solution.slug)),
+      '/developers/',
+      '/developers/rust/',
+      '/developers/ruby/',
+      '/developers/cli/',
+      '/developers/loss-report/',
+      '/trust/',
+      '/compare/',
+      '/roadmap/',
+    ];
+    const broken: string[] = [];
+    for (const route of routes) {
+      const html = readBuilt(outDir, route);
+      for (const href of internalHrefs(html)) {
+        if (!builtFile(outDir, href)) broken.push(`${route} -> ${href}`);
+      }
+    }
+    expect(broken).toEqual([]);
+  });
+
+  it('uses no retired package name in the new pages or their data', () => {
+    const routes = [
+      '/',
+      '/formats/',
+      ...ALL_FORMATS.map((slug) => formatHref(slug)),
+      '/solutions/',
+      ...SOLUTIONS.map((solution) => solutionHref(solution.slug)),
+      '/developers/',
+      '/developers/rust/',
+      '/developers/ruby/',
+      '/developers/cli/',
+      '/developers/loss-report/',
+      '/trust/',
+      '/compare/',
+      '/roadmap/',
+    ];
+    // The home page embeds the register-driven featured-project grid, whose
+    // cards carry the register's previous-name notes by design; the IA
+    // content itself is scanned apart from that grid.
+    const withoutProjectGrid = (html: string): string => {
+      const start = html.indexOf('id="projects"');
+      if (start === -1) return html;
+      const end = html.indexOf('cta-band', start);
+      return end === -1 ? html.slice(0, start) : html.slice(0, start) + html.slice(end);
+    };
+    for (const route of routes) {
+      const raw = readBuilt(outDir, route);
+      const html = (route === '/' ? withoutProjectGrid(raw) : raw).toLowerCase();
+      for (const retired of RETIRED_NAMES) {
+        expect(html, `${route} mentions retired name ${retired}`).not.toContain(retired);
+      }
+    }
+    const dataFiles = [
+      'src/data/formats.ts',
+      'src/data/solutions.ts',
+      'src/data/developers.ts',
+      'src/data/roadmap.ts',
+      'src/data/ia.ts',
+      'src/data/seo.ts',
+    ];
+    for (const file of dataFiles) {
+      const content = readFileSync(file, 'utf8').toLowerCase();
+      for (const retired of RETIRED_NAMES) {
+        expect(content, `${file} mentions retired name ${retired}`).not.toContain(retired);
+      }
+    }
+  });
+});

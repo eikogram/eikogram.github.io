@@ -1,0 +1,169 @@
+---
+import BaseLayout from '../../components/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import SubNav from '../../components/SubNav.astro';
+import { QUICKSTARTS } from '../../data/developers';
+import { PACKAGES } from '../../data/formats';
+import { webPageLd, breadcrumbLd } from '../../data/seo';
+
+const quickstart = QUICKSTARTS.find((entry) => entry.id === 'ruby')!;
+const gem = PACKAGES['claricle-gem'];
+const modelGems = [
+  PACKAGES['eikogram-svg-gem'],
+  PACKAGES['eikogram-emf-gem'],
+  PACKAGES['eikogram-cgm-gem'],
+  PACKAGES['eikogram-pdf-gem'],
+  PACKAGES['eikogram-ps-gem'],
+];
+
+const DESCRIPTION =
+  'Ruby quickstart for eikogram: install the claricle 0.3.8 gem, convert between SVG, EMF, EPS, PS, CGM, PDF, PNG, DIB and QR, read the lossiness verdict and run the embedded conformance lenses.';
+
+const subnav = [
+  { href: '/developers/', label: 'Overview' },
+  { href: '/developers/rust/', label: 'Rust' },
+  { href: '/developers/ruby/', label: 'Ruby' },
+  { href: '/developers/cli/', label: 'CLI' },
+  { href: '/developers/loss-report/', label: 'LossReport' },
+];
+---
+
+<BaseLayout
+  title="Ruby quickstart — eikogram"
+  description={DESCRIPTION}
+  jsonLd={[
+    webPageLd({ path: '/developers/ruby/', name: 'Ruby quickstart', description: DESCRIPTION, type: 'TechArticle' }),
+    breadcrumbLd([
+      { name: 'Developers', path: '/developers/' },
+      { name: 'Ruby', path: '/developers/ruby/' },
+    ]),
+  ]}
+>
+  <div class="ia-container">
+    <Breadcrumbs items={[{ label: 'Developers', href: '/developers/' }, { label: 'Ruby' }]} />
+
+    <header class="ia-head">
+      <p class="eyebrow">Developer quickstart</p>
+      <h1>Ruby</h1>
+      <p class="ia-lede">
+        The <code>claricle</code> gem is the hub: one object and one report
+        model over detection, inspection, conformance and conversion, with the
+        native hub lane loaded from the eikogram-svg platform gems.
+      </p>
+    </header>
+
+    <SubNav label="Developers" items={subnav} />
+
+    <section class="ia-section" aria-labelledby="install-heading">
+      <header class="ia-section-head">
+        <h2 id="install-heading">Install</h2>
+      </header>
+      <pre class="ia-install"><code>{quickstart.install}</code></pre>
+      <p class="ia-note install-note">
+        claricle gem {gem.version}. The format-model gems are published
+        separately:
+        {modelGems.map((pkg, index) => (
+          <>
+            {index > 0 && ', '}
+            <a class="ia-link" href={pkg.url} target="_blank" rel="noopener">{pkg.name}</a> {pkg.version}
+          </>
+        ))}.
+      </p>
+    </section>
+
+    <section class="ia-section" aria-labelledby="example-heading">
+      <header class="ia-section-head">
+        <h2 id="example-heading">Convert and check</h2>
+        <p>
+          <code>Claricle.convert</code> writes the target file and returns a
+          <code>Models::Conversion</code> with its output path, lossiness
+          verdict and loss entries. <code>Claricle.conformance_report</code>
+          runs the format’s embedded lens and returns a report whose
+          <code>valid</code> is <code>:yes</code>, <code>:no</code> or
+          <code>:suspicious</code>.
+        </p>
+      </header>
+      <pre class="ia-code"><code class="lang-ruby">{quickstart.code}</code></pre>
+      <p class="ia-note">{quickstart.note}</p>
+    </section>
+
+    <section class="ia-section" aria-labelledby="lenses-heading">
+      <header class="ia-section-head">
+        <h2 id="lenses-heading">The lenses in their gems</h2>
+        <p>
+          Each format-model gem embeds its conformance lens with
+          <code>validate</code> and <code>validate_file</code> entry points.
+        </p>
+      </header>
+      <div class="ia-table-wrap" role="region" aria-label="Embedded Ruby lenses" tabindex="0">
+        <table class="ia-table">
+          <caption class="sr-only">Format-model gems and the conformance lens each embeds.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Gem</th>
+              <th scope="col">Lens</th>
+              <th scope="col">Profiles</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>eikogram-svg</code></th>
+              <td><code>Eikogram::Svg::Conform</code></td>
+              <td>8 SVG profiles, including <code>base</code> and <code>metanorma-sample</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>eikogram-emf</code></th>
+              <td><code>Eikogram::Emf::Conform</code></td>
+              <td><code>strict</code> and <code>tolerant</code> over WMF, EMF and EMF+ rules.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>eikogram-cgm</code></th>
+              <td><code>Eikogram::Cgm::Conform</code></td>
+              <td>WebCGM 2.1.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>eikogram-pdf</code></th>
+              <td><code>Eikogram::Pdf::Conform</code></td>
+              <td>25 profile entries, including PDF/A, PDF/UA, PDF/X, PDF/VT and PAdES.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>eikogram-ps</code></th>
+              <td><code>Eikogram::Ps::Conform</code></td>
+              <td>PostScript language levels 1, 2 and 3.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>eikopixel-png</code></th>
+              <td>PNG validator</td>
+              <td>Six profiles across PNG, APNG, MNG and JNG.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="ia-section" aria-labelledby="native-heading">
+      <header class="ia-section-head">
+        <h2 id="native-heading">The native hub lane</h2>
+      </header>
+      <ul class="ia-status-list">
+        <li>With the native hub library loaded (<code>claricle-ffi</code>, shipped in the eikogram-svg platform gems), the full 8-format matrix of claricle 0.4.3 is available from the gem.</li>
+        <li>Without it, the Ruby handlers cover SVG, EMF, EPS and PS conversions plus CGM → PDF; other conversions raise <code>Claricle::UnsupportedFormat</code>.</li>
+        <li>DIB and QR are hub-only formats: they appear in <code>Claricle.formats</code> only when the native hub lane is loadable.</li>
+        <li>The hub conform command is registered for SVG, PDF, EMF and PNG; the PostScript and CGM lenses are available directly in their format-model gems.</li>
+      </ul>
+    </section>
+
+    <nav class="ia-actions" aria-label="Ruby quickstart links">
+      <a class="ia-btn ia-btn-primary" href="/developers/loss-report/">How the LossReport works</a>
+      <a class="ia-btn ia-btn-secondary" href="https://rubygems.org/gems/claricle" target="_blank" rel="noopener">claricle on RubyGems</a>
+      <a class="ia-btn ia-btn-secondary" href="https://github.com/claricle/claricle" target="_blank" rel="noopener">claricle on GitHub</a>
+      <a class="ia-btn ia-btn-secondary" href="/guide/lenses/">Guide: Lenses</a>
+    </nav>
+  </div>
+</BaseLayout>
+
+<style>
+  .install-note {
+    margin-top: 0.75rem;
+  }
+</style>

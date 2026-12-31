@@ -1,0 +1,65 @@
+---
+import BaseLayout from '../../components/BaseLayout.astro';
+import { SOLUTIONS, DEVELOPER_PATH, solutionHref } from '../../data/solutions';
+import { webPageLd, breadcrumbLd } from '../../data/seo';
+
+const DESCRIPTION =
+  'The audiences eikogram serves: technical documentation and S1000D/ATA, digital preservation, accessibility, print and engineering, AI and agent pipelines, security and air-gapped deployments, and developers.';
+---
+
+<BaseLayout
+  title="Solutions — eikogram"
+  description={DESCRIPTION}
+  jsonLd={[
+    webPageLd({ path: '/solutions/', name: 'Solutions', description: DESCRIPTION, type: 'CollectionPage' }),
+    breadcrumbLd([{ name: 'Solutions', path: '/solutions/' }]),
+  ]}
+>
+  <div class="ia-container">
+    <header class="ia-head">
+      <p class="eyebrow">Solutions</p>
+      <h1>Start from your use case</h1>
+      <p class="ia-lede">
+        Conversion and conformance problems differ by audience. Each path
+        states the problem first, then what eikogram and claricle provide for
+        it, the formats and guarantees that matter, and a short example.
+      </p>
+    </header>
+
+    <div class="ia-grid ia-grid-2">
+      {SOLUTIONS.map((solution) => (
+        <a class="ia-card ia-card-link" href={solutionHref(solution.slug)}>
+          <p class="ia-card-eyebrow">Solutions · {solution.formats.length} formats</p>
+          <h2>{solution.name}</h2>
+          <p>{solution.cardBlurb}</p>
+          <p class="ia-note">{solution.audience}</p>
+          <span class="ia-card-more">Read the path &rarr;</span>
+        </a>
+      ))}
+      <a class="ia-card ia-card-link" href={DEVELOPER_PATH.href}>
+        <p class="ia-card-eyebrow">Developers</p>
+        <h2>{DEVELOPER_PATH.name}</h2>
+        <p>{DEVELOPER_PATH.cardBlurb}</p>
+        <p class="ia-note">Quickstarts for Rust, Ruby and the CLI, the LossReport, and the WASM and Python roadmap.</p>
+        <span class="ia-card-more">Open the developer hub &rarr;</span>
+      </a>
+    </div>
+
+    <section class="ia-section" aria-labelledby="common-heading">
+      <header class="ia-section-head">
+        <h2 id="common-heading">Shared guarantees</h2>
+        <p>
+          Whatever the use case, the same properties hold: conversions compose
+          through the models, every conversion returns a LossReport, the
+          conformance lenses return diagnostics-v1, and the stack is permissive
+          and offline.
+        </p>
+      </header>
+      <div class="ia-actions">
+        <a class="ia-btn ia-btn-primary" href="/formats/">See the format matrix</a>
+        <a class="ia-btn ia-btn-secondary" href="/trust/">Trust and evidence</a>
+        <a class="ia-btn ia-btn-secondary" href="/compare/">Compare</a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

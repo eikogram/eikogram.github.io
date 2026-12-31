@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PROJECTS, type Format } from '../src/data/projects';
@@ -51,6 +51,34 @@ describe('site sanity', () => {
       }
       expect(html).toContain('fails two base-profile checks today');
       expect(html).toContain('https://github.com/claricle/claricle/issues');
+
+      // The refreshed information architecture: the home page entry points
+      // and the new top-level pages build.
+      const home = readFileSync(join(outDir, 'index.html'), 'utf8');
+      for (const href of ['/formats/', '/solutions/', '/developers/', '/trust/', '/compare/', '/roadmap/']) {
+        expect(home, `home links ${href}`).toContain(`href="${href}"`);
+      }
+      for (const route of [
+        'formats/index.html',
+        'formats/svg/index.html',
+        'formats/pdf/index.html',
+        'formats/emf/index.html',
+        'formats/cgm/index.html',
+        'formats/ps/index.html',
+        'formats/png/index.html',
+        'formats/dib/index.html',
+        'formats/qr/index.html',
+        'formats/wmf/index.html',
+        'solutions/index.html',
+        'solutions/technical-documentation/index.html',
+        'developers/index.html',
+        'developers/loss-report/index.html',
+        'trust/index.html',
+        'compare/index.html',
+        'roadmap/index.html',
+      ]) {
+        expect(existsSync(join(outDir, route)), `missing built page ${route}`).toBe(true);
+      }
     } finally {
       rmSync(outDir, { recursive: true, force: true });
     }

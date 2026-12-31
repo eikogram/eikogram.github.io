@@ -1,0 +1,145 @@
+---
+import BaseLayout from '../components/BaseLayout.astro';
+import {
+  ROADMAP,
+  ROADMAP_STATUS_META,
+  ROADMAP_STATUS_ORDER,
+} from '../data/roadmap';
+import { webPageLd, breadcrumbLd } from '../data/seo';
+
+const DESCRIPTION =
+  'The SOTA-2027 roadmap of the eikogram hub (from claricle/claricle#202): bidirectional conversions first, raster codec parity, rendering fidelity, PDF engine SOTA, the MCP server, verifiable receipts, benchmarks, and bindings and WASM — each with its status.';
+
+const badgeClass: Record<string, string> = {
+  shipped: 'ia-badge-shipped',
+  'in-progress': 'ia-badge-progress',
+  planned: 'ia-badge-planned',
+};
+
+const counts = ROADMAP_STATUS_ORDER.map((status) => ({
+  status,
+  label: ROADMAP_STATUS_META[status].label,
+  count: ROADMAP.filter((item) => item.status === status).length,
+}));
+---
+
+<BaseLayout
+  title="Roadmap — eikogram"
+  description={DESCRIPTION}
+  jsonLd={[
+    webPageLd({ path: '/roadmap/', name: 'Roadmap', description: DESCRIPTION, type: 'WebPage' }),
+    breadcrumbLd([{ name: 'Roadmap', path: '/roadmap/' }]),
+  ]}
+>
+  <div class="ia-container">
+    <header class="ia-head">
+      <p class="eyebrow">Roadmap</p>
+      <h1>The SOTA-2027 roadmap</h1>
+      <p class="ia-lede">
+        The workstreams that take the hub from strong conversion coverage to
+        the state of the art: finish the conversions that exist first, then
+        close the raster, rendering, PDF, agent and evidence gaps. Every
+        workstream states its status plainly.
+      </p>
+    </header>
+
+    <section class="ia-section" aria-labelledby="status-heading">
+      <header class="ia-section-head">
+        <h2 id="status-heading">Status labels</h2>
+        <p>
+          The roadmap follows the umbrella issue{' '}
+          <a class="ia-link" href="https://github.com/claricle/claricle/issues/202" target="_blank" rel="noopener">claricle/claricle#202</a>.
+        </p>
+      </header>
+      <div class="ia-grid">
+        {counts.map((entry) => (
+          <div class="ia-card">
+            <div class="ia-cap-head">
+              <h3>{entry.label}</h3>
+              <span class:list={['ia-badge', badgeClass[entry.status]]}>{entry.count}</span>
+            </div>
+            <p>{ROADMAP_STATUS_META[entry.status].description}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <div class="roadmap-list">
+      {ROADMAP.map((item, index) => (
+        <section class="ia-card roadmap-item" id={item.id} aria-labelledby={`${item.id}-heading`}>
+          <div class="roadmap-head">
+            <p class="ia-card-eyebrow">Workstream {String(index + 1).padStart(2, '0')}</p>
+            <span class:list={['ia-badge', badgeClass[item.status]]}>
+              {ROADMAP_STATUS_META[item.status].label}
+            </span>
+          </div>
+          <h2 id={`${item.id}-heading`}>{item.title}</h2>
+          <p class="roadmap-summary">{item.summary}</p>
+          <div class="ia-grid ia-grid-2 roadmap-cols">
+            <div>
+              <h3>{item.status === 'planned' ? 'Where it stands' : 'Shipped or in place today'}</h3>
+              <ul class="ia-status-list">
+                {item.now.map((line) => <li>{line}</li>)}
+              </ul>
+            </div>
+            <div>
+              <h3>Next</h3>
+              <ul class="ia-status-list">
+                {item.next.map((line) => <li>{line}</li>)}
+              </ul>
+            </div>
+          </div>
+        </section>
+      ))}
+    </div>
+
+    <nav class="ia-actions roadmap-actions" aria-label="Roadmap links">
+      <a class="ia-btn ia-btn-primary" href="/developers/">Developer quickstart</a>
+      <a class="ia-btn ia-btn-secondary" href="/trust/">Trust and evidence</a>
+      <a class="ia-btn ia-btn-secondary" href="/compare/">Compare</a>
+      <a class="ia-btn ia-btn-secondary" href="https://github.com/claricle/claricle/issues/202" target="_blank" rel="noopener">Umbrella issue #202</a>
+    </nav>
+  </div>
+</BaseLayout>
+
+<style>
+  .roadmap-list {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .roadmap-item {
+    scroll-margin-top: 5rem;
+  }
+  .roadmap-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .roadmap-item h2 {
+    margin: 0.15rem 0 0;
+    font-size: clamp(1.25rem, 2.5vw, 1.55rem);
+    letter-spacing: -0.015em;
+  }
+  .roadmap-summary {
+    margin: 0;
+    color: var(--color-ink-muted);
+    line-height: 1.6;
+    max-width: 70ch;
+  }
+  .roadmap-cols {
+    margin-top: 0.6rem;
+  }
+  .roadmap-cols h3 {
+    margin: 0 0 0.5rem;
+    font-size: 0.82rem;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-ink-brand);
+  }
+  .roadmap-actions {
+    margin-top: 2rem;
+  }
+</style>

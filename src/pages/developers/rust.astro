@@ -1,0 +1,158 @@
+---
+import BaseLayout from '../../components/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import SubNav from '../../components/SubNav.astro';
+import { QUICKSTARTS } from '../../data/developers';
+import { PACKAGES } from '../../data/formats';
+import { webPageLd, breadcrumbLd } from '../../data/seo';
+
+const quickstart = QUICKSTARTS.find((entry) => entry.id === 'rust')!;
+const hubCrate = PACKAGES['claricle-crate'];
+const superModel = PACKAGES['eikogram-crate'];
+
+const DESCRIPTION =
+  'Rust quickstart for the eikogram hub: add the claricle 0.4.3 crate, convert between eight formats through the super-models, read the LossReport and run a diagnostics-v1 conformance lens.';
+
+const subnav = [
+  { href: '/developers/', label: 'Overview' },
+  { href: '/developers/rust/', label: 'Rust' },
+  { href: '/developers/ruby/', label: 'Ruby' },
+  { href: '/developers/cli/', label: 'CLI' },
+  { href: '/developers/loss-report/', label: 'LossReport' },
+];
+---
+
+<BaseLayout
+  title="Rust quickstart — eikogram"
+  description={DESCRIPTION}
+  jsonLd={[
+    webPageLd({ path: '/developers/rust/', name: 'Rust quickstart', description: DESCRIPTION, type: 'TechArticle' }),
+    breadcrumbLd([
+      { name: 'Developers', path: '/developers/' },
+      { name: 'Rust', path: '/developers/rust/' },
+    ]),
+  ]}
+>
+  <div class="ia-container">
+    <Breadcrumbs items={[{ label: 'Developers', href: '/developers/' }, { label: 'Rust' }]} />
+
+    <header class="ia-head">
+      <p class="eyebrow">Developer quickstart</p>
+      <h1>Rust</h1>
+      <p class="ia-lede">
+        The <code>claricle</code> crate is the hub: one call to convert between
+        the eight hub formats through the super-models, one call to run a
+        conformance lens, and a LossReport on every conversion.
+      </p>
+    </header>
+
+    <SubNav label="Developers" items={subnav} />
+
+    <section class="ia-section" aria-labelledby="install-heading">
+      <header class="ia-section-head">
+        <h2 id="install-heading">Install</h2>
+      </header>
+      <pre class="ia-install"><code>{quickstart.install}</code></pre>
+      <p class="ia-note install-note">
+        Hub crate <code>claricle</code> {hubCrate.version}. The drawing
+        super-model is <code>eikogram</code> {superModel.version}, published on
+        crates.io; the format models it composes are <code>eikogram-svg</code>,
+        <code>eikogram-emf</code>, <code>eikogram-cgm</code>,
+        <code>eikogram-pdf</code> and <code>eikogram-ps</code>, with
+        <code>eikopixel-png</code>, <code>eikopixel-dib</code> and
+        <code>eikomatrix-qr</code> for the raster and matrix lanes.
+      </p>
+    </section>
+
+    <section class="ia-section" aria-labelledby="convert-heading">
+      <header class="ia-section-head">
+        <h2 id="convert-heading">Convert and conform</h2>
+        <p>
+          <code>claricle::convert</code> returns the target bytes and a
+          <code>LossReport</code>. <code>claricle::conform</code> returns a
+          diagnostics-v1 report. The <code>Format</code> enum names the eight
+          hub formats: <code>Svg</code>, <code>Emf</code>, <code>Cgm</code>,
+          <code>Pdf</code>, <code>Ps</code>, <code>Png</code>, <code>Dib</code>
+          and <code>Qr</code>.
+        </p>
+      </header>
+      <pre class="ia-code"><code class="lang-rust">{quickstart.code}</code></pre>
+      <p class="ia-note">{quickstart.note}</p>
+    </section>
+
+    <section class="ia-section" aria-labelledby="api-heading">
+      <header class="ia-section-head">
+        <h2 id="api-heading">The hub API</h2>
+      </header>
+      <div class="ia-table-wrap" role="region" aria-label="Hub crate entry points" tabindex="0">
+        <table class="ia-table">
+          <caption class="sr-only">Public entry points of the claricle Rust hub crate.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Call</th>
+              <th scope="col">Returns</th>
+              <th scope="col">Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>claricle::convert(&amp;bytes, from, to)</code></th>
+              <td><code>Result&lt;(Vec&lt;u8&gt;, LossReport), Error&gt;</code></td>
+              <td>Composes source → super-model → target. A same-format pair is not a conversion.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>claricle::supports(from, to)</code></th>
+              <td><code>bool</code></td>
+              <td>Reports whether <code>convert</code> implements the pair, mirroring its dispatch.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>claricle::conform(&amp;bytes, from, Some(profile))</code></th>
+              <td><code>Result&lt;lens_core::Report, Error&gt;</code></td>
+              <td>
+                Composes the folded Rust lenses: PDF (<code>pdfa4</code>,
+                <code>pdfua2</code>, <code>wtpdf</code>; default
+                <code>structural</code>) and CGM (<code>webcgm21</code>). Other
+                formats answer <code>Error::NoConformLens</code>.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row"><code>report.is_valid()</code>, <code>report.diagnostics()</code></th>
+              <td>diagnostics-v1 report</td>
+              <td>Each diagnostic carries a severity, requirement identifier and message.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>report.is_faithful()</code>, <code>report.entries()</code></th>
+              <td><code>LossReport</code></td>
+              <td>Entries carry a stable <code>code</code> and a human-readable <code>detail</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="ia-section" aria-labelledby="errors-heading">
+      <header class="ia-section-head">
+        <h2 id="errors-heading">Errors and boundaries</h2>
+      </header>
+      <ul class="ia-status-list">
+        <li><code>Error::Unsupported</code> for a pair the hub does not implement (including same-format pairs), <code>Error::Decode</code> for invalid input, <code>Error::Projection</code> carrying the <code>LossReport</code> when a projection would lose content.</li>
+        <li>WMF is not in the <code>Format</code> enum: the hub treats WMF as detect-only.</li>
+        <li>Raster → vector tracing is not provided yet and answers <code>Error::Unsupported</code>.</li>
+        <li>The Rust hub crate is 0.4.3; the Python and TypeScript hub bindings and the WASM package are in progress and not published yet.</li>
+      </ul>
+    </section>
+
+    <nav class="ia-actions" aria-label="Rust quickstart links">
+      <a class="ia-btn ia-btn-primary" href="/developers/loss-report/">How the LossReport works</a>
+      <a class="ia-btn ia-btn-secondary" href="https://crates.io/crates/claricle" target="_blank" rel="noopener">claricle on crates.io</a>
+      <a class="ia-btn ia-btn-secondary" href="https://github.com/claricle/claricle-rs" target="_blank" rel="noopener">claricle-rs on GitHub</a>
+      <a class="ia-btn ia-btn-secondary" href="/guide/engines/">Guide: Engines</a>
+    </nav>
+  </div>
+</BaseLayout>
+
+<style>
+  .install-note {
+    margin-top: 0.75rem;
+  }
+</style>

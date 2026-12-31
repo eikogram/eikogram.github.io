@@ -1,5 +1,7 @@
 ---
 import Logo from './Logo.astro';
+import { FOOTER_GROUPS } from '../data/ia';
+
 const year = new Date().getFullYear();
 ---
 
@@ -10,22 +12,30 @@ const year = new Date().getFullYear();
       <Logo size={26} />
       <span>eikogram</span>
     </div>
-    <nav class="footer-links" aria-label="Footer">
-      <a href="/projects/">Projects</a>
-      <a href="/guide/">Guide</a>
-      <a href="/about">About</a>
-      <a href="/blog/">Blog</a>
-      <a href="/receipts/">Receipts</a>
-      <a href="/measurements/">Measurements</a>
-      <a href="/privacy/">Privacy</a>
-      <a href="/terms/">Terms</a>
-      <a href="https://github.com/eikogram" rel="noopener" target="_blank">eikogram on GitHub</a>
-      <a href="https://github.com/claricle" rel="noopener" target="_blank">claricle suite</a>
-      <a href="https://www.eikopixel.org/" rel="noopener" target="_blank">eikopixel.org</a>
-    </nav>
+    <div class="footer-groups">
+      {FOOTER_GROUPS.map((group) => (
+        <nav class="footer-group" aria-label={group.title}>
+          <p class="footer-heading">{group.title}</p>
+          <ul>
+            {group.links.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  rel={link.external ? 'noopener' : undefined}
+                  target={link.external ? '_blank' : undefined}
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))}
+    </div>
     <p class="footer-meta">
-      The internal vector image model &mdash; one model per format, transformers
-      between models. The format families live in the
+      The model-native conversion and conformance hub &mdash; three typed
+      super-models, a LossReport on every conversion, and embedded conformance
+      lenses. The format families live in the
       <a href="https://github.com/eikogram" rel="noopener" target="_blank">eikogram</a>,
       <a href="https://github.com/eikopixel" rel="noopener" target="_blank">eikopixel</a>,
       <a href="https://github.com/eikomatrix" rel="noopener" target="_blank">eikomatrix</a>
@@ -75,18 +85,34 @@ const year = new Date().getFullYear();
     gap: 0.5rem;
     font-weight: 650;
   }
-  .footer-links {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 1.25rem;
-    font-size: 0.92rem;
-    justify-content: end;
+  .footer-groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 1.5rem 2rem;
   }
-  .footer-links a {
+  .footer-heading {
+    margin: 0 0 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-ink-brand);
+  }
+  .footer-group ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.9rem;
+  }
+  .footer-group a {
     color: var(--color-ink-muted);
   }
-  .footer-links a:hover {
+  .footer-group a:hover {
     color: var(--color-ink);
+    text-decoration: underline;
   }
   .footer-meta {
     grid-column: 1 / -1;
@@ -102,9 +128,6 @@ const year = new Date().getFullYear();
   @media (max-width: 720px) {
     .footer-inner {
       grid-template-columns: 1fr;
-    }
-    .footer-links {
-      justify-content: start;
     }
   }
 </style>

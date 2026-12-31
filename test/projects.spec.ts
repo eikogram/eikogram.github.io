@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { PROJECTS, ROLE_META, ROLE_ORDER, presentRoles, byRole } from '../src/data/projects';
+import { PROJECTS, ROLE_META, ROLE_ORDER, presentRoles, byRole, type Format } from '../src/data/projects';
+import { ALL_FORMATS, PACKAGES } from '../src/data/formats';
 
 describe('project register', () => {
   it('has unique ids and names', () => {
@@ -94,5 +95,43 @@ describe('project register', () => {
   it('presentRoles covers exactly the roles that have projects', () => {
     const present = presentRoles().map((r) => r.role);
     expect(present).toEqual(ROLE_ORDER);
+  });
+});
+
+describe('format register alignment', () => {
+  it('names a register project for every published RubyGems and crates.io package', () => {
+    for (const pkg of Object.values(PACKAGES)) {
+      if (pkg.ecosystem === 'PyPI') continue;
+      expect(
+        PROJECTS.some((p) => p.name === pkg.name),
+        `${pkg.name} is stated as published but is not in the project register`
+      ).toBe(true);
+    }
+  });
+
+  it('backs every format page with a register syntax provider', () => {
+    const syntaxes: Partial<Record<string, Format[]>> = {
+      svg: ['SVG'],
+      emf: ['EMF', 'EMF+', 'WMF'],
+      cgm: ['CGM'],
+      pdf: ['PDF'],
+      ps: ['PostScript', 'EPS'],
+      png: ['PNG', 'APNG', 'MNG', 'JNG'],
+      qr: ['QR'],
+      wmf: ['WMF'],
+    };
+    for (const slug of ALL_FORMATS) {
+      const expected = syntaxes[slug];
+      // DIB is a hub format carried by the Rust hub and the eikopixel raster
+      // family; the project register's syntax vocabulary does not list it.
+      if (!expected) {
+        expect(slug).toBe('dib');
+        continue;
+      }
+      expect(
+        PROJECTS.some((p) => p.syntaxes.some((s) => expected.includes(s))),
+        `${slug} has no register syntax provider`
+      ).toBe(true);
+    }
   });
 });

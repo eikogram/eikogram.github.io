@@ -1,0 +1,259 @@
+---
+import BaseLayout from '../../components/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import SubNav from '../../components/SubNav.astro';
+import {
+  ALL_FORMATS,
+  CAPABILITY_LABELS,
+  CAPABILITY_ORDER,
+  CONVERSION_MATRIX,
+  FORMATS,
+  MODELS,
+  formatHref,
+  getFormat,
+  isRaster,
+  packageRef,
+  profilesFor,
+  type FormatSlug,
+} from '../../data/formats';
+import { webPageLd, breadcrumbLd } from '../../data/seo';
+
+export function getStaticPaths() {
+  return ALL_FORMATS.map((slug) => ({ params: { slug } }));
+}
+
+const slug = Astro.params.slug as FormatSlug;
+const entry = getFormat(slug);
+const model = entry.model ? MODELS[entry.model] : null;
+const targets = CONVERSION_MATRIX[slug].map((target) => getFormat(target));
+const profiles = profilesFor(slug);
+const packages = entry.packages.map(packageRef);
+
+const subnav = [
+  { href: '/formats/', label: 'Overview' },
+  ...ALL_FORMATS.map((item) => ({ href: formatHref(item), label: FORMATS[item].name })),
+];
+
+const title = `${entry.name} — ${entry.longName} — eikogram`;
+const description = `${entry.summary} Detect, inspect, conform and convert ${entry.name} with the eikogram hub and embedded conformance lenses.`;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  jsonLd={[
+    webPageLd({
+      path: formatHref(slug),
+      name: `${entry.name} — ${entry.longName}`,
+      description,
+      type: 'TechArticle',
+    }),
+    breadcrumbLd([
+      { name: 'Formats', path: '/formats/' },
+      { name: entry.name, path: formatHref(slug) },
+    ]),
+  ]}
+>
+  <div class="ia-container">
+    <Breadcrumbs items={[{ label: 'Formats', href: '/formats/' }, { label: entry.name }]} />
+
+    <header class="ia-head">
+      <p class="eyebrow">{entry.family}{model ? ` · ${model.name}` : ' · detect-only'}</p>
+      <h1>{entry.name} <span class="long-name">{entry.longName}</span></h1>
+      <p class="ia-lede">{entry.summary}</p>
+    </header>
+
+    <SubNav label="Formats" items={subnav} />
+
+    <section class="ia-section" aria-labelledby="capabilities-heading">
+      <header class="ia-section-head">
+        <h2 id="capabilities-heading">Capabilities</h2>
+        <p>
+          What the program provides for {entry.name} across the hub CLI, the
+          format model and the embedded lens. A capability marked “no” answers
+          unsupported rather than a fake pass.
+        </p>
+      </header>
+      <div class="ia-cap-grid">
+        {CAPABILITY_ORDER.map((key) => (
+          <div class="ia-cap">
+            <div class="ia-cap-head">
+              <h3>{CAPABILITY_LABELS[key]}</h3>
+              <span class:list={['ia-badge', entry.capabilities[key] ? 'ia-badge-yes' : 'ia-badge-no']}>
+                {entry.capabilities[key] ? 'yes' : 'no'}
+              </span>
+            </div>
+            {entry.capabilityNotes?.[key] && <p>{entry.capabilityNotes[key]}</p>}
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="ia-section" aria-labelledby="profiles-heading">
+      <header class="ia-section-head">
+        <h2 id="profiles-heading">Conformance profiles</h2>
+        <p>{entry.profileSummary}</p>
+      </header>
+      {profiles.length > 0 ? (
+        <div class="ia-table-wrap" role="region" aria-label={`${entry.name} conformance profiles`} tabindex="0">
+          <table class="ia-table">
+            <caption class="sr-only">Conformance profiles defined for {entry.name}, with the rule set they check.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Profile</th>
+                <th scope="col">What it checks</th>
+                <th scope="col">Specification</th>
+              </tr>
+            </thead>
+            <tbody>
+              {profiles.map((profile) => (
+                <tr>
+                  <th scope="row"><code>{profile.profile}</code></th>
+                  <td>{profile.description ?? '—'}</td>
+                  <td>
+                    {profile.specification ? (
+                      <a class="ia-link" href={profile.specification} target="_blank" rel="noopener">Specification</a>
+                    ) : (
+                      '—'
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p class="ia-callout">
+          No conformance lens is registered for {entry.name}. The hub answers
+          unsupported for conform rather than returning a passing verdict, and
+          the formats with embedded lenses are listed on the
+          <a class="ia-link" href="/trust/#conformance">trust page</a>.
+        </p>
+      )}
+      {profiles.length > 0 && (
+        <p class="ia-note profiles-note">
+          Profile counts and descriptions are read from the published
+          <a class="ia-link" href="/measurements/">measurements</a> data; the
+          lens returning the diagnostics is described on the
+          <a class="ia-link" href="/trust/#conformance">trust page</a>.
+        </p>
+      )}
+    </section>
+
+    <section class="ia-section" aria-labelledby="conversion-heading">
+      <header class="ia-section-head">
+        <h2 id="conversion-heading">Conversion targets</h2>
+        {targets.length > 0 ? (
+          <p>
+            {entry.name} converts to {targets.length}
+            {targets.length === 1 ? ' target' : ' targets'} in the hub matrix:
+          </p>
+        ) : (
+          <p>
+            {entry.name} has no hub conversion targets. It is detect-only: the
+            hub identifies {entry.name} input and wires no conversion from or
+            to it.
+          </p>
+        )}
+      </header>
+      {targets.length > 0 && (
+        <ul class="ia-chips" aria-label={`${entry.name} conversion targets`}>
+          {targets.map((target) => (
+            <li><a class="ia-chip" href={formatHref(target.slug)}>{target.name}</a></li>
+          ))}
+        </ul>
+      )}
+      {entry.withoutNativeHub.length > 0 && (
+        <p class="ia-note conversion-note">
+          <strong>Without the native hub library</strong> (Ruby handlers in
+          claricle 0.3.8): {entry.withoutNativeHub.map((target, index) => (
+            <>{index > 0 ? ', ' : ''}<a class="ia-link" href={formatHref(target)}>{getFormat(target).name}</a></>
+          ))}{entry.withoutNativeNote ? `. ${entry.withoutNativeNote}` : '.'}
+        </p>
+      )}
+      {targets.length > 0 && entry.withoutNativeHub.length === 0 && (
+        <p class="ia-note conversion-note">
+          Conversions for {entry.name} run through the native hub library
+          (<code>claricle-ffi</code>, shipped in the eikogram-svg platform gems).
+        </p>
+      )}
+      {isRaster(slug) && (
+        <p class="ia-note conversion-note">
+          Raster → vector tracing is not provided yet: {entry.name} has no
+          conversion to a vector target.
+        </p>
+      )}
+      {slug !== 'wmf' && (
+        <p class="ia-note conversion-note">
+          Inbound conversions to {entry.name} come from the sources whose row
+          lists it; see the <a class="ia-link" href="/formats/#matrix">full matrix</a>.
+        </p>
+      )}
+    </section>
+
+    <section class="ia-section" aria-labelledby="status-heading">
+      <header class="ia-section-head">
+        <h2 id="status-heading">Status</h2>
+        <p>{entry.statusNote}</p>
+      </header>
+      <div class="ia-grid ia-grid-2">
+        <div class="ia-card">
+          <h3>Published packages</h3>
+          <ul class="package-list">
+            {packages.map((pkg) => (
+              <li>
+                {pkg.url ? (
+                  <a class="ia-link" href={pkg.url} target="_blank" rel="noopener">{pkg.name}</a>
+                ) : (
+                  <span>{pkg.name}</span>
+                )}
+                {' '}<code>{pkg.version}</code>
+                <span class="ia-note"> · {pkg.ecosystem}{pkg.note ? ` · ${pkg.note}` : ''}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="ia-card">
+          <h3>Boundaries</h3>
+          <ul class="boundary-list">
+            {entry.boundaries.map((boundary) => <li>{boundary}</li>)}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <nav class="ia-actions" aria-label="Format page links">
+      <a class="ia-btn ia-btn-primary" href="/formats/#matrix">Back to the matrix</a>
+      <a class="ia-btn ia-btn-secondary" href="/developers/">Developer quickstart</a>
+      <a class="ia-btn ia-btn-secondary" href="/trust/">Trust and evidence</a>
+    </nav>
+  </div>
+</BaseLayout>
+
+<style>
+  .long-name {
+    display: block;
+    margin-top: 0.45rem;
+    font-size: clamp(0.95rem, 2vw, 1.15rem);
+    font-weight: 450;
+    letter-spacing: 0;
+    color: var(--color-ink-muted);
+  }
+  .profiles-note,
+  .conversion-note {
+    margin-top: 0.9rem;
+  }
+  .package-list,
+  .boundary-list {
+    margin: 0;
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.45rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  .package-list code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+  }
+</style>

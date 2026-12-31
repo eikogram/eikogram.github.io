@@ -1,0 +1,74 @@
+---
+/**
+ * DeveloperQuickstart — the published-package quickstarts, rendered from
+ * `src/data/developers.ts`. Only runtimes whose packages are published appear
+ * here; in-progress runtimes live on the developer pages beside the roadmap.
+ */
+import { QUICKSTARTS, type Quickstart } from '../data/developers';
+
+interface Props {
+  ids?: Quickstart['id'][];
+}
+
+const { ids } = Astro.props;
+const entries = ids ? QUICKSTARTS.filter((entry) => ids.includes(entry.id)) : QUICKSTARTS;
+---
+
+<div class="ia-grid ia-grid-2 qs-grid">
+  {entries.map((entry) => (
+    <article class="ia-card qs-card" id={`quickstart-${entry.id}`}>
+      <header class="qs-head">
+        <h3>{entry.name}</h3>
+        <span class="ia-badge ia-badge-yes">{entry.version}</span>
+      </header>
+      <p class="qs-runtime">{entry.runtime} &middot; <code>{entry.packageName}</code></p>
+      <pre class="ia-install"><code>{entry.install}</code></pre>
+      <pre class="ia-code"><code class={`lang-${entry.language}`}>{entry.code}</code></pre>
+      <p class="ia-note">{entry.note}</p>
+      <div class="qs-links">
+        {entry.links.map((link) => (
+          <a
+            href={link.href}
+            target={link.external ? '_blank' : undefined}
+            rel={link.external ? 'noopener' : undefined}
+          >
+            {link.label}
+          </a>
+        ))}
+      </div>
+    </article>
+  ))}
+</div>
+
+<style>
+  .qs-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .qs-runtime {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--color-ink-muted);
+  }
+  .qs-runtime code {
+    font-family: var(--font-mono);
+  }
+  .qs-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: auto;
+    padding-top: 0.3rem;
+    font-size: 0.85rem;
+  }
+  .qs-links a {
+    color: var(--color-ink-muted);
+    border-bottom: 1px solid transparent;
+  }
+  .qs-links a:hover {
+    color: var(--color-ink-brand);
+    border-bottom-color: var(--color-ink-brand);
+  }
+</style>

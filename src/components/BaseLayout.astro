@@ -1,5 +1,6 @@
 ---
 import '../styles/brand.css';
+import '../styles/ia.css';
 import Nav from './Nav.astro';
 import Footer from './Footer.astro';
 
@@ -8,16 +9,20 @@ interface Props {
   description?: string;
   /** Error pages carry no canonical and stay out of the index. */
   noindex?: boolean;
+  /** Page-level JSON-LD blocks emitted after the Organization block. */
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 const {
-  title = 'eikogram — the internal vector image model',
+  title = 'eikogram — the model-native conversion and conformance hub',
   description =
-    'eikogram is the format-neutral vector drawing super-model: one model per format, transformers strictly between models. SVG is one serialization among several.',
+    'eikogram converts SVG, PDF, EMF, CGM, PostScript, PNG, DIB and QR through three typed super-models, returns a LossReport on every conversion, and checks conformance with embedded lenses. No GPL, no Ghostscript.',
   noindex = false,
+  jsonLd = [],
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const ldBlocks = Array.isArray(jsonLd) ? jsonLd : [jsonLd];
 ---
 
 <!doctype html>
@@ -64,9 +69,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       name: 'eikogram',
       url: Astro.site?.toString(),
       logo: Astro.site ? new URL('/favicon.svg', Astro.site).toString() : undefined,
-      description: 'The internal vector image model: one model per format, transformers between models, runtimes across platforms.',
+      description: 'The model-native conversion and conformance hub: three typed super-models, a LossReport on every conversion, embedded conformance lenses, and a permissive Rust and Ruby stack.',
       parentOrganization: { '@type': 'Organization', name: 'Ribose Inc.', url: 'https://www.ribose.com/' },
     })} />
+    {ldBlocks.map((block) => (
+      <script type="application/ld+json" set:html={JSON.stringify(block)} />
+    ))}
   </head>
   <body>
     <a href="#main" class="skip-link">Skip to content</a>
