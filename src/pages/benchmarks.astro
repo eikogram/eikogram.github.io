@@ -1,0 +1,539 @@
+---
+import BaseLayout from '../components/BaseLayout.astro';
+import { webPageLd, breadcrumbLd } from '../data/seo';
+import {
+  BENCHMARKS,
+  BENCHMARK_CASE_NAMES,
+  caseRows,
+  fastestRow,
+  formatBytes,
+  formatMs,
+  measuredRowCount,
+  measuredToolCount,
+  shortSha,
+  toolFor,
+  triState,
+} from '../data/benchmarks';
+
+const DESCRIPTION =
+  'Reproducible comparative benchmarks of the eikogram claricle hub against installed incumbent tools — resvg, rsvg-convert, ImageMagick, Ghostscript, MuPDF, Poppler, Inkscape and potrace — with the measured environment, tool versions, medians, output digests, determinism, structural checks, honest caveats and the command that reproduces them.';
+
+const environment = BENCHMARKS.environment;
+const tools = BENCHMARKS.tools;
+const claricleVersion = tools.find((tool) => tool.id === 'claricle')?.version ?? '0.3.9';
+const reproCommands = ['npm ci', BENCHMARKS.methodology.reproduce].join('\n');
+const methodology = BENCHMARKS.methodology;
+const okRows = measuredRowCount();
+const okTools = measuredToolCount();
+---
+
+<BaseLayout
+  title="Benchmarks — eikogram"
+  description={DESCRIPTION}
+  jsonLd={[
+    webPageLd({ path: '/benchmarks/', name: 'Benchmarks', description: DESCRIPTION, type: 'WebPage' }),
+    breadcrumbLd([{ name: 'Benchmarks', path: '/benchmarks/' }]),
+  ]}
+>
+  <div class="ia-container">
+    <header class="ia-head">
+      <p class="eyebrow">Benchmarks</p>
+      <h1>Measured on a real machine, reproducible</h1>
+      <p class="ia-lede">
+        This page publishes a dated, reproducible comparison of the eikogram
+        claricle hub with incumbent command-line tools installed on the same
+        host. Every number below is read from the machine-generated
+        <code>benchmarks.json</code> that the harness writes; no figure is typed
+        by hand, and cases that were not measured are stated as such.
+      </p>
+    </header>
+
+    <nav class="ia-subnav" aria-label="Benchmark sections">
+      <a href="#environment">Environment and tools</a>
+      <a href="#results">Results by case</a>
+      <a href="#methodology">Methodology</a>
+      <a href="#not-measured">Not measured</a>
+      <a href="#caveats">Caveats</a>
+    </nav>
+
+    <section class="ia-section" id="environment" aria-labelledby="environment-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">Environment</p>
+        <h2 id="environment-heading">The host, the tools and their versions</h2>
+        <p>
+          The harness ran on {environment.os} ({environment.kernel},
+          {' '}{environment.arch}, {environment.cpu}, {environment.cpu_count} cores) on
+          {' '}{BENCHMARKS.measured_on}, with Node {environment.node} and
+          {' '}{environment.ruby}. The load average was
+          {' '}{environment.load_average_start.join(', ')} at the start of the run and
+          {' '}{environment.load_average_end.join(', ')} at the end; the caveats
+          below explain what that means for the timings.
+        </p>
+      </header>
+
+      <dl class="bench-environment">
+        <div><dt>Measured on</dt><dd>{BENCHMARKS.measured_on}</dd></div>
+        <div><dt>Operating system</dt><dd>{environment.os}</dd></div>
+        <div><dt>Kernel</dt><dd>{environment.kernel}</dd></div>
+        <div><dt>Architecture</dt><dd>{environment.arch}</dd></div>
+        <div><dt>CPU</dt><dd>{environment.cpu}</dd></div>
+        <div><dt>CPU cores</dt><dd>{environment.cpu_count}</dd></div>
+        <div><dt>Node</dt><dd>{environment.node}</dd></div>
+        <div><dt>Ruby</dt><dd>{environment.ruby}</dd></div>
+        <div><dt>claricle native hub</dt><dd>{BENCHMARKS.claricle_native_available ? 'available' : 'unavailable'}</dd></div>
+        <div><dt>claricle require time</dt><dd>{formatMs(BENCHMARKS.claricle_require_ms)}</dd></div>
+        <div><dt>Load average (start)</dt><dd>{environment.load_average_start.join(' / ')}</dd></div>
+        <div><dt>Load average (end)</dt><dd>{environment.load_average_end.join(' / ')}</dd></div>
+      </dl>
+
+      <div class="ia-table-wrap" role="region" aria-label="Measured tools and versions" tabindex="0">
+        <table class="ia-table bench-tools-table">
+          <caption class="sr-only">
+            The tools measured in this run, whether each belongs to eikogram or
+            is an incumbent, the interface each was measured through, and the
+            measured version.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Tool</th>
+              <th scope="col">Kind</th>
+              <th scope="col">Interface measured</th>
+              <th scope="col">Version</th>
+            </tr>
+          </thead>
+          <tbody>
+            {tools.map((tool) => (
+              <tr>
+                <th scope="row">{tool.name}</th>
+                <td>
+                  <span class:list={['bench-kind', tool.kind === 'eikogram' ? 'bench-kind-ours' : 'bench-kind-incumbent']}>
+                    {tool.kind === 'eikogram' ? 'eikogram' : 'incumbent'}
+                  </span>
+                </td>
+                <td>{tool.lane}</td>
+                <td><code>{tool.version}</code></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="ia-note bench-note">
+        {okRows} measured rows across {okTools} tools and
+        {' '}{BENCHMARK_CASE_NAMES.length} cases succeeded; failed attempts are
+        kept in the results tables with the reason, not dropped.
+      </p>
+    </section>
+
+    <section class="ia-section" id="results" aria-labelledby="results-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">Results</p>
+        <h2 id="results-heading">Results by case</h2>
+        <p>
+          Each table lists every tool the harness attempted on the case, using
+          the same fixture for every tool. The median is the middle value of
+          {' '}{methodology.runs} timed runs into separate output files; the
+          fastest successful row in this run carries a marker. A failed attempt
+          keeps its row with an em dash for the unmeasured figures and the
+          tool's own error in the notes.
+        </p>
+      </header>
+
+      <div class="bench-cases">
+        {BENCHMARK_CASE_NAMES.map((name) => {
+          const rows = caseRows(name);
+          const first = rows[0];
+          const fastest = fastestRow(rows);
+          const note = BENCHMARKS.case_notes[name];
+          return (
+            <article class="bench-case" id={`case-${name}`}>
+              <header class="bench-case-head">
+                <div>
+                  <h3>
+                    {first.from.toUpperCase()} → {first.to.toUpperCase()}
+                    <span class="bench-case-id"><code>{name}</code></span>
+                  </h3>
+                  <p class="bench-fixture">
+                    Fixture <code>{first.input}</code>
+                  </p>
+                </div>
+                {fastest ? (
+                  <p class="bench-winner">
+                    Fastest in this run:{' '}
+                    <strong>{toolFor(fastest.tool)?.name ?? fastest.tool}</strong>{' '}
+                    at {formatMs(fastest.ms_median)}
+                  </p>
+                ) : null}
+              </header>
+              {note ? <p class="bench-case-note">{note}</p> : null}
+              <div class="ia-table-wrap" role="region" aria-label={`${name} results`} tabindex="0">
+                <table class="ia-table bench-table">
+                  <caption class="sr-only">
+                    Measured results for the {name} case: tool, version, median
+                    milliseconds, output bytes, SHA-256 prefix, byte
+                    determinism, structural check and notes.
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Tool</th>
+                      <th scope="col">Median</th>
+                      <th scope="col">Output</th>
+                      <th scope="col">SHA-256</th>
+                      <th scope="col">Deterministic</th>
+                      <th scope="col">Valid</th>
+                      <th scope="col">Notes</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((row) => {
+                      const tool = toolFor(row.tool);
+                      const isFastest = fastest === row;
+                      return (
+                        <tr
+                          class:list={[
+                            'bench-row',
+                            { 'bench-row-fastest': isFastest, 'bench-row-failed': !row.ok },
+                          ]}
+                        >
+                          <th scope="row">
+                            <span class="bench-tool-name">
+                              {tool?.name ?? row.tool}
+                              {isFastest ? <span class="bench-tag">fastest in this run</span> : null}
+                              {!row.ok ? <span class="bench-tag bench-tag-failed">failed</span> : null}
+                            </span>
+                            <p class="cell-detail"><code>{row.tool_version}</code></p>
+                            <p class="cell-detail">{row.command}</p>
+                          </th>
+                          <td class="bench-figure">
+                            {formatMs(row.ms_median)}
+                            {row.ms_samples.length > 0 ? (
+                              <p class="cell-detail">
+                                runs: {row.ms_samples.map((ms) => formatMs(ms)).join(' · ')}
+                              </p>
+                            ) : null}
+                          </td>
+                          <td class="bench-figure">
+                            {formatBytes(row.bytes)}
+                            {row.lossiness ? (
+                              <p class="cell-detail">lossiness: {row.lossiness}</p>
+                            ) : null}
+                          </td>
+                          <td>
+                            {row.sha256 ? (
+                              <code title={row.sha256}>{shortSha(row.sha256)}</code>
+                            ) : (
+                              '—'
+                            )}
+                          </td>
+                          <td>{triState(row.deterministic)}</td>
+                          <td>{triState(row.valid)}</td>
+                          <td class="bench-notes">{row.notes}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+
+    <section class="ia-section" id="methodology" aria-labelledby="methodology-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">Methodology</p>
+        <h2 id="methodology-heading">How the numbers are produced</h2>
+      </header>
+      <div class="ia-prose">
+        <p>
+          The suite is a small fixed list of conversion and rasterisation cases
+          defined in <code>benchmarks/run.mjs</code>, each with one fixture
+          committed under <code>benchmarks/fixtures/</code>. The fixtures are
+          the cross-format test inputs of the claricle suite together with two
+          generated inputs: a 320×240 SVG drawing and a monochrome PBM bitmap
+          for the tracing case. The harness reads the tool and case definitions
+          from the script, runs every listed tool on the same fixture, and
+          writes <code>src/data/benchmarks.json</code>.
+        </p>
+        <p>
+          {methodology.timing}
+        </p>
+        <p>
+          {methodology.determinism}
+        </p>
+        <p>
+          {methodology.validity}
+        </p>
+        <p>
+          {methodology.load}
+        </p>
+        <p>
+          The claricle rows use the published Ruby gem
+          {' '}<code>claricle</code> {claricleVersion}
+          through <code>benchmarks/claricle_runner.rb</code>, which loads the gem
+          once and times <code>Claricle::Image#convert</code> together with the
+          input read and output write. Incumbent rows measure the full CLI
+          invocation with each tool's default settings; no tool-specific tuning
+          was applied beyond the command lines recorded in each row.
+        </p>
+      </div>
+      <h3 class="bench-subhead">Reproduce this run</h3>
+      <p class="bench-repro-note">
+        On a host with Node 22.12 or later, Ruby 3.3 or later, the
+        {' '}<code>claricle</code> {claricleVersion} gem
+        installed (<code>gem install claricle -v {claricleVersion}</code>)
+        and the incumbent tools on <code>PATH</code>, run:
+      </p>
+      <pre class="ia-code bench-repro"><code>{reproCommands}</code></pre>
+      <p class="bench-repro-note">
+        The harness writes <code>src/data/benchmarks.json</code>; the page
+        renders that file as it stands. A figure changes when the harness runs
+        again, not when this page is edited.
+      </p>
+    </section>
+
+    <section class="ia-section" id="not-measured" aria-labelledby="not-measured-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">Boundaries</p>
+        <h2 id="not-measured-heading">What was not measured</h2>
+        <p>
+          A tool that is absent, has no command-line interface, or cannot
+          perform a case is recorded here or as a failed row with the reason.
+          No performance figure is invented for a tool that did not run.
+        </p>
+      </header>
+      <div class="ia-table-wrap" role="region" aria-label="Tools not measured" tabindex="0">
+        <table class="ia-table bench-notmeasured">
+          <caption class="sr-only">
+            Tools not measured in this run and the reason each was not measured.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Tool</th>
+              <th scope="col">Reason not measured</th>
+            </tr>
+          </thead>
+          <tbody>
+            {BENCHMARKS.not_measured.map((entry) => (
+              <tr>
+                <th scope="row"><code>{entry.tool}</code></th>
+                <td>{entry.reason}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="ia-prose bench-boundaries">
+        <p>
+          Ghostscript 10.07.0 on this host has no SVG output device, so its
+          row in the EPS to SVG case records the failed attempt and its EPS to
+          PNG row records the rendering it does perform. ImageMagick on this
+          host has neither an EMF decoder nor a CGM decoder, which its EMF and
+          CGM rows record. claricle does not provide raster to vector tracing
+          and does not accept the PBM fixture, which the PBM to SVG case shows
+          beside potrace's measured row.
+        </p>
+      </div>
+    </section>
+
+    <section class="ia-section" id="caveats" aria-labelledby="caveats-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">Caveats</p>
+        <h2 id="caveats-heading">What these numbers do not say</h2>
+      </header>
+      <ul class="ia-status-list">
+        <li>
+          The measurements come from one dated run on one host under the load
+          average recorded above. Absolute times include scheduling noise from
+          a shared machine, and the figures are not a controlled hardware
+          comparison; re-running <code>node benchmarks/run.mjs</code> on an
+          idle host is the way to compare on another machine.
+        </li>
+        <li>
+          Incumbent rows include process start and exit, while claricle rows
+          time the Ruby library call in process with the gem loaded once. The
+          claricle CLI process cost therefore does not appear in its median;
+          the recorded require time appears in the environment table for
+          transparency.
+        </li>
+        <li>
+          Tools use their own defaults for resolution, colour handling and
+          output dialect, so output byte sizes and digests describe the
+          produced files, not pixel-identical renderings. The structural check
+          confirms only the target format's signature or root element; it is
+          not a pixel-difference fidelity score.
+        </li>
+        <li>
+          On this host ImageMagick's SVG coder invokes Inkscape, so the
+          ImageMagick and Inkscape rows of the SVG to PNG case are not
+          independent implementations.
+        </li>
+        <li>
+          A faster row is not a claim that one tool replaces another. The
+          comparison keeps the boundaries stated on the
+          {' '}<a class="ia-link" href="/compare/">compare page</a>: a dedicated
+          renderer, editor, interpreter or tracer remains the right tool for
+          the job it is built for, and claricle's advantages are the typed
+          model, the LossReport and the embedded conformance lenses.
+        </li>
+      </ul>
+      <div class="ia-actions bench-actions">
+        <a class="ia-btn ia-btn-primary" href="/compare/">Compare the approaches</a>
+        <a class="ia-btn ia-btn-secondary" href="/measurements/">Own-stack measurements</a>
+        <a class="ia-btn ia-btn-secondary" href="/trust/">Trust and evidence</a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .bench-environment {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 0.75rem 1.5rem;
+    margin: 0 0 1.5rem;
+    padding: 0;
+  }
+  .bench-environment dt {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-ink-muted);
+  }
+  .bench-environment dd {
+    margin: 0.15rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+  }
+  .bench-tools-table {
+    min-width: 720px;
+  }
+  .bench-kind {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+  .bench-kind-ours {
+    color: var(--color-ink-brand);
+    font-weight: 600;
+  }
+  .bench-kind-incumbent {
+    color: var(--color-ink-muted);
+  }
+  .bench-note {
+    margin-top: 1rem;
+  }
+  .bench-cases {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .bench-case {
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+    padding: 1.1rem 1.15rem 1.2rem;
+    background: var(--color-canvas);
+    scroll-margin-top: 5rem;
+  }
+  .bench-case-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .bench-case h3 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+  .bench-case-id {
+    margin-left: 0.55rem;
+    font-weight: 400;
+    font-size: 0.85rem;
+    color: var(--color-ink-muted);
+  }
+  .bench-fixture {
+    margin: 0.25rem 0 0;
+    font-size: 0.82rem;
+    color: var(--color-ink-muted);
+  }
+  .bench-winner {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--color-ink-muted);
+  }
+  .bench-case-note {
+    margin: 0.6rem 0 0.9rem;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--color-ink-muted);
+    max-width: 78ch;
+  }
+  .bench-table {
+    min-width: 980px;
+  }
+  .bench-figure {
+    white-space: nowrap;
+  }
+  .bench-tool-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+  .bench-tag {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    padding: 0.1rem 0.4rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-ink-brand);
+    color: var(--color-ink-brand);
+    white-space: nowrap;
+  }
+  .bench-tag-failed {
+    border-color: #b42318;
+    color: #b42318;
+  }
+  .bench-row-fastest th,
+  .bench-row-fastest td {
+    background: color-mix(in srgb, var(--color-ink-brand) 5%, transparent);
+  }
+  .bench-row-failed td,
+  .bench-row-failed th {
+    color: var(--color-ink-muted);
+  }
+  .bench-notes {
+    max-width: 34ch;
+    font-size: 0.82rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+  .cell-detail {
+    margin: 0.25rem 0 0;
+    font-size: 0.76rem;
+    font-weight: 400;
+    color: var(--color-ink-muted);
+    overflow-wrap: anywhere;
+  }
+  .bench-subhead {
+    margin: 1.5rem 0 0.5rem;
+    font-size: 1rem;
+  }
+  .bench-repro-note {
+    margin: 0.5rem 0;
+    line-height: 1.65;
+    max-width: 78ch;
+    font-size: 0.92rem;
+    color: var(--color-ink-muted);
+  }
+  .bench-repro {
+    margin: 0.5rem 0 0;
+  }
+  .bench-boundaries {
+    margin-top: 1rem;
+  }
+  .bench-actions {
+    margin-top: 1.25rem;
+  }
+</style>

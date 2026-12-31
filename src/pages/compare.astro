@@ -1,9 +1,19 @@
 ---
 import BaseLayout from '../components/BaseLayout.astro';
 import { webPageLd, breadcrumbLd } from '../data/seo';
+import {
+  BENCHMARKS,
+  BENCHMARK_CASE_NAMES,
+  measuredRowCount,
+  measuredToolCount,
+} from '../data/benchmarks';
 
 const DESCRIPTION =
-  'An honest comparison of eikogram with ImageMagick, Ghostscript, fig2dev-rs, resvg, hayro/krilla, veraPDF and Arlington, and cloud converters: different scope, different guarantees, no fabricated benchmark numbers.';
+  'An honest comparison of eikogram with ImageMagick, Ghostscript, fig2dev-rs, resvg, hayro/krilla, veraPDF and Arlington, and cloud converters: different scope, different guarantees, and dated, reproducible benchmark results published for the cases that were measured.';
+
+const okRows = measuredRowCount();
+const okTools = measuredToolCount();
+const caseCount = BENCHMARK_CASE_NAMES.length;
 
 interface Comparison {
   name: string;
@@ -117,10 +127,13 @@ const DIFFERENTIATORS = [
       <p class="eyebrow">Compare</p>
       <h1>Different tools, different jobs</h1>
       <p class="ia-lede">
-        This page compares approach and guarantees, not speed. It states what
-        eikogram does differently from established tools and where each of
-        those tools is the better choice. No benchmark number is claimed
-        against another project.
+        This page compares approach and guarantees and states what eikogram
+        does differently from established tools and where each of those tools
+        is the better choice. Comparative speed and size figures are published
+        separately on the
+        <a class="ia-link" href="/benchmarks/">benchmarks page</a> from a dated,
+        reproducible harness run; this page does not turn them into a single
+        verdict.
       </p>
     </header>
 
@@ -198,13 +211,22 @@ const DIFFERENTIATORS = [
         <p>
           The <a class="ia-link" href="/receipts/">receipts page</a> publishes
           what each Rust engine parsed, rejected and round-tripped byte for
-          byte over its corpus. Neither page makes a comparative speed claim
-          about another project, and this page does not either: where a
-          comparative benchmark does not exist, no number is shown.
+          byte over its corpus. Neither of those pages compares against another
+          project.
         </p>
         <p>
-          Comparative benchmarks across engines and runtimes are a roadmap
-          workstream on the <a class="ia-link" href="/roadmap/#benchmarks">roadmap</a>.
+          Comparative measurements against incumbent tools installed on the
+          same host live on the
+          <a class="ia-link" href="/benchmarks/">benchmarks page</a>. That page
+          publishes {okRows} successful measured rows across {caseCount} cases
+          and {okTools} tools from the harness in <code>benchmarks/run.mjs</code>,
+          dated {BENCHMARKS.measured_on}, with the host environment, tool
+          versions, medians of {BENCHMARKS.methodology.runs} runs, output
+          digests, determinism and structural checks. Tools that were absent
+          or had no command-line tool are listed on that page as not measured,
+          and failed attempts keep their rows with the reason. The figures
+          describe that dated run on that host under the recorded load, and
+          they do not change the boundaries in the table above.
         </p>
       </div>
     </section>

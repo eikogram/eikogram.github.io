@@ -42,6 +42,13 @@ import {
   ROADMAP_STATUS_ORDER,
 } from '../src/data/roadmap';
 import { CONFORMANCE_SECTIONS } from '../src/data/measurements';
+import {
+  BENCHMARKS,
+  BENCHMARK_CASE_NAMES,
+  measuredRowCount,
+  measuredToolCount,
+  toolFor,
+} from '../src/data/benchmarks';
 
 const RETIRED_NAMES = [
   'eikogram-postsvg',
@@ -318,7 +325,7 @@ describe('navigation', () => {
 
   it('keeps the new sections in the primary navigation and the old routes in the footer', () => {
     const primary = PRIMARY_NAV.map((link) => link.href);
-    for (const href of ['/formats/', '/solutions/', '/developers/', '/trust/', '/compare/', '/roadmap/']) {
+    for (const href of ['/formats/', '/solutions/', '/developers/', '/trust/', '/compare/', '/benchmarks/', '/roadmap/']) {
       expect(primary).toContain(href);
     }
     const footer = FOOTER_GROUPS.flatMap((group) => group.links.map((link) => link.href));
@@ -327,6 +334,7 @@ describe('navigation', () => {
       '/blog/',
       '/projects/',
       '/measurements/',
+      '/benchmarks/',
       '/receipts/',
       '/privacy/',
       '/terms/',
@@ -379,6 +387,7 @@ describe('built information architecture', () => {
       '/guide/document-pipeline/',
       '/projects/',
       '/measurements/',
+      '/benchmarks/',
       '/receipts/',
       '/privacy/',
       '/terms/',
@@ -562,8 +571,9 @@ describe('built information architecture', () => {
     expect(text).toContain('eikopixel-png');
   });
 
-  it('renders the compare page with every named alternative and no fabricated benchmark numbers', () => {
-    const text = stripTags(readBuilt(outDir, '/compare/'));
+  it('renders the compare page with every named alternative and the measured benchmark pointer', () => {
+    const html = readBuilt(outDir, '/compare/');
+    const text = stripTags(html);
     for (const name of [
       'ImageMagick',
       'Ghostscript',
@@ -587,10 +597,57 @@ describe('built information architecture', () => {
     ]) {
       expect(text, `differentiator ${differentiator}`).toContain(differentiator);
     }
-    expect(text).toContain('No benchmark number is claimed');
+    expect(text).toContain('Comparative speed and size figures are published');
+    expect(text).toMatch(/\d+ successful measured rows/);
+    expect(text).toContain(`medians of ${BENCHMARKS.methodology.runs} runs`);
+    expect(html).toContain('href="/benchmarks/"');
     expect(text).toContain('What eikogram does not claim');
     // No comparative performance numbers are asserted in the comparison table.
     expect(text).not.toMatch(/\d+(\.\d+)?\s*(x|times)\s+(faster|slower)/i);
+  });
+
+  it('renders the benchmarks page with measured tables, methodology, caveats and the reproducible command', () => {
+    const html = readBuilt(outDir, '/benchmarks/');
+    const text = stripTags(html);
+    expect(text).toContain('Measured on a real machine, reproducible');
+    expect(text).toContain('Environment and tools');
+    expect(text).toContain('Results by case');
+    expect(text).toContain('Methodology');
+    expect(text).toContain('What was not measured');
+    expect(text).toContain('What these numbers do not say');
+    expect(text).toContain('node benchmarks/run.mjs');
+    expect(text).toContain('benchmarks/claricle_runner.rb');
+    expect(text).toContain(`${measuredRowCount()} measured rows`);
+    expect(text).toContain(`${measuredToolCount()} tools`);
+    expect(text).toContain('fastest in this run');
+    expect(text).toContain('SHA-256');
+    expect(text).toContain('Deterministic');
+    expect(text).not.toContain('NaN');
+    expect(text).not.toContain('undefined');
+    expect(html).toContain('href="/compare/"');
+    expect(html).toContain('href="/measurements/"');
+    expect(html).toMatch(/<a[^>]*href="\/benchmarks\/"[^>]*aria-current="page"[^>]*>\s*Benchmarks\s*<\/a>/);
+    for (const name of BENCHMARK_CASE_NAMES) {
+      const rows = BENCHMARKS.cases.filter((row) => row.name === name);
+      const first = rows[0];
+      expect(html, `benchmark case anchor ${name}`).toContain(`id="case-${name}"`);
+      expect(text, `benchmark case ${name}`).toContain(`${first.from.toUpperCase()} → ${first.to.toUpperCase()}`);
+      for (const row of rows) {
+        const toolName = toolFor(row.tool)?.name ?? row.tool;
+        expect(text, `${name} tool ${row.tool}`).toContain(toolName);
+        expect(text, `${name} version ${row.tool_version}`).toContain(row.tool_version);
+      }
+    }
+    for (const entry of BENCHMARKS.not_measured) {
+      expect(text, `not measured ${entry.tool}`).toContain(entry.tool);
+      expect(text, `not measured reason ${entry.tool}`).toContain(entry.reason);
+    }
+    for (const tool of ['claricle', 'resvg', 'rsvg-convert (librsvg)', 'ImageMagick (magick)', 'Inkscape', 'MuPDF (mutool draw)', 'Ghostscript (gs)', 'potrace']) {
+      expect(text, `benchmark tool ${tool}`).toContain(tool);
+    }
+    for (const caveat of ['load average', 'process start and exit', 'structural check', 'pixel-difference fidelity score']) {
+      expect(text, `benchmark caveat ${caveat}`).toContain(caveat);
+    }
   });
 
   it('renders the roadmap page with every workstream and its status label', () => {
@@ -620,6 +677,7 @@ describe('built information architecture', () => {
       '/developers/loss-report/',
       '/trust/',
       '/compare/',
+      '/benchmarks/',
       '/roadmap/',
     ];
     for (const route of routes) {
@@ -660,6 +718,7 @@ describe('built information architecture', () => {
       '/developers/loss-report/',
       '/trust/',
       '/compare/',
+      '/benchmarks/',
       '/roadmap/',
     ];
     const broken: string[] = [];
@@ -686,6 +745,7 @@ describe('built information architecture', () => {
       '/developers/loss-report/',
       '/trust/',
       '/compare/',
+      '/benchmarks/',
       '/roadmap/',
     ];
     // The home page embeds the register-driven featured-project grid, whose
