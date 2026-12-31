@@ -17,4 +17,8 @@ exclude = [
   # handshake fails until its Pages deployment exists); the register links
   # it as the planned home of the raster super-model.
   '^https://(www\.)?eikopixel\.org',
+  # ISO (OBP catalogue) and Adobe (PLRM PDFs) serve 403 to non-browser
+  # clients; the links stay in the pages, the checker skips them.
+  '^https?://(www\.)?iso\.org/',
+  '^https?://(www\.)?adobe\.com/',
 ]
