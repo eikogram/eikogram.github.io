@@ -69,7 +69,7 @@ export const SOLUTIONS: Solution[] = [
       },
       {
         title: 'CGM to SVG and PDF',
-        body: 'The hub converts CGM to fifteen targets — SVG, EMF, PDF, PS, PNG, DIB, JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL, HEIC and QR; cgm → pdf runs in pure Ruby and the remaining targets run through the Rust hub claricle 0.4.7. CGM inspect and conform are registered in the claricle 0.3.12 Ruby CLI.',
+        body: 'The hub converts CGM to fifteen targets — SVG, EMF, PDF, PS, PNG, DIB, JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL, HEIC and QR; cgm → pdf runs in pure Ruby and the remaining targets run through the Rust hub claricle 0.4.8. CGM inspect and conform are registered in the claricle 0.3.12 Ruby CLI.',
       },
       {
         title: 'EMF, SVG, PostScript and PDF conversions',
@@ -133,6 +133,9 @@ lens.valid # => true or false
     links: [
       { label: 'The document pipeline guide', href: '/guide/document-pipeline/' },
       { label: 'Verifiable conversion receipts guide', href: '/guide/conversion-receipts/' },
+      { label: 'WebCGM for S1000D/ATA guide', href: '/guide/webcgm-s1000d-ata/' },
+      { label: 'Metanorma and Asciidoctor figure pipeline', href: '/guide/metanorma-figure-pipeline/' },
+      { label: 'Migrating from Ghostscript', href: '/guide/migrating-from-ghostscript/' },
       { label: 'CGM format', href: '/formats/cgm/' },
       { label: 'SVG format', href: '/formats/svg/' },
       { label: 'Trust and conformance evidence', href: '/trust/#verifiable-receipts' },
@@ -180,13 +183,15 @@ lens.valid # => true or false
       language: 'sh',
       code: `claricle conform archival.pdf --profile pdf_a --level a4
 claricle conform archival.pdf --profile pdf_ua --json
-eikopixel-png check figure.png`,
+eikopixel validate figure.png --profile archive --json`,
       note: 'The measurements page shows the per-profile conformance coverage these lenses declare; the receipts page shows the corpus runs. The eikogram-pdf 0.8.19 lens adds the a2u, a3u, a4e and a4f PDF/A levels and the PDF/UA-2 and WTPDF profiles through Eikogram::Pdf.validate.',
     },
     links: [
       { label: 'Measurements', href: '/measurements/' },
       { label: 'Receipts', href: '/receipts/' },
       { label: 'Benchmarks', href: '/benchmarks/' },
+      { label: 'PDF/A-4, PDF/UA-2 and WTPDF guide', href: '/guide/pdf-a4-ua2-wtpdf/' },
+      { label: 'Clean-room, no-GPL conversion', href: '/guide/clean-room-no-gpl/' },
       { label: 'PDF format', href: '/formats/pdf/' },
       { label: 'PNG format', href: '/formats/png/' },
       { label: 'Trust', href: '/trust/' },
@@ -210,7 +215,7 @@ eikopixel-png check figure.png`,
       },
       {
         title: 'WTPDF and PDF/UA-2 in the Rust hub',
-        body: 'The Rust hub crate claricle 0.4.7 composes the folded PDF lens under the pdfua2 and wtpdf profiles, with structural as the default, returning the diagnostics-v1 report model shared with the Ruby gems.',
+        body: 'The Rust hub crate claricle 0.4.8 composes the folded PDF lens under the pdfua2 and wtpdf profiles, with structural as the default, returning the diagnostics-v1 report model shared with the Ruby gems.',
       },
       {
         title: 'veraPDF parity evidence',
@@ -228,7 +233,7 @@ eikopixel-png check figure.png`,
     formats: ['pdf', 'svg'],
     guarantees: [
       'PDF/UA-1, PDF/UA-2, WTPDF 1.0 wt1a/wt1r, PDF/UA-2-deep, PDF/UA-tagging-deep, tagged PDF and structure elements.',
-      'WTPDF and PDF/UA-2 profiles in the Rust hub (claricle 0.4.7).',
+      'WTPDF and PDF/UA-2 profiles in the Rust hub (claricle 0.4.8).',
       'veraPDF 1.30.2 parity: 180/180 verdicts agree across 12 flavours.',
       'Diagnostics-v1 with requirement identifiers and object paths.',
       'No fake pass for formats without a lens.',
@@ -276,6 +281,7 @@ wt1r.valid # => true or false`,
         'Table-regularity geometry, glyph-level font checks, marked-content/StructParent mapping and PDF/UA-2 FENote/TOCI details remain outside the embedded lens. A passing lens report is evidence at the pipeline boundary, not a claim that every requirement of ISO 14289-2 is checked.',
     },
     links: [
+      { label: 'PDF/A-4, PDF/UA-2 and WTPDF guide', href: '/guide/pdf-a4-ua2-wtpdf/' },
       { label: 'PDF format', href: '/formats/pdf/' },
       { label: 'Ruby quickstart', href: '/developers/ruby/' },
       { label: 'Rust quickstart', href: '/developers/rust/' },
@@ -336,6 +342,8 @@ claricle verify-receipt drawing.receipt.json --output drawing.pdf`,
       { label: 'PS format', href: '/formats/ps/' },
       { label: 'PDF format', href: '/formats/pdf/' },
       { label: 'How the LossReport works', href: '/developers/loss-report/' },
+      { label: 'Migrating from Ghostscript', href: '/guide/migrating-from-ghostscript/' },
+      { label: 'Migrating from ImageMagick', href: '/guide/migrating-from-imagemagick/' },
     ],
   },
   {
@@ -352,7 +360,7 @@ claricle verify-receipt drawing.receipt.json --output drawing.pdf`,
     provides: [
       {
         title: 'MCP server over stdio',
-        body: 'The claricle-mcp crate in claricle/claricle-rs is a Model Context Protocol server speaking newline-delimited JSON-RPC 2.0 over stdio. It exposes claricle_formats, claricle_supports, claricle_convert (base64 bytes with a faithful-or-loud LossReport) and claricle_conform (diagnostics-v1 report). Client configurations for Claude Code, Claude Desktop, Cursor and Codex are documented in claricle-mcp/README.md. It is a local binary built from the workspace, has no crates.io release and makes no network calls.',
+        body: 'The claricle-mcp crate in claricle/claricle-rs is a Model Context Protocol server speaking newline-delimited JSON-RPC 2.0 over stdio. It exposes five tools: claricle_formats, claricle_supports, claricle_convert (base64 bytes with a faithful-or-loud LossReport), claricle_conform (diagnostics-v1 report) and claricle_repair (deterministic SVG repair). Client configurations for Claude Code, Claude Desktop, Cursor and Codex are documented in claricle-mcp/README.md. It is a local binary built from the workspace, has no crates.io release and makes no network calls.',
       },
       {
         title: 'Deterministic SVG repair',
@@ -373,7 +381,7 @@ claricle verify-receipt drawing.receipt.json --output drawing.pdf`,
     ],
     formats: ['svg', 'pdf', 'png', 'cgm', 'emf', 'ps', 'qr', 'dib', 'jpeg', 'webp'],
     guarantees: [
-      'MCP server with four deterministic tools over stdio and no network access.',
+      'MCP server with five deterministic tools over stdio and no network access.',
       'Safe deterministic SVG repair, re-validated, with remediation hints on conformance issues.',
       'JSON diagnostics and typed exit codes (0/1/2/3/4).',
       'Deterministic conversion receipts with optional Ed25519 signatures, verified offline.',
@@ -387,10 +395,12 @@ claricle verify-receipt drawing.receipt.json --output drawing.pdf`,
 claricle repair draft.svg --output draft.fixed.svg --json
 claricle convert draft.fixed.svg --to pdf --output draft.pdf --receipt draft.receipt.json
 claricle verify-receipt draft.receipt.json --output draft.pdf`,
-      note: 'The MCP server exposes claricle_formats, claricle_supports, claricle_convert and claricle_conform over stdio; repair and verify-receipt run through the claricle 0.3.12 CLI and Ruby API. A receipt records bytes and lossiness, not a conformance verdict.',
+      note: 'The MCP server exposes claricle_formats, claricle_supports, claricle_convert, claricle_conform and claricle_repair over stdio; receipt writing and verify-receipt run through the claricle 0.3.12 CLI and Ruby API. A receipt records bytes and lossiness, not a conformance verdict.',
     },
     links: [
+      { label: '2027 AI-agent graphics pipelines', href: '/guide/ai-agent-graphics-pipelines/' },
       { label: 'MCP server quickstart', href: '/developers/mcp/' },
+      { label: 'Quickstarts and MCP clients', href: '/developers/quickstarts/' },
       { label: 'CLI quickstart', href: '/developers/cli/' },
       { label: 'Ruby quickstart', href: '/developers/ruby/' },
       { label: 'Verifiable conversion receipts guide', href: '/guide/conversion-receipts/' },
@@ -446,8 +456,10 @@ claricle verify-receipt draft.receipt.json --output draft.pdf`,
       note: 'The no_external_css profile disallows external CSS references; the trust page records the fuzzing, licence and provenance evidence.',
     },
     links: [
+      { label: 'Clean-room, no-GPL conversion', href: '/guide/clean-room-no-gpl/' },
       { label: 'Trust', href: '/trust/' },
       { label: 'Verifiable conversion receipts guide', href: '/guide/conversion-receipts/' },
+      { label: 'Migrating from ImageMagick', href: '/guide/migrating-from-imagemagick/' },
       { label: 'SVG format', href: '/formats/svg/' },
       { label: 'Compare', href: '/compare/' },
     ],

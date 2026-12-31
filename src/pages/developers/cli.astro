@@ -2,7 +2,7 @@
 import BaseLayout from '../../components/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import SubNav from '../../components/SubNav.astro';
-import { QUICKSTARTS } from '../../data/developers';
+import { QUICKSTARTS, DEVELOPER_SUBNAV } from '../../data/developers';
 import { webPageLd, breadcrumbLd } from '../../data/seo';
 
 const quickstart = QUICKSTARTS.find((entry) => entry.id === 'cli')!;
@@ -10,14 +10,7 @@ const quickstart = QUICKSTARTS.find((entry) => entry.id === 'cli')!;
 const DESCRIPTION =
   'CLI quickstart for claricle: formats, inspect, conform, deterministic SVG repair, convert and verify-receipt with typed exit codes and JSON output, from the claricle 0.3.12 gem.';
 
-const subnav = [
-  { href: '/developers/', label: 'Overview' },
-  { href: '/developers/rust/', label: 'Rust' },
-  { href: '/developers/ruby/', label: 'Ruby' },
-  { href: '/developers/cli/', label: 'CLI' },
-  { href: '/developers/mcp/', label: 'MCP' },
-  { href: '/developers/loss-report/', label: 'LossReport' },
-];
+const subnav = DEVELOPER_SUBNAV;
 ---
 
 <BaseLayout
@@ -58,7 +51,7 @@ const subnav = [
         library rebuilt from claricle 0.4.5, eikogram-emf 0.1.1 and
         eikogram-ps 0.1.6) WMF source conversions, raster → vector tracing and
         the Rust PostScript conform lens are available; the full 17-format,
-        256-pair matrix lives in the Rust hub crate claricle 0.4.7. Without the
+        256-pair matrix lives in the Rust hub crate claricle 0.4.8. Without the
         library the Ruby handlers cover SVG, EMF, EPS and PS conversions plus
         CGM → PDF and WMF inspect.
       </p>

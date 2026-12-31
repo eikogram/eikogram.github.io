@@ -1,0 +1,321 @@
+---
+import BaseLayout from '../../components/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import SubNav from '../../components/SubNav.astro';
+import { DEVELOPER_SUBNAV } from '../../data/developers';
+import { webPageLd, breadcrumbLd } from '../../data/seo';
+
+const DESCRIPTION =
+  'Integration quickstarts for the eikogram hub: registry install commands for RubyGems, crates.io, PyPI and the pending claricle-wasm npm package, the validation CLIs, and MCP client configuration snippets for Claude Code, Claude Desktop, Cursor and Codex with the five claricle-mcp tools.';
+
+const BUILD_MCP = `cargo build -p claricle-mcp --release
+cargo test -p claricle-mcp
+target/release/claricle-mcp --version
+target/release/claricle-mcp          # serves MCP over stdio; no arguments needed`;
+
+const CLAUDE_COMMAND = 'claude mcp add claricle -- /absolute/path/to/claricle-mcp';
+
+const CLIENT_CONFIG = `{
+  "mcpServers": {
+    "claricle": {
+      "command": "/absolute/path/to/claricle-mcp",
+      "args": []
+    }
+  }
+}`;
+
+const CODEX_CONFIG = `[mcp_servers.claricle]
+command = "/absolute/path/to/claricle-mcp"
+args = []`;
+
+const RUBYGEMS = `gem install claricle          # 0.3.12 — hub, CLI, receipts, repair
+gem install eikogram-svg      # 0.14.10 — SVG model, lens, PNG/PDF output
+gem install eikogram-emf      # 0.2.7 — WMF/EMF/EMF+ model and lens
+gem install eikogram-cgm      # 0.1.4 — CGM model and WebCGM 2.1 lens
+gem install eikogram-pdf      # 0.8.19 — PDF model and conformance lens
+gem install eikogram-ps       # 0.2.9 — PostScript/EPS model and lens
+gem install eikopixel-png     # 0.2.3 — PNG chunk lens
+gem install eikogram          # 0.1.4 — the eikogram validation CLI
+gem install eikopixel         # 0.1.2 — the eikopixel validate CLI
+gem install eikomatrix        # 0.1.2 — the eikomatrix validate CLI`;
+
+const CRATES = `cargo add claricle              # 0.4.8 — Rust hub crate
+cargo add claricle-ffi          # 0.1.0 — C ABI hub library
+cargo add eikogram-svg          # 0.2.2 — SVG model and VIM
+cargo add eikogram-emf          # 0.1.1 — WMF/EMF/EMF+ model
+cargo add eikogram-cgm          # 0.1.2 — CGM model and WebCGM lens
+cargo add eikogram-pdf          # 0.1.2 — PDF model and conformance lens
+cargo add eikogram-ps           # 0.1.6 — PostScript model and lens
+cargo add eikopixel             # 0.2.0 — Pixel Surface super-model
+cargo add eikopixel-dib         # 0.1.1 — DIB model
+cargo add eikopixel-png         # 0.2.2 — PNG chunk model and lens
+# The eight raster codec crates, all 0.1.0:
+cargo add eikopixel-jpeg eikopixel-webp eikopixel-tiff eikopixel-gif \\
+          eikopixel-bmp eikopixel-avif eikopixel-jxl eikopixel-heic`;
+
+const NPM = `# claricle-wasm 0.1.0 is built in the claricle-rs workspace, but it is NOT
+# yet published on npm: publication is pending the owner's 2FA. Once it is
+# published, the install will be:
+npm install claricle-wasm
+
+# Build the package from the workspace today:
+claricle-wasm/scripts/build-npm.sh
+node claricle-wasm/js/smoke.mjs`;
+
+const PYPI = `pip install eikogram-ps==0.1.2 eikogram-svg==0.1.0 eikogram-pdf==0.1.1 \\
+            eikogram-cgm==0.1.2 eikogram-emf==0.1.0 eikopixel-png==0.1.0 \\
+            eikomatrix-qr==0.1.0`;
+
+const CLI = `claricle formats
+claricle inspect figure.emf
+claricle conform figure.svg --profile base --json
+claricle repair draft.svg --output draft.fixed.svg --json
+claricle convert figure.emf --to svg --output figure.svg \\
+   --receipt figure.receipt.json
+claricle verify-receipt figure.receipt.json --output figure.svg
+
+eikogram validate figure.svg --profile base --json
+eikogram validate document.pdf --profile pdf_a --level a4 --json
+eikopixel validate figure.png --profile archive --json
+eikomatrix validate symbol.txt --json`;
+
+const PACKAGES: {
+  name: string;
+  version: string;
+  ecosystem: string;
+  url: string;
+  note: string;
+}[] = [
+  { name: 'claricle', version: '0.3.12', ecosystem: 'RubyGems', url: 'https://rubygems.org/gems/claricle', note: 'Hub, CLI, receipts and deterministic SVG repair' },
+  { name: 'eikogram-svg', version: '0.14.10', ecosystem: 'RubyGems', url: 'https://rubygems.org/gems/eikogram-svg', note: 'SVG model, lens and PNG/PDF output' },
+  { name: 'eikogram-emf', version: '0.2.7', ecosystem: 'RubyGems', url: 'https://rubygems.org/gems/eikogram-emf', note: 'WMF, EMF and EMF+ model and lens' },
+  { name: 'eikogram-cgm', version: '0.1.4', ecosystem: 'RubyGems', url: 'https://rubygems.org/gems/eikogram-cgm', note: 'CGM model and WebCGM 2.1 lens' },
+  { name: 'eikogram-pdf', version: '0.8.19', ecosystem: 'RubyGems', url: 'https://rubygems.org/gems/eikogram-pdf', note: 'PDF model and conformance lens' },
+  { name: 'eikogram-ps', version: '0.2.9', ecosystem: 'RubyGems', url: 'https://rubygems.org/gems/eikogram-ps', note: 'PostScript and EPS model and lens' },
+  { name: 'eikopixel-png', version: '0.2.3', ecosystem: 'RubyGems', url: 'https://rubygems.org/gems/eikopixel-png', note: 'PNG/APNG/MNG/JNG chunk lens' },
+  { name: 'eikogram', version: '0.1.4', ecosystem: 'RubyGems', url: 'https://rubygems.org/gems/eikogram', note: 'Drawing Model binding and eikogram validate CLI' },
+  { name: 'eikopixel', version: '0.1.2', ecosystem: 'RubyGems', url: 'https://rubygems.org/gems/eikopixel', note: 'Pixel Surface binding and eikopixel validate CLI' },
+  { name: 'eikomatrix', version: '0.1.2', ecosystem: 'RubyGems', url: 'https://rubygems.org/gems/eikomatrix', note: 'Matrix Symbol binding and eikomatrix validate CLI' },
+  { name: 'claricle', version: '0.4.8', ecosystem: 'crates.io', url: 'https://crates.io/crates/claricle', note: 'Rust hub crate (17 formats, 289 pairs, 256 wired, SVG repair)' },
+  { name: 'claricle-ffi', version: '0.1.0', ecosystem: 'crates.io', url: 'https://crates.io/crates/claricle-ffi', note: 'C ABI hub library shipped in the eikogram-svg platform gems' },
+  { name: 'eikogram-svg', version: '0.2.2', ecosystem: 'crates.io', url: 'https://crates.io/crates/eikogram-svg', note: 'SVG model, VIM and transformers' },
+  { name: 'eikogram-emf', version: '0.1.1', ecosystem: 'crates.io', url: 'https://crates.io/crates/eikogram-emf', note: 'WMF/EMF/EMF+ model with WMF playback' },
+  { name: 'eikogram-cgm', version: '0.1.2', ecosystem: 'crates.io', url: 'https://crates.io/crates/eikogram-cgm', note: 'CGM model and folded WebCGM 2.1 lens' },
+  { name: 'eikogram-pdf', version: '0.1.2', ecosystem: 'crates.io', url: 'https://crates.io/crates/eikogram-pdf', note: 'PDF model and folded conformance lens' },
+  { name: 'eikogram-ps', version: '0.1.6', ecosystem: 'crates.io', url: 'https://crates.io/crates/eikogram-ps', note: 'PostScript model and folded language-level lens' },
+  { name: 'eikopixel', version: '0.2.0', ecosystem: 'crates.io', url: 'https://crates.io/crates/eikopixel', note: 'Pixel Surface super-model' },
+  { name: 'eikopixel-png', version: '0.2.2', ecosystem: 'crates.io', url: 'https://crates.io/crates/eikopixel-png', note: 'PNG/APNG/MNG/JNG model and chunk lens' },
+  { name: 'eikopixel-dib', version: '0.1.1', ecosystem: 'crates.io', url: 'https://crates.io/crates/eikopixel-dib', note: 'DIB model' },
+  { name: 'eikopixel-jpeg, -webp, -tiff, -gif, -bmp, -avif, -jxl, -heic', version: '0.1.0', ecosystem: 'crates.io', url: 'https://crates.io/crates/eikopixel-jxl', note: 'The eight pure-Rust raster codec crates' },
+  { name: 'eikogram-ps', version: '0.1.2', ecosystem: 'PyPI', url: 'https://pypi.org/project/eikogram-ps/', note: 'Python binding for the PostScript/EPS model' },
+  { name: 'eikogram-svg', version: '0.1.0', ecosystem: 'PyPI', url: 'https://pypi.org/project/eikogram-svg/', note: 'Python binding for the SVG model' },
+  { name: 'eikogram-emf', version: '0.1.0', ecosystem: 'PyPI', url: 'https://pypi.org/project/eikogram-emf/', note: 'Python binding for the EMF model' },
+  { name: 'eikogram-cgm', version: '0.1.2', ecosystem: 'PyPI', url: 'https://pypi.org/project/eikogram-cgm/', note: 'Python binding for the CGM model' },
+  { name: 'eikogram-pdf', version: '0.1.1', ecosystem: 'PyPI', url: 'https://pypi.org/project/eikogram-pdf/', note: 'Python binding for the PDF model' },
+  { name: 'eikopixel-png', version: '0.1.0', ecosystem: 'PyPI', url: 'https://pypi.org/project/eikopixel-png/', note: 'Python binding for the PNG model' },
+  { name: 'eikomatrix-qr', version: '0.1.0', ecosystem: 'PyPI', url: 'https://pypi.org/project/eikomatrix-qr/', note: 'Python binding for the QR model' },
+  { name: 'claricle-wasm', version: '0.1.0', ecosystem: 'npm', url: 'https://github.com/claricle/claricle-rs/tree/main/claricle-wasm', note: 'Built in the claricle-rs workspace; not yet published — publication pending the owner’s 2FA' },
+];
+---
+
+<BaseLayout
+  title="Quickstarts and MCP clients — eikogram"
+  description={DESCRIPTION}
+  jsonLd={[
+    webPageLd({ path: '/developers/quickstarts/', name: 'Quickstarts and MCP clients', description: DESCRIPTION, type: 'TechArticle' }),
+    breadcrumbLd([
+      { name: 'Developers', path: '/developers/' },
+      { name: 'Quickstarts and MCP clients', path: '/developers/quickstarts/' },
+    ]),
+  ]}
+>
+  <div class="ia-container">
+    <Breadcrumbs items={[{ label: 'Developers', href: '/developers/' }, { label: 'Quickstarts and MCP clients' }]} />
+
+    <header class="ia-head">
+      <p class="eyebrow">Developer integration guide</p>
+      <h1>Quickstarts and MCP clients</h1>
+      <p class="ia-lede">
+        One page for the integration surface: install commands for every
+        registry where the eikogram stack is published, the validation CLIs,
+        and the MCP client configuration for the five-tool
+        <code>claricle-mcp</code> server. Each version is the published one,
+        and the npm entry states its publication status plainly.
+      </p>
+    </header>
+
+    <SubNav label="Developers" items={DEVELOPER_SUBNAV} />
+
+    <section class="ia-section" aria-labelledby="registry-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">Package registries</p>
+        <h2 id="registry-heading">Install quickstarts</h2>
+      </header>
+      <div class="ia-grid ia-grid-2">
+        <div class="ia-card">
+          <h3>RubyGems</h3>
+          <pre class="ia-code"><code class="lang-sh">{RUBYGEMS}</code></pre>
+          <p>The hub <code>claricle</code> 0.3.12 gem carries the CLI, receipts, repair and the native hub lane; the format-model gems carry their embedded lenses.</p>
+        </div>
+        <div class="ia-card">
+          <h3>crates.io</h3>
+          <pre class="ia-code"><code class="lang-sh">{CRATES}</code></pre>
+          <p>The Rust hub crate is <code>claricle</code> 0.4.8; <code>claricle-ffi</code> 0.1.0 is the C ABI library loaded through the eikogram-svg platform gems.</p>
+        </div>
+        <div class="ia-card">
+          <h3>npm</h3>
+          <pre class="ia-code"><code class="lang-sh">{NPM}</code></pre>
+          <p>
+            <strong>Honest status:</strong> <code>claricle-wasm</code> 0.1.0 is
+            built in the claricle-rs workspace (Node.js entry, web and bundler
+            targets buildable, <code>repair</code> included) but is not yet
+            published on npm; publication is pending the owner’s 2FA (npm
+            one-time password). The package is not listed in the npm registry
+            today.
+          </p>
+        </div>
+        <div class="ia-card">
+          <h3>PyPI</h3>
+          <pre class="ia-code"><code class="lang-sh">{PYPI}</code></pre>
+          <p>
+            These are the published Python format-model bindings (verified on
+            PyPI). The Python hub binding is in progress and is not published
+            yet; the Rust, Ruby, CLI and MCP surfaces carry the full hub.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="ia-section" aria-labelledby="packages-heading">
+      <header class="ia-section-head">
+        <h2 id="packages-heading">Published packages and versions</h2>
+        <p>
+          The registry entries named in this guide, with the note that limits
+          each one. The npm row is the built-but-unpublished
+          <code>claricle-wasm</code> package.
+        </p>
+      </header>
+      <div class="ia-table-wrap" role="region" aria-label="Published packages and versions" tabindex="0">
+        <table class="ia-table">
+          <caption class="sr-only">Packages, published versions, registries and notes.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Package</th>
+              <th scope="col">Version</th>
+              <th scope="col">Registry</th>
+              <th scope="col">Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            {PACKAGES.map((pkg) => (
+              <tr>
+                <th scope="row">
+                  <a class="ia-link" href={pkg.url} target="_blank" rel="noopener">{pkg.name}</a>
+                </th>
+                <td><code>{pkg.version}</code></td>
+                <td>{pkg.ecosystem}</td>
+                <td>{pkg.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="ia-section" aria-labelledby="cli-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">Command line</p>
+        <h2 id="cli-heading">Validation and conversion CLIs</h2>
+        <p>
+          The claricle CLI covers detection, inspection, conformance, repair,
+          conversion and receipts. Three focused validation commands cover the
+          format families: <code>eikogram validate</code> for SVG, PDF, CGM,
+          EMF and PostScript/EPS; <code>eikopixel validate</code> for PNG,
+          MNG and JNG; and <code>eikomatrix validate</code> for module-grid QR
+          symbol text files.
+        </p>
+      </header>
+      <pre class="ia-code"><code class="lang-sh">{CLI}</code></pre>
+      <ul class="ia-status-list">
+        <li><code>claricle conform</code> accepts <code>--profile</code> and <code>--level</code>; a nonconformant file exits 1, an unsupported operation 3. The PDF/UA-2 and WTPDF profiles are available through <code>Eikogram::Pdf.validate_file</code> and the Rust hub.</li>
+        <li><code>eikogram validate</code> profiles: SVG <code>base</code>, <code>lucid_fix</code>, <code>metanorma-sample</code>, <code>no_external_css</code>, <code>svg_1_1_full_static</code>, <code>svg_1_2_rfc</code>, <code>svg_1_2_rfc_with_rdf</code>, <code>svg_2_secure_static</code>; PDF <code>pdf_a</code> (levels a1b..a4), <code>pdf_ua</code>, <code>pdf_x</code>, <code>pdf_vt</code>, <code>pades</code>, <code>ltv</code>, <code>pdf_2_af</code>, <code>tagged_pdf</code>; CGM <code>webcgm21</code>; EMF <code>strict</code>, <code>tolerant</code>; PostScript <code>--level 1|2|3</code>.</li>
+        <li><code>eikopixel validate</code> profiles are the eikopixel-png chunk policies (<code>archive</code>, <code>default</code>, <code>minimal</code>, <code>print</code>, <code>strict</code>, <code>web</code>); <code>eikomatrix validate</code> decodes a module-grid file (one line per row, <code>#</code> dark and <code>.</code> light), not an image file.</li>
+      </ul>
+      <div class="ia-actions">
+        <a class="ia-btn ia-btn-primary" href="/developers/cli/">CLI quickstart</a>
+        <a class="ia-btn ia-btn-secondary" href="/guide/migrating-from-ghostscript/">Migrating from Ghostscript</a>
+        <a class="ia-btn ia-btn-secondary" href="/guide/migrating-from-imagemagick/">Migrating from ImageMagick</a>
+      </div>
+    </section>
+
+    <section class="ia-section" aria-labelledby="mcp-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">Model Context Protocol</p>
+        <h2 id="mcp-heading">MCP client configuration</h2>
+        <p>
+          <code>claricle-mcp</code> is a stdio JSON-RPC 2.0 server built from
+          the claricle-rs workspace (<code>publish = false</code>; no crates.io
+          release). Its five tools are <code>claricle_formats</code>,
+          <code>claricle_supports</code>, <code>claricle_convert</code>,
+          <code>claricle_conform</code> and <code>claricle_repair</code>. The
+          server needs no arguments or environment variables; point the client
+          at the absolute path of the built binary.
+        </p>
+      </header>
+      <pre class="ia-code"><code class="lang-sh">{BUILD_MCP}</code></pre>
+      <div class="ia-grid ia-grid-2">
+        <div class="ia-card">
+          <h3>Claude Code</h3>
+          <pre class="ia-code"><code class="lang-sh">{CLAUDE_COMMAND}</code></pre>
+          <p>Or in <code>.mcp.json</code>:</p>
+          <pre class="ia-code"><code class="lang-json">{CLIENT_CONFIG}</code></pre>
+        </div>
+        <div class="ia-card">
+          <h3>Claude Desktop</h3>
+          <p>In <code>claude_desktop_config.json</code>:</p>
+          <pre class="ia-code"><code class="lang-json">{CLIENT_CONFIG}</code></pre>
+        </div>
+        <div class="ia-card">
+          <h3>Cursor</h3>
+          <p>In <code>.cursor/mcp.json</code>:</p>
+          <pre class="ia-code"><code class="lang-json">{CLIENT_CONFIG}</code></pre>
+        </div>
+        <div class="ia-card">
+          <h3>Codex</h3>
+          <p>In <code>~/.codex/config.toml</code>:</p>
+          <pre class="ia-code"><code class="lang-toml">{CODEX_CONFIG}</code></pre>
+        </div>
+      </div>
+      <p class="ia-note">
+        The protocol details, error mapping and worked error bodies are on the
+        <a class="ia-link" href="/developers/mcp/">MCP server quickstart</a>;
+        the end-to-end agent workflow is in the
+        <a class="ia-link" href="/guide/ai-agent-graphics-pipelines/">AI-agent graphics pipelines guide</a>.
+        Receipts and <code>verify-receipt</code> are not MCP tools; they run
+        through the claricle CLI and Ruby API.
+      </p>
+    </section>
+
+    <section class="ia-section" aria-labelledby="boundaries-heading">
+      <header class="ia-section-head">
+        <h2 id="boundaries-heading">Boundaries</h2>
+      </header>
+      <ul class="ia-status-list">
+        <li><strong>npm is honest.</strong> <code>claricle-wasm</code> 0.1.0 is built in the claricle-rs workspace and is not yet published on npm; publication is pending the owner’s 2FA. No other npm package is claimed here.</li>
+        <li><strong>MCP is a local binary.</strong> <code>claricle-mcp</code> is built from the claricle-rs workspace and is not a hosted service or a crates.io release; it makes no network calls.</li>
+        <li><strong>Python and TypeScript hub bindings are in progress.</strong> The PyPI rows above are the published format-model bindings; the full hub is available today in Rust, Ruby, the CLI and MCP.</li>
+        <li><strong>Hub versions.</strong> The Rust hub crate is <code>claricle</code> 0.4.8; its 17-format, 289-pair matrix is unchanged from the 0.4.7 ledger, and 0.4.8 adds deterministic SVG repair (also exposed as <code>claricle_repair</code> and the wasm <code>repair</code> export). The Ruby gem is <code>claricle</code> 0.3.12.</li>
+        <li><strong>Conversion limits apply.</strong> Every conversion returns a LossReport; raster → vector tracing is polygonal and lossy, text runs remain lossy in rasterisation, PDF/PostScript project their first page, and PDF editing/signing and tagged generation remain roadmap while PDF/A-4, PDF/UA-2 and WTPDF validation shipped.</li>
+      </ul>
+    </section>
+
+    <nav class="ia-actions" aria-label="Integration links">
+      <a class="ia-btn ia-btn-primary" href="/developers/mcp/">MCP server quickstart</a>
+      <a class="ia-btn ia-btn-secondary" href="/developers/cli/">CLI quickstart</a>
+      <a class="ia-btn ia-btn-secondary" href="/developers/ruby/">Ruby quickstart</a>
+      <a class="ia-btn ia-btn-secondary" href="/developers/rust/">Rust quickstart</a>
+      <a class="ia-btn ia-btn-secondary" href="/guide/ai-agent-graphics-pipelines/">AI-agent pipelines</a>
+      <a class="ia-btn ia-btn-secondary" href="/guide/metanorma-figure-pipeline/">Metanorma figure pipeline</a>
+    </nav>
+  </div>
+</BaseLayout>

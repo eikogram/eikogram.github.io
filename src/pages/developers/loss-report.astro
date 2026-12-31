@@ -2,7 +2,7 @@
 import BaseLayout from '../../components/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import SubNav from '../../components/SubNav.astro';
-import { LOSS_EXAMPLES } from '../../data/developers';
+import { LOSS_EXAMPLES, DEVELOPER_SUBNAV } from '../../data/developers';
 import { webPageLd, breadcrumbLd } from '../../data/seo';
 
 const LOSS_SNIPPET = `use claricle::Format;
@@ -19,14 +19,7 @@ std::fs::write("drawing.ps", ps)?;`;
 const DESCRIPTION =
   'Every eikogram hub conversion returns a LossReport: faithful when nothing was lost, otherwise stable loss codes and details. How the report works in Rust, Ruby and the CLI, and why a silent drop is a bug.';
 
-const subnav = [
-  { href: '/developers/', label: 'Overview' },
-  { href: '/developers/rust/', label: 'Rust' },
-  { href: '/developers/ruby/', label: 'Ruby' },
-  { href: '/developers/cli/', label: 'CLI' },
-  { href: '/developers/mcp/', label: 'MCP' },
-  { href: '/developers/loss-report/', label: 'LossReport' },
-];
+const subnav = DEVELOPER_SUBNAV;
 ---
 
 <BaseLayout

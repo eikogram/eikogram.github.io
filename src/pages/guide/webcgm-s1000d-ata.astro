@@ -1,0 +1,285 @@
+---
+import GuideLayout from '../../components/GuideLayout.astro';
+import { GUIDE_PAGES } from '../../data/guides';
+
+const entry = GUIDE_PAGES.find((page) => page.path === '/guide/webcgm-s1000d-ata/')!;
+
+const INSPECT_CONFORM = `# Inspect binary or ISO/IEC 8632-4 clear-text CGM
+claricle inspect illustration.cgm --json
+
+# WebCGM 2.1 conformance through the claricle CLI (default profile)
+claricle conform illustration.cgm --profile webcgm-2.1 --json
+
+# Or through the eikogram validation CLI
+eikogram validate illustration.cgm --profile webcgm21 --json`;
+
+const CONVERT = `# CGM -> SVG (native hub library; receipt written after success)
+claricle convert illustration.cgm --to svg --output illustration.svg \\
+   --receipt illustration.svg.receipt.json
+
+# CGM -> PDF (pure Ruby, no native hub library required)
+claricle convert illustration.cgm --to pdf --output illustration.pdf
+
+# CGM -> PNG and other raster targets through the hub
+claricle convert illustration.cgm --to png --output illustration.png \\
+   --receipt illustration.png.receipt.json
+
+# SVG -> CGM through the hub, then check the SVG profile and verify the receipt
+claricle convert illustration.svg --to cgm --output illustration.cgm \\
+   --receipt illustration.cgm.receipt.json
+claricle conform illustration.svg --profile metanorma-sample --json
+claricle verify-receipt illustration.svg.receipt.json --output illustration.svg`;
+
+const RUBY = `require "eikogram/cgm"
+
+# Typed WebCGM 2.1 report, or a lens_core diagnostics-v1 report
+typed = Eikogram::Cgm::WebCGM.validate(File.binread("illustration.cgm"))
+report = Eikogram::Cgm.validate_file("illustration.cgm")
+report.valid # => true or false
+report.profile.id # => "webcgm-2.1"`;
+
+const CLEARTEXT = `# Clear-text CGM is detected, inspected and converted through its binary encoding.
+claricle inspect illustration.cgmtext --json
+claricle convert illustration.cgmtext --to pdf --output illustration.pdf
+
+# The WebCGM 2.1 lens runs over it and reports that the profile requires binary
+# encoding (webcgm.non_binary_encoding) — it never reports a fake pass.
+claricle conform illustration.cgmtext --profile webcgm-2.1 --json`;
+---
+
+<GuideLayout frontmatter={{ title: entry.title!, description: entry.description! }}>
+  <h2>Why WebCGM matters in technical publications</h2>
+  <p>
+    S1000D and ATA technical publications carry illustrations as WebCGM — the
+    W3C Recommendation that profiles ISO/IEC 8632 Computer Graphics Metafile
+    for technical documentation. Authoring in Asciidoctor or Metanorma, on the
+    other hand, produces HTML that needs SVG and print targets that need PDF,
+    PNG or PostScript. A publication pipeline therefore has to move the same
+    illustration between CGM, SVG, PDF and the other hub formats, and it has
+    to be able to prove that a CGM file conforms to the WebCGM 2.1 profile
+    rather than merely opening in a viewer.
+  </p>
+  <p>
+    The CGM lane of eikogram is built for that split: <code>eikogram-cgm</code>
+    decodes binary CGM (ISO/IEC 8632-3) and the clear-text encoding
+    (ISO/IEC 8632-4), models the metafile's elements and projects them through
+    the Eikogram Drawing Model, embeds the WebCGM 2.1 conformance lens, and
+    lets the claricle hub convert CGM to and from SVG, PDF, EMF, PostScript,
+    PNG, the eight raster codec formats and QR.
+  </p>
+
+  <h2>What is shipped</h2>
+  <div class="table-scroll" role="region" aria-label="Shipped WebCGM and CGM capabilities" tabindex="0">
+    <table>
+      <caption>The shipped CGM and WebCGM capabilities, by package and command.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Capability</th>
+          <th scope="col">Shipped in</th>
+          <th scope="col">How to use it</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Binary CGM decode and serialize</th>
+          <td><code>eikogram-cgm</code> 0.1.4 (Ruby) and <code>eikogram-cgm</code> 0.1.2 (Rust); 116-element catalogue of 25 parameter kinds, precision state, byte-faithful round trip</td>
+          <td><code>Eikogram::Cgm.parse</code>; <code>eikogram_cgm::Document</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Clear-text CGM (ISO/IEC 8632-4)</th>
+          <td><code>eikogram-cgm</code> 0.1.4 / 0.1.2 (<code>parse_cleartext</code>, <code>to_cleartext</code>); detected by claricle 0.3.9+</td>
+          <td><code>claricle inspect</code>; <code>claricle convert</code></td>
+        </tr>
+        <tr>
+          <th scope="row">WebCGM 2.1 conformance lens</th>
+          <td>Embedded in <code>eikogram-cgm</code> as <code>Eikogram::Cgm::Conform</code> (Ruby) and folded in the Rust crate as <code>eikogram_cgm::conform</code>; composed by the hub as <code>webcgm21</code></td>
+          <td><code>Eikogram::Cgm.validate_file</code>; <code>claricle conform</code>; <code>eikogram validate</code></td>
+        </tr>
+        <tr>
+          <th scope="row">CGM to SVG, PDF, EMF, PostScript, raster and QR</th>
+          <td>Claricle 0.4.8 hub matrix; CGM → PDF also runs in pure Ruby in claricle 0.3.12</td>
+          <td><code>claricle convert illustration.cgm --to svg</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Vector and raster sources to CGM</th>
+          <td>Claricle 0.4.8 hub matrix: SVG, EMF, PDF, PostScript and WMF to CGM, and every raster format by tracing</td>
+          <td><code>claricle convert illustration.svg --to cgm</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Conversion receipts</th>
+          <td>claricle 0.3.10+; deterministic <code>claricle.receipt</code> v1 JSON, optional Ed25519 signature</td>
+          <td><code>claricle convert --receipt</code>; <code>claricle verify-receipt</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Checking WebCGM 2.1 conformance</h2>
+  <p>
+    The embedded lens validates a CGM metafile against the W3C WebCGM 2.1
+    Recommendation. Its rules cover the binary encoding, the permitted element
+    set, required delimiters and descriptors, a single picture, metafile
+    version restrictions (versions 1 to 4), metric scaling mode, the basic
+    8-bit character coding announcer, the metafile description keywords
+    (<code>ProfileId</code>, <code>ProfileEd</code>, <code>ColourClass</code>),
+    non-zero VDC extents and clip rectangles, permitted precision values, and
+    the font and character-set lists that graphical text requires.
+  </p>
+  <p>
+    The Ruby lens returns either the typed <code>Eikogram::Cgm::WebCGM</code>
+    report or a <code>lens_core</code> diagnostics-v1 report. Each diagnostic
+    in the diagnostics-v1 form carries the requirement id
+    <code>webcgm.&lt;code&gt;</code>, the binary byte offset of the offending
+    element, and the W3C WebCGM 2.1 citation; the Rust lens returns the same
+    diagnostics-v1 shape with <code>kind</code>, <code>requirement_id</code>,
+    <code>context</code> and <code>location</code>. A format without a Rust
+    lens answers <code>Error::NoConformLens</code>, and the hub never returns a
+    fake pass.
+  </p>
+  <pre><code class="lang-sh">{INSPECT_CONFORM}</code></pre>
+  <pre><code class="lang-ruby">{RUBY}</code></pre>
+  <p>
+    The <a class="ia-link" href="/formats/cgm/">CGM format page</a> presents
+    the lens's profile row; the <a class="ia-link" href="/measurements/">measurements
+    page</a> publishes the WebCGM 2.1 profile entry generated by the lens
+    script, and the <a class="ia-link" href="/guide/lenses/">lenses guide</a>
+    explains the diagnostics-v1 report shared by all the lenses.
+  </p>
+
+  <h2>Converting illustrations</h2>
+  <pre><code class="lang-sh">{CONVERT}</code></pre>
+  <p>
+    The Ruby approach is one call per pair:
+    <code>Claricle.convert("illustration.cgm", to: :svg)</code> or
+    <code>Claricle.convert("illustration.svg", to: :cgm)</code>, with
+    <code>receipt: "illustration.receipt.json"</code> when a verifiable
+    record is needed. In Rust the pair is
+    <code>claricle::convert(&amp;bytes, Format::Cgm, Format::Svg)</code>, and
+    the MCP server exposes the same conversion as <code>claricle_convert</code>.
+  </p>
+
+  <h3>CGM to PDF in pure Ruby</h3>
+  <p>
+    The <code>claricle</code> gem converts binary or clear-text CGM to a
+    one-page PDF without the native hub library. The first picture's VDC
+    extent defines the page; one VDC unit is one point, or the declared
+    number of millimetres in metric scaling mode. The renderer draws
+    <code>POLYLINE</code>, <code>DISJOINT POLYLINE</code>,
+    <code>POLYGON</code>, <code>POLYGON SET</code>, <code>RECTANGLE</code>,
+    <code>CIRCLE</code>, <code>ELLIPSE</code> and every circular and
+    elliptical arc, with line and edge width and colour, fill colour, the
+    hollow, solid and empty interior styles, edge visibility, background
+    colour, and both indexed (<code>COLOUR TABLE</code>) and direct colour.
+    <code>TEXT</code> and <code>RESTRICTED TEXT</code> become PDF text with
+    the character height, text colour and alignment in force; the renderer
+    matches <code>FONT LIST</code> names and styles to the standard PDF fonts
+    (Helvetica, Times, Courier) and records a warning for a missing or unknown
+    font.
+  </p>
+  <p>
+    Skips and font substitutions produce typed warnings and make the
+    conversion lossy: markers, cell arrays, hatch and pattern interiors and
+    pictures after the first are skipped; <code>APPEND TEXT</code>, character
+    rotation and custom character sets are unsupported. A metafile with no
+    picture raises an error rather than emitting an empty PDF. The same
+    metafile always produces the same bytes.
+  </p>
+
+  <h3>The hub projection is wider</h3>
+  <p>
+    Through the hub, the CGM drawing vocabulary projects through the Eikogram
+    Drawing Model: <code>POLYMARKER</code> markers, direct
+    <code>CELL ARRAY</code> rasters as PNG-backed images, hatch interiors,
+    <code>PATTERN TABLE</code> raster patterns and representation tables
+    resolving bundle-index attributes, with clear-text and binary documents
+    projecting to the same drawing. Content the drawing model cannot carry —
+    generalized drawing primitives, rotated or indexed cell arrays, and
+    picture-representation tables — is refused with a LossReport rather than
+    approximated. In the other direction, the CGM lowering refuses
+    transforms, rounded rectangles, embedded rasters, clip
+    definitions/clip-from-path, dash/cap/join decoration and text
+    decorations that CGM cannot express.
+  </p>
+  <p>
+    On the canonical conversion fixtures the hub records CGM → SVG, EMF, PDF,
+    PostScript, PNG, WebP, GIF and JPEG XL as faithful; CGM → JPEG, AVIF and
+    HEIC are lossy with the codec losses; CGM → QR is refused with
+    <code>empty-matrix</code>. Going the other way, SVG → CGM is refused with
+    <code>cgm-lower-draw-field</code> and EMF → CGM with
+    <code>cgm-lower-line-style</code> on the canonical fixtures, while PDF,
+    PostScript and WMF → CGM are faithful. Any real file records its own
+    report; the <a class="ia-link" href="/formats/cgm/">CGM format page</a>
+    lists every target with its recorded outcome and loss codes.
+  </p>
+
+  <h2>Clear-text CGM</h2>
+  <p>
+    ISO/IEC 8632-4 clear-text CGM is a first-class input to the parser and
+    the converter: <code>claricle inspect</code> reports dimensions and
+    metadata for binary and clear-text CGM, and conversion reads clear-text
+    through its binary encoding. The WebCGM 2.1 lens runs over it as well,
+    and reports <code>webcgm.non_binary_encoding</code> because the profile
+    limits conforming interchange to the binary encoding. That is the
+    profile's rule, not a parser failure: the file can be inspected and
+    converted, but it cannot be certified as WebCGM 2.1 interchange.
+  </p>
+  <pre><code class="lang-sh">{CLEARTEXT}</code></pre>
+
+  <h2>Profile status and roadmap boundary</h2>
+  <div class="table-scroll" role="region" aria-label="WebCGM profile shipped and roadmap status" tabindex="0">
+    <table>
+      <caption>What is shipped now and what remains on the roadmap for WebCGM profile coverage.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Item</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">WebCGM 2.1 conformance lens</th>
+          <td><strong>Shipped</strong> in <code>eikogram-cgm</code> 0.1.4 / 0.1.2 and composed by the Rust hub as <code>webcgm21</code></td>
+        </tr>
+        <tr>
+          <th scope="row">CGM clear-text inspect, conform and conversion</th>
+          <td><strong>Shipped</strong>; clear-text input is flagged <code>webcgm.non_binary_encoding</code> by the WebCGM lens</td>
+        </tr>
+        <tr>
+          <th scope="row">CGM ↔ SVG, PDF, EMF, PostScript and raster conversions</th>
+          <td><strong>Shipped</strong> in the claricle 0.4.8 hub matrix; CGM → PDF also in pure Ruby</td>
+        </tr>
+        <tr>
+          <th scope="row">S1000D/ATA-specific WebCGM profile refresh</th>
+          <td><strong>Roadmap</strong>: the shipped lens implements the W3C WebCGM 2.1 Recommendation profile, not a separate S1000D- or ATA-specific profiling layer. Extending WebCGM 2.1 profile coverage is listed under profile depth on the <a class="ia-link" href="/roadmap/">roadmap</a>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    The distinction matters for a publication pipeline: a WebCGM 2.1 verdict
+    from the shipped lens is a real check against the W3C profile, and it is
+    not a claim that every S1000D or ATA business rule has been checked. Until
+    the S1000D/ATA-specific profile refresh lands, keep the publication
+    style's own rules in the surrounding review and use the shipped lens as
+    the format-level gate.
+  </p>
+
+  <h2>Boundaries</h2>
+  <ul>
+    <li><strong>WebCGM 2.1 only.</strong> The lens declares one profile, <code>webcgm-2.1</code> (argument name <code>webcgm21</code>); it is the default and the only profile.</li>
+    <li><strong>Binary encoding for interchange.</strong> WebCGM 2.1 requires the binary encoding; clear-text CGM is inspectable and convertible but conform reports <code>webcgm.non_binary_encoding</code>.</li>
+    <li><strong>Single-picture profile.</strong> The lens checks for a single picture; CGM documents with further pictures are flagged rather than silently accepted.</li>
+    <li><strong>Refusals are loud.</strong> Generalised drawing primitives, rotated or indexed cell arrays and picture-representation tables are refused with a LossReport; conversions that cannot proceed return <code>Error::Projection</code> (CLI exit 4) rather than a malformed file.</li>
+    <li><strong>The conversion is one page.</strong> CGM → PDF renders the first picture; the hub projects the metafile as a drawing, not a full interactive WebCGM runtime (no hyperlinks, objects or scripts).</li>
+    <li><strong>PDF output carries no tags or signatures.</strong> Claricle does not edit or sign PDFs; tagged generation remains roadmap, while PDF/A-4, PDF/UA-2 and WTPDF validation shipped. See the <a class="ia-link" href="/guide/pdf-a4-ua2-wtpdf/">PDF archival and accessibility guide</a>.</li>
+  </ul>
+
+  <h2>Read next</h2>
+  <ul>
+    <li><a class="ia-link" href="/guide/metanorma-figure-pipeline/">Metanorma and Asciidoctor figure pipeline integration</a></li>
+    <li><a class="ia-link" href="/guide/migrating-from-ghostscript/">Migrating from Ghostscript to claricle</a></li>
+    <li><a class="ia-link" href="/formats/cgm/">CGM format</a> and <a class="ia-link" href="/solutions/technical-documentation/">Technical documentation and S1000D/ATA solution</a></li>
+    <li><a class="ia-link" href="/guide/conversion-receipts/">Verifiable conversion receipts</a></li>
+    <li><a class="ia-link" href="https://www.w3.org/TR/WebCGM21/" target="_blank" rel="noopener">W3C WebCGM 2.1 Recommendation</a></li>
+  </ul>
+</GuideLayout>

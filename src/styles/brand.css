@@ -274,3 +274,20 @@ a {
   background: var(--color-canvas-soft);
   font-weight: 600;
 }
+.prose .table-scroll {
+  overflow-x: auto;
+  margin: 1.25rem 0;
+}
+.prose .table-scroll table {
+  margin: 0;
+  min-width: 36rem;
+}
+.prose .table-scroll caption {
+  text-align: left;
+  color: var(--color-ink-muted);
+  font-size: 0.88rem;
+  padding: 0 0 0.4rem;
+}
+.prose .table-scroll code {
+  white-space: nowrap;
+}

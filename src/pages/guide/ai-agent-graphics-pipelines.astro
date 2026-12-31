@@ -1,0 +1,305 @@
+---
+import GuideLayout from '../../components/GuideLayout.astro';
+import { GUIDE_PAGES } from '../../data/guides';
+
+const entry = GUIDE_PAGES.find((page) => page.path === '/guide/ai-agent-graphics-pipelines/')!;
+
+const MCP_BUILD = `cargo build -p claricle-mcp --release
+cargo test -p claricle-mcp
+
+# The stdio server ships as a local binary from the claricle-rs workspace
+# (publish = false); no arguments or environment variables are needed.
+target/release/claricle-mcp`;
+
+const WORKFLOW = `#!/bin/sh
+set -eu
+
+# 1. Validate: diagnostics-v1 JSON; a finding may carry a remediation hint.
+claricle conform draft.svg --profile base --json > draft.conform.json || true
+
+# 2. Repair: apply only safe deterministic fixes, re-validate, report the result.
+claricle repair draft.svg --output draft.fixed.svg --json > draft.repair.json
+
+# 3. Convert: write the output and a deterministic receipt; sign it with Ed25519.
+claricle convert draft.fixed.svg --to pdf --output draft.pdf \\
+   --receipt draft.receipt.json \\
+   --issued-at 2027-01-01T00:00:00+00:00 \\
+   --sign-key agent-signing.pem
+
+# 4. Verify offline: schema, SHA-256, byte size, target format and signature.
+claricle verify-receipt draft.receipt.json --output draft.pdf \\
+   --verify-key agent-signing.pub.pem`;
+
+const KEYS = `openssl genpkey -algorithm ED25519 -out agent-signing.pem
+openssl pkey -in agent-signing.pem -pubout -out agent-signing.pub.pem`;
+
+const RUBY_FLOW = `require "claricle"
+require "openssl"
+
+# key and public_key are the Ed25519 PKey objects for the signing key pair.
+report = Claricle.conformance_report("draft.svg", profile: :base)
+report.valid # => :yes, :no or :suspicious
+
+repaired = Claricle.repair("draft.svg", output: "draft.fixed.svg")
+repaired.valid # => "yes", "suspicious" or "no"
+repaired.fixes # => the deterministic fixes applied
+
+conversion = Claricle.convert(
+  "draft.fixed.svg", to: :pdf,
+  receipt: "draft.receipt.json",
+  issued_at: "2027-01-01T00:00:00+00:00",
+  sign_key: key
+)
+
+verified = Claricle::Receipt.verify(
+  File.read("draft.receipt.json"), File.binread("draft.pdf"), verify_key: public_key
+)
+verified.valid? # => true`;
+
+const WASM_API = `const { convert, supports, formats, conform, repair } = require("claricle-wasm");
+
+formats();                      // ["svg", "emf", "cgm", "pdf", "ps", "wmf", "png", "dib",
+                                //  "jpeg", "webp", "tiff", "gif", "bmp", "avif", "jxl", "heic", "qr"]
+supports("svg", "png");         // true
+const { bytes, loss } = convert(inputBytes, "svg", "png");
+// bytes: Uint8Array; loss: { faithful, entries: [{ code, detail }] }
+
+const report = conform(pdfBytes, "pdf", "pdfa4"); // diagnostics-v1 report object
+const fixed = repair(svgBytes, "svg");            // { bytes, fixes, changed }`;
+---
+
+<GuideLayout frontmatter={{ title: entry.title!, description: entry.description! }}>
+  <h2>Agents need evidence, not previews</h2>
+  <p>
+    An agent that generates or transforms a graphic has produced an artefact,
+    not proof that the artefact is usable. A preview shows that something
+    rendered; it does not show that the file is well formed, conforms to the
+    profile its consumer expects, or records what a conversion dropped. A
+    reviewer downstream needs to know which input produced which output, under
+    which tool version, and whether the result was faithful.
+  </p>
+  <p>
+    The 2027 agent toolchain around eikogram makes those answers part of the
+    API: the <code>claricle-mcp</code> stdio server exposes conversion,
+    conformance and deterministic SVG repair as MCP tools; <code>claricle-wasm</code>
+    exports the same operations to JavaScript; the <code>claricle</code>
+    command line and Ruby API add deterministic repair, verifiable
+    <code>claricle.receipt</code> v1 records and offline
+    <code>verify-receipt</code> checks, with optional Ed25519 signatures.
+    Every step is local, deterministic and offline.
+  </p>
+
+  <h2>The pieces</h2>
+  <div class="table-scroll" role="region" aria-label="Agent interfaces and capabilities" tabindex="0">
+    <table>
+      <caption>The agent-facing interfaces in claricle 0.4.8 and claricle 0.3.12.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Piece</th>
+          <th scope="col">What it provides</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row"><code>claricle-mcp</code></th>
+          <td>MCP server over stdio (newline-delimited JSON-RPC 2.0) with five tools: <code>claricle_formats</code>, <code>claricle_supports</code>, <code>claricle_convert</code>, <code>claricle_conform</code> and <code>claricle_repair</code></td>
+          <td>Local binary built from the claricle-rs workspace; <code>publish = false</code>; not a crates.io crate; no network calls</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>claricle-wasm</code></th>
+          <td>wasm-bindgen bindings exporting <code>convert</code>, <code>supports</code>, <code>formats</code>, <code>conform</code> and <code>repair</code>; byte inputs are <code>Uint8Array</code>, not base64</td>
+          <td>0.1.0 package built in the workspace (Node.js entry; web and bundler targets buildable); npm publication pending the owner’s 2FA</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>claricle</code> CLI</th>
+          <td><code>conform --json</code> with remediation hints, <code>repair</code>, <code>convert --receipt</code>, <code>verify-receipt</code>, <code>inspect</code>, <code>formats</code></td>
+          <td>Published in claricle 0.3.12 (RubyGems)</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>claricle</code> Rust crate</th>
+          <td><code>claricle::convert</code>, <code>claricle::conform</code> and <code>claricle::repair</code> over the 17-format matrix</td>
+          <td>Published on crates.io as 0.4.8</td>
+        </tr>
+        <tr>
+          <th scope="row">conversion receipts</th>
+          <td>Deterministic <code>claricle.receipt</code> v1 JSON; SHA-256 and byte size; lossiness and loss entries; optional <code>issued_at</code> and Ed25519 <code>signature</code></td>
+          <td>Published in claricle 0.3.10+; verified offline by <code>claricle verify-receipt</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>The five MCP tools</h2>
+  <div class="table-scroll" role="region" aria-label="claricle-mcp tools for agents" tabindex="0">
+    <table>
+      <caption>When an agent should call each claricle-mcp tool.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Tool</th>
+          <th scope="col">Arguments</th>
+          <th scope="col">Use it when</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row"><code>claricle_formats</code></th>
+          <td>none</td>
+          <td>Discovering the 17 format names, their conformance lens and the 289-pair matrix.</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>claricle_supports</code></th>
+          <td><code>&#123; from, to &#125;</code></td>
+          <td>Checking a pair before asking for a conversion.</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>claricle_convert</code></th>
+          <td><code>&#123; bytes_base64, from, to &#125;</code></td>
+          <td>Converting bytes; returns converted base64 and the LossReport (<code>faithful</code>, <code>entries</code>). A projection refusal is an error result carrying the loss report, not a damaged file.</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>claricle_conform</code></th>
+          <td><code>&#123; bytes_base64, format, profile? &#125;</code></td>
+          <td>Running the Rust lens: PDF <code>pdfa4</code>, <code>pdfua2</code>, <code>wtpdf</code>; CGM <code>webcgm21</code>; PostScript <code>postscript-level-1</code>/<code>2</code>/<code>3</code>. Formats without a lens answer <code>no_conform_lens</code>.</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>claricle_repair</code></th>
+          <td><code>&#123; bytes_base64, format &#125;</code></td>
+          <td>Repairing SVG bytes and getting back the repaired bytes, the applied fixes in order and whether anything changed.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    <code>claricle_repair</code> applies the same deterministic repair as the
+    Rust hub: XML 1.0 illegal characters removed
+    (<code>svg.illegal_character_removed</code>), leading whitespace before
+    an XML declaration removed (<code>svg.xml_declaration_position</code>), a
+    missing or empty root SVG namespace declaration added
+    (<code>svg.namespace_declaration_added</code>), and a root
+    <code>svg</code> with <code>width</code>/<code>height</code> and a
+    missing or empty <code>viewBox</code> receiving
+    <code>viewBox="0 0 W H"</code> (<code>viewbox_generation</code>). A no-op
+    returns the input bytes verbatim; a non-SVG format answers
+    <code>no_repair</code>; malformed SVG answers a <code>decode</code> error.
+    Errors use the same stable <code>kind</code>/<code>class</code> bodies as
+    the other MCP tools, printed both in <code>structuredContent</code> and as
+    JSON text with <code>isError: true</code>.
+  </p>
+  <p>
+    Build and configure the server from the workspace:
+  </p>
+  <pre><code class="lang-sh">{MCP_BUILD}</code></pre>
+  <p>
+    Client configuration snippets for Claude Code, Claude Desktop, Cursor and
+    Codex are on the <a class="ia-link" href="/developers/mcp/">MCP server page</a>
+    and repeated in one place with the registry quickstarts on the
+    <a class="ia-link" href="/developers/quickstarts/">quickstarts and MCP clients page</a>.
+  </p>
+
+  <h2>Deterministic repair in the CLI</h2>
+  <p>
+    <code>claricle repair INPUT --output FILE [--profile NAME] [--json] [--force]</code>
+    validates an SVG, applies only safe deterministic remediations —
+    the XML well-formedness pre-pass plus allowlisted eikogram-svg profile
+    remediations — re-validates, and writes the output only when no errors
+    remain. The JSON result carries <code>fixes</code>, <code>issues</code>,
+    <code>valid</code>, <code>changed</code>, <code>output_sha256</code> and
+    <code>output_bytes</code>; the repaired bytes are not embedded in JSON.
+    Colours, fonts, embedded resources, invalid ID references and
+    foreign-namespace elements are never changed, and non-SVG formats exit 3.
+  </p>
+  <p>
+    <code>claricle conform --json</code> carries the discovery half: an issue
+    may include a <code>remediation</code> hint naming the safe remediation
+    that fixes it (for example <code>viewbox_required</code> under
+    <code>base</code> names <code>viewbox_generation</code>), so an agent can
+    plan the repair from the conformance report rather than guessing.
+  </p>
+
+  <h2>The validate → repair → convert → receipt workflow</h2>
+  <pre><code class="lang-sh">{KEYS}</code></pre>
+  <pre><code class="lang-sh">{WORKFLOW}</code></pre>
+  <p>
+    The steps map to distinct exit codes so a script or an agent can branch
+    on them: <code>0</code> success; <code>1</code> nonconformant, remaining
+    repair errors, or a receipt mismatch; <code>2</code> bad invocation;
+    <code>3</code> unknown format or unsupported operation (including repair
+    outside SVG); <code>4</code> operation failure. The same sequence in Ruby:
+  </p>
+  <pre><code class="lang-ruby">{RUBY_FLOW}</code></pre>
+  <p>
+    <code>--issued-at</code> records an ISO 8601 timestamp with an explicit
+    UTC offset so the receipt can carry a time without the tool reading the
+    clock; without it the deterministic fields are byte-identical for the
+    same input and options. Signing uses Ed25519 through the OpenSSL that
+    ships with Ruby, so no extra gem dependency is added and unsigned
+    receipts never load OpenSSL. A signed receipt without a verification key,
+    or a verification key against an unsigned receipt, is a failure.
+  </p>
+
+  <h2>WASM for browser and Node agents</h2>
+  <p>
+    The <code>claricle-wasm</code> crate in the claricle-rs workspace exposes
+    the same operations as direct JavaScript values: <code>convert</code>
+    returns <code>&#123; bytes: Uint8Array, loss: &#123; faithful, entries &#125; &#125;</code>,
+    <code>conform</code> returns the diagnostics-v1 report object and
+    <code>repair</code> returns <code>&#123; bytes, fixes, changed &#125;</code>.
+    Errors throw typed objects such as <code>ProjectionError</code> (with
+    <code>err.loss</code>), <code>NoConformLens</code>, <code>UnknownProfile</code>,
+    <code>NoRepair</code> and <code>DecodeError</code>.
+  </p>
+  <pre><code class="lang-js">{WASM_API}</code></pre>
+  <p>
+    The 0.1.0 package is built in the workspace (Node.js entry; the wasm is
+    2.41 MiB after wasm-bindgen and 2.05 MiB after optional
+    <code>wasm-opt -Oz</code>; the <code>npm pack</code> tarball is 847 kB)
+    and is <strong>not yet published on npm</strong>: publication is pending
+    the owner’s 2FA, and the npm registry does not list it. The web and
+    bundler targets build from the workspace with
+    <code>claricle-wasm/scripts/build-npm.sh --target web</code> (or
+    <code>--target bundler</code>); the wasm build needs the
+    <code>wasm32-unknown-unknown</code> target, a wasm-bindgen CLI matching
+    the crate version in <code>Cargo.lock</code>, and a wasm32-capable C
+    compiler for <code>libz-sys</code>.
+  </p>
+
+  <h2>Boundaries</h2>
+  <ul>
+    <li><strong>Repair is SVG-only.</strong> The hub, MCP and wasm repair
+    implements the four deterministic fixes above; the Ruby CLI also applies
+    the allowlisted profile remediations. PDF, EMF, PostScript and every other
+    format have no deterministic repair and answer unsupported.</li>
+    <li><strong>Receipts are not MCP or wasm tools yet.</strong> The MCP
+    server exposes five tools and no receipt or inspect tool; writing and
+    verifying receipts is the claricle 0.3.12 CLI and Ruby API
+    (<code>Claricle::Receipt</code>). The wasm surface also has no receipt
+    export.</li>
+    <li><strong>The MCP server is a local workspace binary.</strong> It is
+    not published on crates.io (<code>publish = false</code>), speaks stdio
+    only and makes no network calls; clients need the absolute path to the
+    built binary.</li>
+    <li><strong>claricle-wasm is not on npm yet.</strong> The 0.1.0 package
+    is built; publication waits on the owner’s 2FA. Python and TypeScript hub
+    bindings are in progress and not published; the format-model Python
+    packages and the PostScript binding are published separately on PyPI.</li>
+    <li><strong>A receipt is not a conformance verdict.</strong> It proves
+    which source produced which target under which version and records
+    lossiness; the lens report states the profile verdict. Keep both beside
+    the artefact.</li>
+    <li><strong>Conversion limits apply unchanged.</strong> Raster → vector
+    tracing is polygonal and lossy; text runs remain lossy in rasterisation;
+    PDF and PostScript project their first page; claricle does not edit or
+    sign PDFs and tagged generation remains roadmap while PDF/A-4, PDF/UA-2
+    and WTPDF validation shipped.</li>
+  </ul>
+
+  <h2>Read next</h2>
+  <ul>
+    <li><a class="ia-link" href="/developers/mcp/">MCP server quickstart</a> and <a class="ia-link" href="/developers/quickstarts/">Quickstarts and MCP clients</a></li>
+    <li><a class="ia-link" href="/guide/conversion-receipts/">Verifiable conversion receipts</a></li>
+    <li><a class="ia-link" href="/developers/cli/">CLI quickstart</a></li>
+    <li><a class="ia-link" href="/solutions/ai-agents/">AI and agent pipelines</a></li>
+    <li><a class="ia-link" href="/trust/#verifiable-receipts">Trust: verifiable receipts</a></li>
+  </ul>
+</GuideLayout>
