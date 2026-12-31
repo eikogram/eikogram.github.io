@@ -29,3 +29,5 @@ The `eikogram-pdf` library is a pure-Ruby PDF library: a byte-level reader, a ty
 ## What a model provides
 
 A model represents the constructs of its format as objects: records in the metafile family, program structure and operators in the PostScript family. Because the constructs are typed, a program can walk the drawing and decide what each construct means for another format; that decision is the work of the [transformers](/guide/transformers/). Because the models serialize, a parsed document can be written back, which is what makes round trips and byte comparisons possible.
+
+The conformance lens of each Ruby format-model gem is embedded in the gem — `Eikogram::Emf::Conform`, `Eikogram::Ps::Conform`, `Eikogram::Cgm::Conform`, `Eikogram::Pdf::Conform` and `Eikogram::Svg::Conform` — and is described on the [lenses page](/guide/lenses/).

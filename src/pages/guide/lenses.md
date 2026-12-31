@@ -1,14 +1,32 @@
 ---
 layout: ../../components/GuideLayout.astro
 title: "Lenses"
-description: "The lens libraries check a document against the rules of the syntax it claims, rather than against the tolerance of a decoder that happens to accept it."
+description: "The conformance lenses check a document against the rules of the syntax it claims, rather than against the tolerance of a decoder that happens to accept it."
 ---
 
-The program draws a firm line between rendering and conformance, and the lens libraries staff that line. A lens is a read-only view that checks a document against the rules of the syntax it claims. A converted drawing that opens and renders has passed the weakest check that can be applied to it; whether it conforms is a separate question, and the lenses answer it.
+The program draws a firm line between rendering and conformance, and the conformance lenses staff that line. A lens is a read-only view that checks a document against the rules of the syntax it claims. A converted drawing that opens and renders has passed the weakest check that can be applied to it; whether it conforms is a separate question, and the lenses answer it.
 
-## eikogram-svg-conform: SVG profiles and remediation
+The conformance lens for each format-model gem is embedded in that gem, with `validate` and `validate_file` entry points on the format model and the lens under a `Conform` namespace. The PNG lens, `eikopixel-png`, is a standalone gem.
 
-The `eikogram-svg-conform` lens validates an SVG document against a profile of requirements and remediates the violations that it finds. The operative profile lives with the consumer of the library, because the requirements that matter depend on the receiving system. The diagnostics are compatible with SVGCheck, so findings can be compared against an established reference.
+## eikogram-svg: SVG profiles and remediation
+
+The SVG conformance lens is embedded in the `eikogram-svg` gem as `Eikogram::Svg::Conform`, with `Eikogram::Svg.validate` and `Eikogram::Svg.validate_file` as the entry points. It validates an SVG document against a profile of requirements and remediates the violations that it finds. The operative profile lives with the consumer of the library, because the requirements that matter depend on the receiving system. The diagnostics are compatible with SVGCheck, so findings can be compared against an established reference.
+
+## eikogram-pdf: PDF conformance profiles
+
+The PDF conformance lens is embedded in the `eikogram-pdf` gem as `Eikogram::Pdf::Conform`, with `Eikogram::Pdf.validate` and `Eikogram::Pdf.validate_file` as the entry points. It validates a document against the PDF conformance profiles (PDF/A, PDF/X, PDF/UA, PDF/VT, PDF 2.0 AF, PAdES, LTV, Tagged PDF and structure elements) over the `Eikogram::Pdf::Conformance` rule sets and returns a `lens_core` diagnostics report.
+
+## eikogram-cgm: the WebCGM 2.1 profile
+
+The CGM conformance lens is embedded in the `eikogram-cgm` gem as `Eikogram::Cgm::Conform`, with `Eikogram::Cgm.validate` and `Eikogram::Cgm.validate_file` as the entry points. It validates a CGM metafile against the WebCGM 2.1 profile and returns a `lens_core` diagnostics report; `Eikogram::Cgm::WebCGM.validate` returns the typed report without the adapter.
+
+## eikogram-emf: metafile conformance
+
+The EMF conformance lens is embedded in the `eikogram-emf` gem as `Eikogram::Emf::Conform`, with `Eikogram::Emf.validate` and `Eikogram::Emf.validate_file` as the entry points over the strict and tolerant profiles. The checks live in `Eikogram::Emf::Conformance`, which checks a metafile against the Microsoft specifications (MS-EMF, MS-EMFPLUS and MS-WMF).
+
+## eikogram-ps: PostScript language levels
+
+The PostScript conformance lens is embedded in the `eikogram-ps` gem as `Eikogram::Ps::Conform`, with `Eikogram::Ps.validate` and `Eikogram::Ps.validate_file` as the entry points. It checks grammar, language level and unknown names against one profile per target language level (`postscript-level-1`, `postscript-level-2`, `postscript-level-3`).
 
 ## eikopixel-png: PNG conformance to the chunk
 
@@ -20,4 +38,4 @@ The `lens_core` library provides the diagnostics and profiling machinery that th
 
 ## Using the lenses in a pipeline
 
-The distinction the lenses enforce has a practical consequence: a converter can be required to emit output that not only renders but passes a conformance profile, and a received file can be examined before it enters a workflow, so that a failure is discovered at the boundary where it can be attributed. The profile options and diagnostics formats of each lens are documented in their repositories, linked from the [projects page](/projects/).
+The distinction the lenses enforce has a practical consequence: a converter can be required to emit output that not only renders but passes a conformance profile, and a received file can be examined before it enters a workflow, so that a failure is discovered at the boundary where it can be attributed. The `claricle` gem calls the embedded lenses for its conformance checks. The profile options and diagnostics formats of each lens are documented in their gems' repositories, linked from the [projects page](/projects/).
