@@ -1,0 +1,3497 @@
+{
+  "schema": 1,
+  "source": "https://github.com/claricle/claricle-rs/blob/main/tests/fixtures/conversion-matrix.tsv",
+  "commit": "7ad57df6df4d11c5f1beace64c7ff8bcb599c303",
+  "hub_version": "0.4.7",
+  "formats": [
+    "svg",
+    "emf",
+    "cgm",
+    "pdf",
+    "ps",
+    "wmf",
+    "png",
+    "dib",
+    "jpeg",
+    "webp",
+    "tiff",
+    "gif",
+    "bmp",
+    "avif",
+    "jxl",
+    "heic",
+    "qr"
+  ],
+  "rows": [
+    {
+      "from": "svg",
+      "to": "svg",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "same-format",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    },
+    {
+      "from": "svg",
+      "to": "emf",
+      "status": "supported",
+      "lane": "vector",
+      "projection": "drawing->drawing",
+      "reason": null,
+      "fixture": "simple-svg",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "svg",
+      "to": "cgm",
+      "status": "supported",
+      "lane": "vector",
+      "projection": "drawing->drawing",
+      "reason": null,
+      "fixture": "simple-svg",
+      "outcome": "refused",
+      "loss_codes": [
+        "cgm-lower-draw-field"
+      ]
+    },
+    {
+      "from": "svg",
+      "to": "pdf",
+      "status": "supported",
+      "lane": "vector",
+      "projection": "drawing->drawing",
+      "reason": null,
+      "fixture": "simple-svg",
+      "outcome": "lossy",
+      "loss_codes": [
+        "run-device-paint"
+      ]
+    },
+    {
+      "from": "svg",
+      "to": "ps",
+      "status": "supported",
+      "lane": "vector",
+      "projection": "drawing->drawing",
+      "reason": null,
+      "fixture": "simple-svg",
+      "outcome": "refused",
+      "loss_codes": [
+        "empty-paint",
+        "run-device-paint",
+        "shape-approximated"
+      ]
+    },
+    {
+      "from": "svg",
+      "to": "wmf",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "no-projection",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    },
+    {
+      "from": "svg",
+      "to": "png",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "simple-svg",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "svg",
+      "to": "dib",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "simple-svg",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "svg",
+      "to": "jpeg",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "simple-svg",
+      "outcome": "lossy",
+      "loss_codes": [
+        "alpha_dropped",
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "svg",
+      "to": "webp",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "simple-svg",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "svg",
+      "to": "tiff",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "simple-svg",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "svg",
+      "to": "gif",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "simple-svg",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "svg",
+      "to": "bmp",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "simple-svg",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "svg",
+      "to": "avif",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "simple-svg",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "svg",
+      "to": "jxl",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "simple-svg",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "svg",
+      "to": "heic",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "simple-svg",
+      "outcome": "lossy",
+      "loss_codes": [
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "svg",
+      "to": "qr",
+      "status": "supported",
+      "lane": "matrix",
+      "projection": "drawing->matrix",
+      "reason": null,
+      "fixture": "simple-svg",
+      "outcome": "refused",
+      "loss_codes": [
+        "quiet-zone"
+      ]
+    },
+    {
+      "from": "emf",
+      "to": "svg",
+      "status": "supported",
+      "lane": "vector",
+      "projection": "drawing->drawing",
+      "reason": null,
+      "fixture": "polygon-emf",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "emf",
+      "to": "emf",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "same-format",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    },
+    {
+      "from": "emf",
+      "to": "cgm",
+      "status": "supported",
+      "lane": "vector",
+      "projection": "drawing->drawing",
+      "reason": null,
+      "fixture": "polygon-emf",
+      "outcome": "refused",
+      "loss_codes": [
+        "cgm-lower-line-style"
+      ]
+    },
+    {
+      "from": "emf",
+      "to": "pdf",
+      "status": "supported",
+      "lane": "vector",
+      "projection": "drawing->drawing",
+      "reason": null,
+      "fixture": "polygon-emf",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "emf",
+      "to": "ps",
+      "status": "supported",
+      "lane": "vector",
+      "projection": "drawing->drawing",
+      "reason": null,
+      "fixture": "polygon-emf",
+      "outcome": "refused",
+      "loss_codes": [
+        "paint-split"
+      ]
+    },
+    {
+      "from": "emf",
+      "to": "wmf",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "no-projection",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    },
+    {
+      "from": "emf",
+      "to": "png",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "polygon-emf",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "emf",
+      "to": "dib",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "polygon-emf",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "emf",
+      "to": "jpeg",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "polygon-emf",
+      "outcome": "lossy",
+      "loss_codes": [
+        "alpha_dropped",
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "emf",
+      "to": "webp",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "polygon-emf",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "emf",
+      "to": "tiff",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "polygon-emf",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "emf",
+      "to": "gif",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "polygon-emf",
+      "outcome": "lossy",
+      "loss_codes": [
+        "alpha_binarized"
+      ]
+    },
+    {
+      "from": "emf",
+      "to": "bmp",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "polygon-emf",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "emf",
+      "to": "avif",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "polygon-emf",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "emf",
+      "to": "jxl",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "polygon-emf",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "emf",
+      "to": "heic",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "polygon-emf",
+      "outcome": "lossy",
+      "loss_codes": [
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "emf",
+      "to": "qr",
+      "status": "supported",
+      "lane": "matrix",
+      "projection": "drawing->matrix",
+      "reason": null,
+      "fixture": "polygon-emf",
+      "outcome": "refused",
+      "loss_codes": [
+        "empty-matrix"
+      ]
+    },
+    {
+      "from": "cgm",
+      "to": "svg",
+      "status": "supported",
+      "lane": "vector",
+      "projection": "drawing->drawing",
+      "reason": null,
+      "fixture": "polygon-cgm",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "cgm",
+      "to": "emf",
+      "status": "supported",
+      "lane": "vector",
+      "projection": "drawing->drawing",
+      "reason": null,
+      "fixture": "polygon-cgm",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "cgm",
+      "to": "cgm",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "same-format",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    },
+    {
+      "from": "cgm",
+      "to": "pdf",
+      "status": "supported",
+      "lane": "vector",
+      "projection": "drawing->drawing",
+      "reason": null,
+      "fixture": "polygon-cgm",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "cgm",
+      "to": "ps",
+      "status": "supported",
+      "lane": "vector",
+      "projection": "drawing->drawing",
+      "reason": null,
+      "fixture": "polygon-cgm",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "cgm",
+      "to": "wmf",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "no-projection",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    },
+    {
+      "from": "cgm",
+      "to": "png",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "polygon-cgm",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "cgm",
+      "to": "dib",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "polygon-cgm",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "cgm",
+      "to": "jpeg",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "polygon-cgm",
+      "outcome": "lossy",
+      "loss_codes": [
+        "alpha_dropped",
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "cgm",
+      "to": "webp",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "polygon-cgm",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "cgm",
+      "to": "tiff",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "polygon-cgm",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "cgm",
+      "to": "gif",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "polygon-cgm",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "cgm",
+      "to": "bmp",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "polygon-cgm",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "cgm",
+      "to": "avif",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "polygon-cgm",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "cgm",
+      "to": "jxl",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "polygon-cgm",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "cgm",
+      "to": "heic",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "polygon-cgm",
+      "outcome": "lossy",
+      "loss_codes": [
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "cgm",
+      "to": "qr",
+      "status": "supported",
+      "lane": "matrix",
+      "projection": "drawing->matrix",
+      "reason": null,
+      "fixture": "polygon-cgm",
+      "outcome": "refused",
+      "loss_codes": [
+        "empty-matrix"
+      ]
+    },
+    {
+      "from": "pdf",
+      "to": "svg",
+      "status": "supported",
+      "lane": "vector",
+      "projection": "drawing->drawing",
+      "reason": null,
+      "fixture": "polygon-pdf",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "pdf",
+      "to": "emf",
+      "status": "supported",
+      "lane": "vector",
+      "projection": "drawing->drawing",
+      "reason": null,
+      "fixture": "polygon-pdf",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "pdf",
+      "to": "cgm",
+      "status": "supported",
+      "lane": "vector",
+      "projection": "drawing->drawing",
+      "reason": null,
+      "fixture": "polygon-pdf",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "pdf",
+      "to": "pdf",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "same-format",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    },
+    {
+      "from": "pdf",
+      "to": "ps",
+      "status": "supported",
+      "lane": "vector",
+      "projection": "drawing->drawing",
+      "reason": null,
+      "fixture": "polygon-pdf",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "pdf",
+      "to": "wmf",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "no-projection",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    },
+    {
+      "from": "pdf",
+      "to": "png",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "polygon-pdf",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "pdf",
+      "to": "dib",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "polygon-pdf",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "pdf",
+      "to": "jpeg",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "polygon-pdf",
+      "outcome": "lossy",
+      "loss_codes": [
+        "alpha_dropped",
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "pdf",
+      "to": "webp",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "polygon-pdf",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "pdf",
+      "to": "tiff",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "polygon-pdf",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "pdf",
+      "to": "gif",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "polygon-pdf",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "pdf",
+      "to": "bmp",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "polygon-pdf",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "pdf",
+      "to": "avif",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "polygon-pdf",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "pdf",
+      "to": "jxl",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "polygon-pdf",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "pdf",
+      "to": "heic",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "polygon-pdf",
+      "outcome": "lossy",
+      "loss_codes": [
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "pdf",
+      "to": "qr",
+      "status": "supported",
+      "lane": "matrix",
+      "projection": "drawing->matrix",
+      "reason": null,
+      "fixture": "polygon-pdf",
+      "outcome": "refused",
+      "loss_codes": [
+        "empty-matrix"
+      ]
+    },
+    {
+      "from": "ps",
+      "to": "svg",
+      "status": "supported",
+      "lane": "vector",
+      "projection": "drawing->drawing",
+      "reason": null,
+      "fixture": "simple-ps",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "ps",
+      "to": "emf",
+      "status": "supported",
+      "lane": "vector",
+      "projection": "drawing->drawing",
+      "reason": null,
+      "fixture": "simple-ps",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "ps",
+      "to": "cgm",
+      "status": "supported",
+      "lane": "vector",
+      "projection": "drawing->drawing",
+      "reason": null,
+      "fixture": "simple-ps",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "ps",
+      "to": "pdf",
+      "status": "supported",
+      "lane": "vector",
+      "projection": "drawing->drawing",
+      "reason": null,
+      "fixture": "simple-ps",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "ps",
+      "to": "ps",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "same-format",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    },
+    {
+      "from": "ps",
+      "to": "wmf",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "no-projection",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    },
+    {
+      "from": "ps",
+      "to": "png",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "simple-ps",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "ps",
+      "to": "dib",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "simple-ps",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "ps",
+      "to": "jpeg",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "simple-ps",
+      "outcome": "lossy",
+      "loss_codes": [
+        "alpha_dropped",
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "ps",
+      "to": "webp",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "simple-ps",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "ps",
+      "to": "tiff",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "simple-ps",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "ps",
+      "to": "gif",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "simple-ps",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "ps",
+      "to": "bmp",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "simple-ps",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "ps",
+      "to": "avif",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "simple-ps",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "ps",
+      "to": "jxl",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "simple-ps",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "ps",
+      "to": "heic",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "simple-ps",
+      "outcome": "lossy",
+      "loss_codes": [
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "ps",
+      "to": "qr",
+      "status": "supported",
+      "lane": "matrix",
+      "projection": "drawing->matrix",
+      "reason": null,
+      "fixture": "simple-ps",
+      "outcome": "refused",
+      "loss_codes": [
+        "empty-matrix"
+      ]
+    },
+    {
+      "from": "wmf",
+      "to": "svg",
+      "status": "supported",
+      "lane": "vector",
+      "projection": "drawing->drawing",
+      "reason": null,
+      "fixture": "rect-wmf",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "wmf",
+      "to": "emf",
+      "status": "supported",
+      "lane": "vector",
+      "projection": "drawing->drawing",
+      "reason": null,
+      "fixture": "rect-wmf",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "wmf",
+      "to": "cgm",
+      "status": "supported",
+      "lane": "vector",
+      "projection": "drawing->drawing",
+      "reason": null,
+      "fixture": "rect-wmf",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "wmf",
+      "to": "pdf",
+      "status": "supported",
+      "lane": "vector",
+      "projection": "drawing->drawing",
+      "reason": null,
+      "fixture": "rect-wmf",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "wmf",
+      "to": "ps",
+      "status": "supported",
+      "lane": "vector",
+      "projection": "drawing->drawing",
+      "reason": null,
+      "fixture": "rect-wmf",
+      "outcome": "refused",
+      "loss_codes": [
+        "shape-approximated"
+      ]
+    },
+    {
+      "from": "wmf",
+      "to": "wmf",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "same-format",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    },
+    {
+      "from": "wmf",
+      "to": "png",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "rect-wmf",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "wmf",
+      "to": "dib",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "rect-wmf",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "wmf",
+      "to": "jpeg",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "rect-wmf",
+      "outcome": "lossy",
+      "loss_codes": [
+        "alpha_dropped",
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "wmf",
+      "to": "webp",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "rect-wmf",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "wmf",
+      "to": "tiff",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "rect-wmf",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "wmf",
+      "to": "gif",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "rect-wmf",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "wmf",
+      "to": "bmp",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "rect-wmf",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "wmf",
+      "to": "avif",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "rect-wmf",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "wmf",
+      "to": "jxl",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "rect-wmf",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "wmf",
+      "to": "heic",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "drawing->surface",
+      "reason": null,
+      "fixture": "rect-wmf",
+      "outcome": "lossy",
+      "loss_codes": [
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "wmf",
+      "to": "qr",
+      "status": "supported",
+      "lane": "matrix",
+      "projection": "drawing->matrix",
+      "reason": null,
+      "fixture": "rect-wmf",
+      "outcome": "refused",
+      "loss_codes": [
+        "empty-matrix"
+      ]
+    },
+    {
+      "from": "png",
+      "to": "svg",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-png",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "png",
+      "to": "emf",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-png",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "png",
+      "to": "cgm",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-png",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "png",
+      "to": "pdf",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-png",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "png",
+      "to": "ps",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-png",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "png",
+      "to": "wmf",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "no-projection",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    },
+    {
+      "from": "png",
+      "to": "png",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "same-format",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    },
+    {
+      "from": "png",
+      "to": "dib",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-png",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "png",
+      "to": "jpeg",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-png",
+      "outcome": "lossy",
+      "loss_codes": [
+        "alpha_dropped",
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "png",
+      "to": "webp",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-png",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "png",
+      "to": "tiff",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-png",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "png",
+      "to": "gif",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-png",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "png",
+      "to": "bmp",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-png",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "png",
+      "to": "avif",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-png",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "png",
+      "to": "jxl",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-png",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "png",
+      "to": "heic",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-png",
+      "outcome": "lossy",
+      "loss_codes": [
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "png",
+      "to": "qr",
+      "status": "supported",
+      "lane": "matrix",
+      "projection": "surface->matrix",
+      "reason": null,
+      "fixture": "rect-png",
+      "outcome": "refused",
+      "loss_codes": [
+        "module-size"
+      ]
+    },
+    {
+      "from": "dib",
+      "to": "svg",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-dib",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "dib",
+      "to": "emf",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-dib",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "dib",
+      "to": "cgm",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-dib",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "dib",
+      "to": "pdf",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-dib",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "dib",
+      "to": "ps",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-dib",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "dib",
+      "to": "wmf",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "no-projection",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    },
+    {
+      "from": "dib",
+      "to": "png",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-dib",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "dib",
+      "to": "dib",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "same-format",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    },
+    {
+      "from": "dib",
+      "to": "jpeg",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-dib",
+      "outcome": "lossy",
+      "loss_codes": [
+        "alpha_dropped",
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "dib",
+      "to": "webp",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-dib",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "dib",
+      "to": "tiff",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-dib",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "dib",
+      "to": "gif",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-dib",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "dib",
+      "to": "bmp",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-dib",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "dib",
+      "to": "avif",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-dib",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "dib",
+      "to": "jxl",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-dib",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "dib",
+      "to": "heic",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-dib",
+      "outcome": "lossy",
+      "loss_codes": [
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "dib",
+      "to": "qr",
+      "status": "supported",
+      "lane": "matrix",
+      "projection": "surface->matrix",
+      "reason": null,
+      "fixture": "rect-dib",
+      "outcome": "refused",
+      "loss_codes": [
+        "module-size"
+      ]
+    },
+    {
+      "from": "jpeg",
+      "to": "svg",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-jpeg",
+      "outcome": "lossy",
+      "loss_codes": [
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "jpeg",
+      "to": "emf",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-jpeg",
+      "outcome": "lossy",
+      "loss_codes": [
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "jpeg",
+      "to": "cgm",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-jpeg",
+      "outcome": "lossy",
+      "loss_codes": [
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "jpeg",
+      "to": "pdf",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-jpeg",
+      "outcome": "lossy",
+      "loss_codes": [
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "jpeg",
+      "to": "ps",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-jpeg",
+      "outcome": "lossy",
+      "loss_codes": [
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "jpeg",
+      "to": "wmf",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "no-projection",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    },
+    {
+      "from": "jpeg",
+      "to": "png",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-jpeg",
+      "outcome": "lossy",
+      "loss_codes": [
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "jpeg",
+      "to": "dib",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-jpeg",
+      "outcome": "lossy",
+      "loss_codes": [
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "jpeg",
+      "to": "jpeg",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "same-format",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    },
+    {
+      "from": "jpeg",
+      "to": "webp",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-jpeg",
+      "outcome": "lossy",
+      "loss_codes": [
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "jpeg",
+      "to": "tiff",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-jpeg",
+      "outcome": "lossy",
+      "loss_codes": [
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "jpeg",
+      "to": "gif",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-jpeg",
+      "outcome": "lossy",
+      "loss_codes": [
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "jpeg",
+      "to": "bmp",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-jpeg",
+      "outcome": "lossy",
+      "loss_codes": [
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "jpeg",
+      "to": "avif",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-jpeg",
+      "outcome": "lossy",
+      "loss_codes": [
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "jpeg",
+      "to": "jxl",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-jpeg",
+      "outcome": "lossy",
+      "loss_codes": [
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "jpeg",
+      "to": "heic",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-jpeg",
+      "outcome": "lossy",
+      "loss_codes": [
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "jpeg",
+      "to": "qr",
+      "status": "supported",
+      "lane": "matrix",
+      "projection": "surface->matrix",
+      "reason": null,
+      "fixture": "rect-jpeg",
+      "outcome": "refused",
+      "loss_codes": [
+        "module-size"
+      ]
+    },
+    {
+      "from": "webp",
+      "to": "svg",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-webp",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "webp",
+      "to": "emf",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-webp",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "webp",
+      "to": "cgm",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-webp",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "webp",
+      "to": "pdf",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-webp",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "webp",
+      "to": "ps",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-webp",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "webp",
+      "to": "wmf",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "no-projection",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    },
+    {
+      "from": "webp",
+      "to": "png",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-webp",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "webp",
+      "to": "dib",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-webp",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "webp",
+      "to": "jpeg",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-webp",
+      "outcome": "lossy",
+      "loss_codes": [
+        "alpha_dropped",
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "webp",
+      "to": "webp",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "same-format",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    },
+    {
+      "from": "webp",
+      "to": "tiff",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-webp",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "webp",
+      "to": "gif",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-webp",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "webp",
+      "to": "bmp",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-webp",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "webp",
+      "to": "avif",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-webp",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "webp",
+      "to": "jxl",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-webp",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "webp",
+      "to": "heic",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-webp",
+      "outcome": "lossy",
+      "loss_codes": [
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "webp",
+      "to": "qr",
+      "status": "supported",
+      "lane": "matrix",
+      "projection": "surface->matrix",
+      "reason": null,
+      "fixture": "rect-webp",
+      "outcome": "refused",
+      "loss_codes": [
+        "module-size"
+      ]
+    },
+    {
+      "from": "tiff",
+      "to": "svg",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-tiff",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "tiff",
+      "to": "emf",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-tiff",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "tiff",
+      "to": "cgm",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-tiff",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "tiff",
+      "to": "pdf",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-tiff",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "tiff",
+      "to": "ps",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-tiff",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "tiff",
+      "to": "wmf",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "no-projection",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    },
+    {
+      "from": "tiff",
+      "to": "png",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-tiff",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "tiff",
+      "to": "dib",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-tiff",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "tiff",
+      "to": "jpeg",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-tiff",
+      "outcome": "lossy",
+      "loss_codes": [
+        "alpha_dropped",
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "tiff",
+      "to": "webp",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-tiff",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "tiff",
+      "to": "tiff",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "same-format",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    },
+    {
+      "from": "tiff",
+      "to": "gif",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-tiff",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "tiff",
+      "to": "bmp",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-tiff",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "tiff",
+      "to": "avif",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-tiff",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "tiff",
+      "to": "jxl",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-tiff",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "tiff",
+      "to": "heic",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-tiff",
+      "outcome": "lossy",
+      "loss_codes": [
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "tiff",
+      "to": "qr",
+      "status": "supported",
+      "lane": "matrix",
+      "projection": "surface->matrix",
+      "reason": null,
+      "fixture": "rect-tiff",
+      "outcome": "refused",
+      "loss_codes": [
+        "module-size"
+      ]
+    },
+    {
+      "from": "gif",
+      "to": "svg",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-gif",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "gif",
+      "to": "emf",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-gif",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "gif",
+      "to": "cgm",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-gif",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "gif",
+      "to": "pdf",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-gif",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "gif",
+      "to": "ps",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-gif",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "gif",
+      "to": "wmf",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "no-projection",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    },
+    {
+      "from": "gif",
+      "to": "png",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-gif",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "gif",
+      "to": "dib",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-gif",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "gif",
+      "to": "jpeg",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-gif",
+      "outcome": "lossy",
+      "loss_codes": [
+        "alpha_dropped",
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "gif",
+      "to": "webp",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-gif",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "gif",
+      "to": "tiff",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-gif",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "gif",
+      "to": "gif",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "same-format",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    },
+    {
+      "from": "gif",
+      "to": "bmp",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-gif",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "gif",
+      "to": "avif",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-gif",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "gif",
+      "to": "jxl",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-gif",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "gif",
+      "to": "heic",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-gif",
+      "outcome": "lossy",
+      "loss_codes": [
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "gif",
+      "to": "qr",
+      "status": "supported",
+      "lane": "matrix",
+      "projection": "surface->matrix",
+      "reason": null,
+      "fixture": "rect-gif",
+      "outcome": "refused",
+      "loss_codes": [
+        "module-size"
+      ]
+    },
+    {
+      "from": "bmp",
+      "to": "svg",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-bmp",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "bmp",
+      "to": "emf",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-bmp",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "bmp",
+      "to": "cgm",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-bmp",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "bmp",
+      "to": "pdf",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-bmp",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "bmp",
+      "to": "ps",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-bmp",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "bmp",
+      "to": "wmf",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "no-projection",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    },
+    {
+      "from": "bmp",
+      "to": "png",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-bmp",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "bmp",
+      "to": "dib",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-bmp",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "bmp",
+      "to": "jpeg",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-bmp",
+      "outcome": "lossy",
+      "loss_codes": [
+        "alpha_dropped",
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "bmp",
+      "to": "webp",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-bmp",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "bmp",
+      "to": "tiff",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-bmp",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "bmp",
+      "to": "gif",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-bmp",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "bmp",
+      "to": "bmp",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "same-format",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    },
+    {
+      "from": "bmp",
+      "to": "avif",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-bmp",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "bmp",
+      "to": "jxl",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-bmp",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "bmp",
+      "to": "heic",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-bmp",
+      "outcome": "lossy",
+      "loss_codes": [
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "bmp",
+      "to": "qr",
+      "status": "supported",
+      "lane": "matrix",
+      "projection": "surface->matrix",
+      "reason": null,
+      "fixture": "rect-bmp",
+      "outcome": "refused",
+      "loss_codes": [
+        "module-size"
+      ]
+    },
+    {
+      "from": "avif",
+      "to": "svg",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-avif",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression",
+        "partial-alpha"
+      ]
+    },
+    {
+      "from": "avif",
+      "to": "emf",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-avif",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression",
+        "partial-alpha"
+      ]
+    },
+    {
+      "from": "avif",
+      "to": "cgm",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-avif",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression",
+        "partial-alpha"
+      ]
+    },
+    {
+      "from": "avif",
+      "to": "pdf",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-avif",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression",
+        "partial-alpha"
+      ]
+    },
+    {
+      "from": "avif",
+      "to": "ps",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-avif",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression",
+        "partial-alpha"
+      ]
+    },
+    {
+      "from": "avif",
+      "to": "wmf",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "no-projection",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    },
+    {
+      "from": "avif",
+      "to": "png",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-avif",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "avif",
+      "to": "dib",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-avif",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "avif",
+      "to": "jpeg",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-avif",
+      "outcome": "lossy",
+      "loss_codes": [
+        "alpha_dropped",
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "avif",
+      "to": "webp",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-avif",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "avif",
+      "to": "tiff",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-avif",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "avif",
+      "to": "gif",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-avif",
+      "outcome": "lossy",
+      "loss_codes": [
+        "alpha_binarized",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "avif",
+      "to": "bmp",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-avif",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "avif",
+      "to": "avif",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "same-format",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    },
+    {
+      "from": "avif",
+      "to": "jxl",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-avif",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "avif",
+      "to": "heic",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-avif",
+      "outcome": "lossy",
+      "loss_codes": [
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "avif",
+      "to": "qr",
+      "status": "supported",
+      "lane": "matrix",
+      "projection": "surface->matrix",
+      "reason": null,
+      "fixture": "rect-avif",
+      "outcome": "refused",
+      "loss_codes": [
+        "module-size"
+      ]
+    },
+    {
+      "from": "jxl",
+      "to": "svg",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-jxl",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "jxl",
+      "to": "emf",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-jxl",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "jxl",
+      "to": "cgm",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-jxl",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "jxl",
+      "to": "pdf",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-jxl",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "jxl",
+      "to": "ps",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-jxl",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "jxl",
+      "to": "wmf",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "no-projection",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    },
+    {
+      "from": "jxl",
+      "to": "png",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-jxl",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "jxl",
+      "to": "dib",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-jxl",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "jxl",
+      "to": "jpeg",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-jxl",
+      "outcome": "lossy",
+      "loss_codes": [
+        "alpha_dropped",
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "jxl",
+      "to": "webp",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-jxl",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "jxl",
+      "to": "tiff",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-jxl",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "jxl",
+      "to": "gif",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-jxl",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "jxl",
+      "to": "bmp",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-jxl",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "jxl",
+      "to": "avif",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-jxl",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "jxl",
+      "to": "jxl",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "same-format",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    },
+    {
+      "from": "jxl",
+      "to": "heic",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-jxl",
+      "outcome": "lossy",
+      "loss_codes": [
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "jxl",
+      "to": "qr",
+      "status": "supported",
+      "lane": "matrix",
+      "projection": "surface->matrix",
+      "reason": null,
+      "fixture": "rect-jxl",
+      "outcome": "refused",
+      "loss_codes": [
+        "module-size"
+      ]
+    },
+    {
+      "from": "heic",
+      "to": "svg",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-heic",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression",
+        "partial-alpha"
+      ]
+    },
+    {
+      "from": "heic",
+      "to": "emf",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-heic",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression",
+        "partial-alpha"
+      ]
+    },
+    {
+      "from": "heic",
+      "to": "cgm",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-heic",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression",
+        "partial-alpha"
+      ]
+    },
+    {
+      "from": "heic",
+      "to": "pdf",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-heic",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression",
+        "partial-alpha"
+      ]
+    },
+    {
+      "from": "heic",
+      "to": "ps",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->drawing",
+      "reason": null,
+      "fixture": "rect-heic",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression",
+        "partial-alpha"
+      ]
+    },
+    {
+      "from": "heic",
+      "to": "wmf",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "no-projection",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    },
+    {
+      "from": "heic",
+      "to": "png",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-heic",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "heic",
+      "to": "dib",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-heic",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "heic",
+      "to": "jpeg",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-heic",
+      "outcome": "lossy",
+      "loss_codes": [
+        "alpha_dropped",
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "heic",
+      "to": "webp",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-heic",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "heic",
+      "to": "tiff",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-heic",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "heic",
+      "to": "gif",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-heic",
+      "outcome": "lossy",
+      "loss_codes": [
+        "alpha_binarized",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "heic",
+      "to": "bmp",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-heic",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "heic",
+      "to": "avif",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-heic",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "heic",
+      "to": "jxl",
+      "status": "supported",
+      "lane": "raster",
+      "projection": "surface->surface",
+      "reason": null,
+      "fixture": "rect-heic",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "heic",
+      "to": "heic",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "same-format",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    },
+    {
+      "from": "heic",
+      "to": "qr",
+      "status": "supported",
+      "lane": "matrix",
+      "projection": "surface->matrix",
+      "reason": null,
+      "fixture": "rect-heic",
+      "outcome": "refused",
+      "loss_codes": [
+        "module-size"
+      ]
+    },
+    {
+      "from": "qr",
+      "to": "svg",
+      "status": "supported",
+      "lane": "matrix",
+      "projection": "matrix->drawing",
+      "reason": null,
+      "fixture": "hello-world-qr",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "qr",
+      "to": "emf",
+      "status": "supported",
+      "lane": "matrix",
+      "projection": "matrix->drawing",
+      "reason": null,
+      "fixture": "hello-world-qr",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "qr",
+      "to": "cgm",
+      "status": "supported",
+      "lane": "matrix",
+      "projection": "matrix->drawing",
+      "reason": null,
+      "fixture": "hello-world-qr",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "qr",
+      "to": "pdf",
+      "status": "supported",
+      "lane": "matrix",
+      "projection": "matrix->drawing",
+      "reason": null,
+      "fixture": "hello-world-qr",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "qr",
+      "to": "ps",
+      "status": "supported",
+      "lane": "matrix",
+      "projection": "matrix->drawing",
+      "reason": null,
+      "fixture": "hello-world-qr",
+      "outcome": "refused",
+      "loss_codes": [
+        "shape-approximated"
+      ]
+    },
+    {
+      "from": "qr",
+      "to": "wmf",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "no-projection",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    },
+    {
+      "from": "qr",
+      "to": "png",
+      "status": "supported",
+      "lane": "matrix",
+      "projection": "matrix->surface",
+      "reason": null,
+      "fixture": "hello-world-qr",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "qr",
+      "to": "dib",
+      "status": "supported",
+      "lane": "matrix",
+      "projection": "matrix->surface",
+      "reason": null,
+      "fixture": "hello-world-qr",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "qr",
+      "to": "jpeg",
+      "status": "supported",
+      "lane": "matrix",
+      "projection": "matrix->surface",
+      "reason": null,
+      "fixture": "hello-world-qr",
+      "outcome": "lossy",
+      "loss_codes": [
+        "alpha_dropped",
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "qr",
+      "to": "webp",
+      "status": "supported",
+      "lane": "matrix",
+      "projection": "matrix->surface",
+      "reason": null,
+      "fixture": "hello-world-qr",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "qr",
+      "to": "tiff",
+      "status": "supported",
+      "lane": "matrix",
+      "projection": "matrix->surface",
+      "reason": null,
+      "fixture": "hello-world-qr",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "qr",
+      "to": "gif",
+      "status": "supported",
+      "lane": "matrix",
+      "projection": "matrix->surface",
+      "reason": null,
+      "fixture": "hello-world-qr",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "qr",
+      "to": "bmp",
+      "status": "supported",
+      "lane": "matrix",
+      "projection": "matrix->surface",
+      "reason": null,
+      "fixture": "hello-world-qr",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "qr",
+      "to": "avif",
+      "status": "supported",
+      "lane": "matrix",
+      "projection": "matrix->surface",
+      "reason": null,
+      "fixture": "hello-world-qr",
+      "outcome": "lossy",
+      "loss_codes": [
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "qr",
+      "to": "jxl",
+      "status": "supported",
+      "lane": "matrix",
+      "projection": "matrix->surface",
+      "reason": null,
+      "fixture": "hello-world-qr",
+      "outcome": "faithful",
+      "loss_codes": []
+    },
+    {
+      "from": "qr",
+      "to": "heic",
+      "status": "supported",
+      "lane": "matrix",
+      "projection": "matrix->surface",
+      "reason": null,
+      "fixture": "hello-world-qr",
+      "outcome": "lossy",
+      "loss_codes": [
+        "chroma_subsampling",
+        "lossy_compression"
+      ]
+    },
+    {
+      "from": "qr",
+      "to": "qr",
+      "status": "unsupported",
+      "lane": null,
+      "projection": null,
+      "reason": "same-format",
+      "fixture": null,
+      "outcome": null,
+      "loss_codes": []
+    }
+  ]
+}

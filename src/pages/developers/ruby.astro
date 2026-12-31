@@ -15,9 +15,10 @@ const modelGems = [
   PACKAGES['eikogram-pdf-gem'],
   PACKAGES['eikogram-ps-gem'],
 ];
+const hubCrate = PACKAGES['claricle-crate'];
 
 const DESCRIPTION =
-  'Ruby quickstart for eikogram: install the claricle 0.3.11 gem, convert between SVG, EMF, EPS, PS, CGM, PDF, PNG, DIB and QR, read the lossiness verdict, write and verify Ed25519-signable conversion receipts, repair SVG deterministically and run the embedded conformance lenses.';
+  'Ruby quickstart for eikogram: install the claricle 0.3.12 gem, convert between SVG, EMF, EPS, PS, CGM, PDF, WMF, PNG, DIB and QR (with the raster codec formats through the Rust hub), read the lossiness verdict, write and verify Ed25519-signable conversion receipts, repair SVG deterministically and run the embedded conformance lenses.';
 
 const subnav = [
   { href: '/developers/', label: 'Overview' },
@@ -128,7 +129,7 @@ receipt.to_json  # canonical JSON; byte-identical for the same inputs</code></pr
       <header class="ia-section-head">
         <h2 id="repair-heading">Deterministic SVG repair</h2>
         <p>
-          <code>Claricle.repair</code> (claricle 0.3.11) validates an SVG file,
+          <code>Claricle.repair</code> (claricle 0.3.11+) validates an SVG file,
           applies only safe deterministic remediations, re-validates, and
           writes output only when no errors remain. The pre-pass removes
           characters forbidden by XML 1.0, moves a stray XML declaration back
@@ -211,10 +212,10 @@ result = Claricle.repair("diagram.svg", profile: :lucid_fix)</code></pre>
         <h2 id="native-heading">The native hub lane</h2>
       </header>
       <ul class="ia-status-list">
-        <li>With the native hub library loaded (<code>claricle-ffi</code> 0.1.0, published on crates.io and shipped in the eikogram-svg platform gems, pinned to claricle 0.4.4 and eikogram 0.1.5), the full 8-format matrix of 56 directed pairs — including PNG/DIB → vector tracing through the eikogram 0.1.4 tracing feature — is available from the gem.</li>
-        <li>Without it, the Ruby handlers cover SVG, EMF, EPS and PS conversions plus CGM → PDF; CGM inspect and conform are registered in the 0.3.11 gem. Other conversions raise <code>Claricle::UnsupportedFormat</code>.</li>
-        <li>DIB and QR are hub-only formats: they appear in <code>Claricle.formats</code> only when the native hub lane is loadable.</li>
-        <li>The claricle 0.3.11 Ruby CLI registers conform for SVG, PDF, EMF, PNG, CGM (WebCGM 2.1) and PostScript/EPS (levels 1–3). The Rust hub's conform composes the folded PDF and CGM lenses and answers <code>Error::NoConformLens</code> for the others.</li>
+        <li>With the native hub library loaded (<code>claricle-ffi</code> 0.1.0, published on crates.io; eikogram-svg 0.14.10 ships the library rebuilt from claricle 0.4.5, eikogram-emf 0.1.1 and eikogram-ps 0.1.6), the Ruby lane gains WMF source conversions (WMF → SVG/EMF/CGM/PDF/PS/PNG/DIB/QR), raster → vector tracing and the Rust PostScript conform lens. The current Rust hub crate <code>claricle</code> {hubCrate.version} holds the full 17-format matrix of 256 wired pairs (289 ordered pairs), including the eight raster codec formats; the Ruby platform gems pin an earlier hub revision until eikogram-svg is rebuilt.</li>
+        <li>Without it, the Ruby handlers cover SVG, EMF, EPS and PS conversions plus CGM → PDF; CGM inspect and conform are registered since 0.3.9 and the WMF handler (inspect and hub conversion) since 0.3.12. Other conversions raise <code>Claricle::UnsupportedFormat</code>.</li>
+        <li>DIB, QR, WMF and the raster codec formats are hub-lane formats: DIB and QR appear in <code>Claricle.formats</code> only when the native hub lane is loadable, and WMF conversion needs a hub library built from claricle 0.4.5+.</li>
+        <li>The claricle 0.3.12 Ruby CLI registers conform for SVG, PDF, EMF, PNG, CGM (WebCGM 2.1) and PostScript/EPS (levels 1–3); there is no WMF conform lens. The Rust hub's conform composes the folded PDF, CGM and PostScript lenses and answers <code>Error::NoConformLens</code> for the others.</li>
       </ul>
     </section>
 

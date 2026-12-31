@@ -8,10 +8,12 @@ import {
   CAPABILITY_ORDER,
   CONVERSION_MATRIX,
   FORMATS,
+  MATRIX_SOURCE,
   MODELS,
   formatHref,
   getFormat,
   isRaster,
+  matrixRowsFor,
   packageRef,
   profilesFor,
   type FormatSlug,
@@ -26,8 +28,16 @@ const slug = Astro.params.slug as FormatSlug;
 const entry = getFormat(slug);
 const model = entry.model ? MODELS[entry.model] : null;
 const targets = CONVERSION_MATRIX[slug].map((target) => getFormat(target));
+const rows = matrixRowsFor(slug);
 const profiles = profilesFor(slug);
 const packages = entry.packages.map(packageRef);
+const gemVersion = packageRef('claricle-gem').version;
+const hubVersion = MATRIX_SOURCE.hubVersion;
+const outcomeLabels: Record<string, string> = {
+  faithful: 'Faithful (empty LossReport)',
+  lossy: 'Lossy (recorded loss codes)',
+  refused: 'Refused (Error::Projection with the loss report)',
+};
 
 const subnav = [
   { href: '/formats/', label: 'Overview' },
@@ -58,7 +68,7 @@ const description = `${entry.summary} Detect, inspect, conform and convert ${ent
     <Breadcrumbs items={[{ label: 'Formats', href: '/formats/' }, { label: entry.name }]} />
 
     <header class="ia-head">
-      <p class="eyebrow">{entry.family}{model ? ` · ${model.name}` : ' · detect-only'}</p>
+      <p class="eyebrow">{entry.family}{model ? ` · ${model.name}` : ''}</p>
       <h1>{entry.name} <span class="long-name">{entry.longName}</span></h1>
       <p class="ia-lede">{entry.summary}</p>
     </header>
@@ -146,13 +156,12 @@ const description = `${entry.summary} Detect, inspect, conform and convert ${ent
         {targets.length > 0 ? (
           <p>
             {entry.name} converts to {targets.length}
-            {targets.length === 1 ? ' target' : ' targets'} in the hub matrix:
+            {targets.length === 1 ? ' target' : ' targets'} in the hub matrix
+            (claricle {hubVersion}):
           </p>
         ) : (
           <p>
-            {entry.name} has no hub conversion targets. It is detect-only: the
-            hub identifies {entry.name} input and wires no conversion from or
-            to it.
+            {entry.name} has no hub conversion targets.
           </p>
         )}
       </header>
@@ -163,33 +172,84 @@ const description = `${entry.summary} Detect, inspect, conform and convert ${ent
           ))}
         </ul>
       )}
+      {rows.length > 0 && (
+        <div class="ia-table-wrap" role="region" aria-label={`${entry.name} conversion outcomes`} tabindex="0">
+          <table class="ia-table">
+            <caption class="sr-only">
+              Wired targets of {entry.name}, with the measured outcome and recorded loss codes on the canonical source fixture of the claricle conversion ledger.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Target</th>
+                <th scope="col">Outcome on the canonical fixture</th>
+                <th scope="col">Loss codes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr>
+                  <th scope="row">
+                    <a class="ia-link" href={formatHref(row.to)}>{getFormat(row.to).name}</a>
+                  </th>
+                  <td>{row.outcome ? (outcomeLabels[row.outcome] ?? row.outcome) : '—'}</td>
+                  <td>
+                    {row.loss_codes.length > 0
+                      ? row.loss_codes.map((code, index) => (
+                          <>{index > 0 ? ' ' : ''}<code>{code}</code></>
+                        ))
+                      : '—'}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p class="ia-note conversion-note">
+        Outcomes are measured on the canonical source fixtures of the claricle
+        conversion ledger (<code>tests/fixtures/conversion-matrix.tsv</code> of
+        claricle-rs at <code>{MATRIX_SOURCE.commit ? MATRIX_SOURCE.commit.slice(0, 12) : 'main'}</code>):
+        faithful succeeds with an empty LossReport, lossy succeeds with the
+        recorded loss codes, and refused answers <code>Error::Projection</code>
+        carrying the loss report. A pair not listed above is unwired; see the
+        <a class="ia-link" href="/formats/#matrix">full matrix</a>.
+      </p>
       {entry.withoutNativeHub.length > 0 && (
         <p class="ia-note conversion-note">
           <strong>Without the native hub library</strong> (Ruby handlers in
-          claricle 0.3.11): {entry.withoutNativeHub.map((target, index) => (
+          claricle {gemVersion}): {entry.withoutNativeHub.map((target, index) => (
             <>{index > 0 ? ', ' : ''}<a class="ia-link" href={formatHref(target)}>{getFormat(target).name}</a></>
           ))}{entry.withoutNativeNote ? `. ${entry.withoutNativeNote}` : '.'}
         </p>
       )}
       {targets.length > 0 && entry.withoutNativeHub.length === 0 && (
         <p class="ia-note conversion-note">
-          Conversions for {entry.name} run through the native hub library
-          (<code>claricle-ffi</code> 0.1.0, shipped in the eikogram-svg platform gems).
+          {slug === 'wmf'
+            ? `WMF conversion runs through the native hub library built from claricle 0.4.5 or later (shipped in eikogram-svg 0.14.10+); the claricle ${gemVersion} Ruby handler inspects WMF and converts it through that lane.`
+            : `Conversions for ${entry.name} run through the native hub library (claricle-ffi 0.1.0, shipped in the eikogram-svg platform gems).`}
         </p>
       )}
       {isRaster(slug) && (
         <p class="ia-note conversion-note">
           Raster → vector tracing: {entry.name} traces to SVG, EMF, CGM, PDF
-          and PostScript through the eikogram 0.1.4 tracing feature. The trace
-          is polygonal and lossy, and records its loss codes (partial-alpha,
-          color-bands, small-region, polygon-limit, vertex-limit, color-space)
-          in the LossReport.
+          and PostScript through the eikogram tracing lane (feature added in
+          0.1.4; current eikogram 0.1.6). The trace is polygonal and lossy,
+          composing codec decode losses ahead of the tracer’s loss codes
+          (partial-alpha, color-bands, small-region, polygon-limit,
+          vertex-limit, color-space) in the LossReport.
         </p>
       )}
       {slug !== 'wmf' && (
         <p class="ia-note conversion-note">
           Inbound conversions to {entry.name} come from the sources whose row
           lists it; see the <a class="ia-link" href="/formats/#matrix">full matrix</a>.
+        </p>
+      )}
+      {slug === 'wmf' && (
+        <p class="ia-note conversion-note">
+          WMF is source-only: the hub has no WMF writer, so no inbound
+          conversion targets WMF. See the
+          <a class="ia-link" href="/formats/#matrix">full matrix</a>.
         </p>
       )}
     </section>

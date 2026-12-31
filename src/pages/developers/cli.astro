@@ -8,7 +8,7 @@ import { webPageLd, breadcrumbLd } from '../../data/seo';
 const quickstart = QUICKSTARTS.find((entry) => entry.id === 'cli')!;
 
 const DESCRIPTION =
-  'CLI quickstart for claricle: formats, inspect, conform, deterministic SVG repair, convert and verify-receipt with typed exit codes and JSON output, from the claricle 0.3.11 gem.';
+  'CLI quickstart for claricle: formats, inspect, conform, deterministic SVG repair, convert and verify-receipt with typed exit codes and JSON output, from the claricle 0.3.12 gem.';
 
 const subnav = [
   { href: '/developers/', label: 'Overview' },
@@ -54,11 +54,13 @@ const subnav = [
       <pre class="ia-install"><code>{quickstart.install}</code></pre>
       <p class="ia-note install-note">
         The CLI ships in the claricle {quickstart.version} gem. With the native
-        hub library loaded (claricle-ffi 0.1.0 in the eikogram-svg platform
-        gems, pinned to claricle 0.4.4 and eikogram 0.1.5) the full 56-pair
-        matrix — including PNG/DIB → vector tracing — is available; without it
-        the Ruby handlers cover SVG, EMF, EPS and PS conversions plus
-        CGM → PDF.
+        hub library loaded (claricle-ffi 0.1.0; eikogram-svg 0.14.10 ships the
+        library rebuilt from claricle 0.4.5, eikogram-emf 0.1.1 and
+        eikogram-ps 0.1.6) WMF source conversions, raster → vector tracing and
+        the Rust PostScript conform lens are available; the full 17-format,
+        256-pair matrix lives in the Rust hub crate claricle 0.4.7. Without the
+        library the Ruby handlers cover SVG, EMF, EPS and PS conversions plus
+        CGM → PDF and WMF inspect.
       </p>
     </section>
 
@@ -199,18 +201,24 @@ const subnav = [
               <td>No named CLI profile today; the default check runs the structural and chunk validation through eikopixel-png</td>
               <td>—</td>
             </tr>
+            <tr>
+              <th scope="row">WMF</th>
+              <td>No WMF conform lens at the hub; the eikogram-emf lens defines <code>strict</code> and <code>tolerant</code> over WMF, EMF and EMF+ rules</td>
+              <td>—</td>
+            </tr>
           </tbody>
         </table>
       </div>
       <p class="ia-note profiles-note">
-        The claricle 0.3.11 Ruby CLI registers conform for SVG, PDF, EMF, PNG,
+        The claricle 0.3.12 Ruby CLI registers conform for SVG, PDF, EMF, PNG,
         CGM and EPS/PS. The eikogram-pdf 0.8.19 lens adds the PDF/A levels
         <code>a2u</code>, <code>a3u</code>, <code>a4e</code> and
         <code>a4f</code>, PDF/UA-2 (<code>ua2</code>) and WTPDF
         (<code>wt1a</code>, <code>wt1r</code>) through
         <code>Eikogram::Pdf.validate</code>; the Rust hub's conform composes
-        the folded PDF and CGM lenses under <code>pdfa4</code>,
-        <code>pdfua2</code>, <code>wtpdf</code> and <code>webcgm21</code>, and
+        the folded PDF, CGM and PostScript lenses under <code>pdfa4</code>,
+        <code>pdfua2</code>, <code>wtpdf</code>, <code>webcgm21</code> and
+        <code>postscript-level-1</code>/<code>2</code>/<code>3</code>, and
         answers <code>NoConformLens</code> for the other formats.
       </p>
     </section>

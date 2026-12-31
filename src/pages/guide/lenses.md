@@ -32,6 +32,10 @@ The PostScript conformance lens is embedded in the `eikogram-ps` gem as `Eikogra
 
 The `eikopixel-png` lens validates PNG files down to the chunk. It carries 47 chunk validators across the PNG, APNG, MNG and JNG subformats, it checks cyclic-redundancy codes and chunk-ordering rules, and it operates under six profiles with output compatible with pngcheck.
 
+## The Rust hub lenses
+
+The Rust hub crate `claricle` composes the folded lenses of `eikogram-pdf`, `eikogram-cgm` and `eikogram-ps` (0.1.6) in `claricle::conform`: PDF under the `pdfa4`, `pdfua2` and `wtpdf` profiles, CGM under `webcgm21`, and PostScript under `postscript-level-1`, `postscript-level-2` and `postscript-level-3` (the source's `%%LanguageLevel` decides the default). A format without a Rust lens answers `Error::NoConformLens` rather than a fake pass.
+
 ## lens_core: shared diagnostics
 
 The `lens_core` library provides the diagnostics and profiling machinery that the lenses share, so that a finding is rendered the same way whichever lens produced it. It is declared as a runtime dependency by the lens gems.

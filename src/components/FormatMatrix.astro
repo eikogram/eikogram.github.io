@@ -1,25 +1,34 @@
 ---
 /**
  * FormatMatrix — the conversion matrix of the hub, derived from
- * `src/data/formats.ts`. Rows are source formats, columns target formats;
- * every cell is classified by `matrixCell` so the table cannot drift from
- * the data the per-format pages use.
+ * `src/data/formats.ts` (which reads the generated `conversion-matrix.json`,
+ * regenerated from the claricle-rs conversion ledger). Rows are source
+ * formats, columns target formats; every cell is classified by `matrixCell`
+ * so the table cannot drift from the data the per-format pages use.
  */
 import {
   ALL_FORMATS,
   CONVERSION_MATRIX,
   FORMATS,
+  MATRIX_SOURCE,
+  MATRIX_STATS,
   conversionPairCount,
   formatHref,
   matrixCell,
 } from '../data/formats';
 
 const pairCount = conversionPairCount();
+const stats = MATRIX_STATS;
 const cellClass: Record<string, string> = {
   supported: 'cell-supported',
   self: 'cell-self',
-  'detect-only': 'cell-detect',
-  'not-a-target': 'cell-self',
+  'source-only-target': 'cell-source-only',
+  unsupported: 'cell-self',
+};
+const outcomeClass: Record<string, string> = {
+  faithful: '',
+  lossy: 'cell-lossy',
+  refused: 'cell-refused',
 };
 ---
 
@@ -27,17 +36,19 @@ const cellClass: Record<string, string> = {
   <div class="ia-table-wrap matrix-scroll" role="region" aria-label="Format conversion matrix" tabindex="0">
     <table class="ia-table format-matrix">
       <caption class="sr-only">
-        Conversion matrix of the eikogram hub. {pairCount} directed conversions
-        are wired among the eight hub formats. A tick marks a wired
-        conversion, a dot marks the same format, “detect only” marks the WMF
-        row, and a dash marks a pair that is not wired. PNG and DIB rows
-        include vector targets traced through the eikogram tracing feature.
+        Conversion matrix of the eikogram hub: {stats.orderedPairs} ordered
+        pairs among the {stats.formats} hub formats, {pairCount} wired and
+        {stats.unsupported} unsupported ({stats.sameFormat} same-format and
+        {stats.targetWmf} targeting source-only WMF). A tick marks a wired
+        conversion, a dot marks the same format, and a dash marks a pair that
+        is not wired. On the canonical fixtures {stats.faithful} wired pairs
+        are faithful, {stats.lossy} lossy and {stats.refused} refused.
       </caption>
       <thead>
         <tr>
           <th scope="col">From \ To</th>
           {ALL_FORMATS.map((target) => (
-            <th scope="col" class:list={['col-head', { 'col-wmf': target === 'wmf' }]}>
+            <th scope="col" class:list={['col-head', { 'col-source-only': target === 'wmf' }]}>
               {FORMATS[target].name}
             </th>
           ))}
@@ -48,14 +59,19 @@ const cellClass: Record<string, string> = {
           <tr>
             <th scope="row" class="row-head">
               <a href={formatHref(source)}>{FORMATS[source].name}</a>
-              {source === 'wmf' && <span class="row-note">detect-only</span>}
+              {source === 'wmf' && <span class="row-note">source-only</span>}
             </th>
             {ALL_FORMATS.map((target) => {
               const cell = matrixCell(source, target);
               return (
                 <td
-                  class:list={['matrix-cell', cellClass[cell.status]]}
+                  class:list={[
+                    'matrix-cell',
+                    cellClass[cell.status],
+                    cell.outcome ? outcomeClass[cell.outcome] : '',
+                  ]}
                   title={cell.note}
+                  data-outcome={cell.outcome ?? undefined}
                 >
                   <span aria-hidden="true">{cell.mark}</span>
                   <span class="sr-only">{cell.note}</span>
@@ -68,34 +84,39 @@ const cellClass: Record<string, string> = {
     </table>
   </div>
   <ul class="matrix-legend" aria-label="Matrix legend">
-    <li><span class="legend-mark cell-supported" aria-hidden="true">&#10003;</span> Wired conversion in the hub (claricle 0.4.4 via claricle-ffi 0.1.0).</li>
+    <li><span class="legend-mark cell-supported" aria-hidden="true">&#10003;</span> Wired conversion in the hub (claricle {MATRIX_SOURCE.hubVersion} via claricle-ffi 0.1.0).</li>
+    <li><span class="legend-mark cell-lossy" aria-hidden="true">&#10003;</span> Wired, lossy on the canonical fixture (recorded loss codes are in each cell’s title).</li>
+    <li><span class="legend-mark cell-refused" aria-hidden="true">&#10003;</span> Wired, refused on the canonical fixture (Error::Projection carrying the loss report).</li>
     <li><span class="legend-mark cell-self" aria-hidden="true">&middot;</span> Same format: not a conversion.</li>
-    <li><span class="legend-mark cell-detect" aria-hidden="true">detect only</span> WMF is detected and parsed but has no hub conversion.</li>
+    <li><span class="legend-mark cell-source-only" aria-hidden="true">&mdash;</span> WMF is source-only: the hub has no WMF writer, so WMF is not a target.</li>
   </ul>
   <p class="ia-note matrix-note">
-    {pairCount} directed conversions across {ALL_FORMATS.length - 1} hub
-    formats. PNG and DIB to the five vector targets are traced through the
-    eikogram tracing feature (polygonal, lossy with loud codes); WMF is
-    detect-only. The matrix is rendered from the same data module as the
-    per-format pages: {Object.keys(CONVERSION_MATRIX).length} rows, one per
-    format.
+    {stats.orderedPairs} ordered pairs across {stats.formats} hub formats:
+    {pairCount} wired conversions and {stats.unsupported} unsupported pairs
+    ({stats.sameFormat} same-format and {stats.targetWmf} targeting WMF). On
+    the canonical source fixtures the wired pairs measure {stats.faithful}
+    faithful, {stats.lossy} lossy and {stats.refused} refused, as recorded in
+    the conversion ledger <code>tests/fixtures/conversion-matrix.tsv</code> of
+    claricle-rs at <code>{MATRIX_SOURCE.commit ? MATRIX_SOURCE.commit.slice(0, 12) : 'main'}</code>.
+    The matrix is rendered from the same data module as the per-format pages:
+    {Object.keys(CONVERSION_MATRIX).length} rows and columns, one per format.
   </p>
 </div>
 
 <style>
   .format-matrix {
-    min-width: 820px;
-    font-size: 0.82rem;
+    min-width: 1180px;
+    font-size: 0.78rem;
   }
   .format-matrix thead th {
     text-align: center;
-    padding: 0.7rem 0.45rem;
+    padding: 0.7rem 0.35rem;
   }
   .format-matrix thead th:first-child {
     text-align: left;
     padding-left: 0.9rem;
   }
-  .col-wmf {
+  .col-source-only {
     color: var(--color-fmt-png) !important;
   }
   .row-head {
@@ -120,19 +141,24 @@ const cellClass: Record<string, string> = {
     text-align: center;
     white-space: nowrap;
     font-weight: 600;
-    padding: 0.55rem 0.4rem;
+    padding: 0.5rem 0.3rem;
   }
   .cell-supported {
     color: var(--color-fmt-raster);
     font-size: 0.95rem;
   }
+  .cell-lossy {
+    color: var(--color-fmt-png);
+  }
+  .cell-refused {
+    color: #b42318;
+  }
   .cell-self {
     color: var(--color-ink-muted);
   }
-  .cell-detect {
-    font-size: 0.68rem;
-    font-weight: 550;
-    color: var(--color-fmt-png);
+  .cell-source-only {
+    color: var(--color-ink-muted);
+    font-size: 0.85rem;
   }
   .matrix-legend {
     list-style: none;

@@ -8,7 +8,7 @@ The engines are the native tier of the program. The Ruby libraries carry every c
 
 ## emf-rs: the metafile core
 
-The `emf-rs` engine parses EMF, EMF+, and WMF documents and serves as the native core behind the `eikogram-emf` model. It matches the Ruby parser on the valid and corrupt fixture corpora against which compatibility is measured, which means its behavior is defined by the same corpus that defines the Ruby behavior rather than by a separate interpretation of the format. It is in build-out in the project register.
+The `emf-rs` engine parses EMF, EMF+, and WMF documents and serves as the native core behind the `eikogram-emf` model. It matches the Ruby parser on the valid and corrupt fixture corpora against which compatibility is measured, which means its behavior is defined by the same corpus that defines the Ruby behavior rather than by a separate interpretation of the format. The Rust crate `eikogram-emf` 0.1.1 is published on crates.io with WMF playback into the Eikogram Drawing Model; the `emf-rs` entry remains in build in the project register.
 
 ## pdf-rs: the PDF core
 
@@ -21,6 +21,10 @@ The `cgm-rs` engine carries the ISO/IEC 8632 binary element framing, the 116-ele
 ## postscript-rs: the PostScript core
 
 The `postscript-rs` engine carries the PostScript tokenizer, the DSC header parser and the operator vocabulary behind the `eikogram-ps` gem, gated on byte-for-byte token-stream parity with the Ruby lexer. It is published on crates.io as `eikogram-ps`.
+
+## eikopixel: the raster codecs
+
+The eikopixel 0.2.0 Surface is the raster super-model, and the eight pure-Rust codec crates 0.1.0 published on crates.io implement its codec contract: `eikopixel-jpeg` (quality 85, 4:2:0), `eikopixel-webp` (lossless default), `eikopixel-tiff` (uncompressed default), `eikopixel-gif`, `eikopixel-bmp`, `eikopixel-avif` (heifer decode, ravif/rav1e encode, lossy), `eikopixel-jxl` (jxl-oxide decode, jixel encode, lossless distance 0 default) and `eikopixel-heic` (heifer decode and encode, lossy default). Each returns a loss report that the hub composes into the conversion LossReport.
 
 ## png-rs: the PNG chunk core
 

@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../components/BaseLayout.astro';
 import { webPageLd, breadcrumbLd } from '../data/seo';
-import { conformanceProfileCount } from '../data/formats';
+import { MATRIX_STATS, conformanceProfileCount, conversionPairCount } from '../data/formats';
 import {
   CONFORMANCE,
   CONFORMANCE_STATUS_LABEL,
@@ -25,6 +25,8 @@ const DESCRIPTION =
 
 const okRows = measuredRowCount();
 const okTools = measuredToolCount();
+const stats = MATRIX_STATS;
+const pairCount = conversionPairCount();
 const caseCount = BENCHMARK_CASE_NAMES.length;
 const profileCount = conformanceProfileCount();
 const conformance = CONFORMANCE;
@@ -64,7 +66,7 @@ const COMPARISONS: Comparison[] = [
     name: 'fig2dev-rs',
     strength: 'Converts Xfig FIG drawings to vector and raster output formats, implemented in Rust.',
     difference:
-      'eikogram converts among eight hub formats (SVG, EMF, CGM, PDF, PostScript/EPS, PNG, DIB, QR) across 56 directed pairs, including PNG and DIB tracing to the five vector targets through the eikogram 0.1.4 tracing feature, composing through three super-models with a LossReport and embedded conformance lenses.',
+      `eikogram converts among seventeen hub formats (SVG, EMF, CGM, PDF, PostScript/EPS, WMF, PNG, DIB, JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL, HEIC and QR) across ${stats.orderedPairs} ordered pairs, ${pairCount} of them wired — ${stats.faithful} faithful, ${stats.lossy} lossy and ${stats.refused} refused on the canonical fixtures — including every raster format tracing to the five vector targets through the eikogram tracing lane, composing through three super-models with a LossReport and embedded conformance lenses.`,
     boundary:
       'If your source drawings are Xfig FIG files, fig2dev-rs is purpose-built for that input; FIG is not a hub format.',
   },
@@ -112,7 +114,7 @@ const DIFFERENTIATORS = [
   },
   {
     title: 'A LossReport on every conversion',
-    body: 'The result carries a faithful-or-loud record of what the target could not hold, with stable codes and details; a strict projection failure returns the report rather than a damaged file. PNG/DIB → vector tracing is polygonal and reports its loss codes (partial-alpha, color-bands, small-region, polygon-limit, vertex-limit, color-space).',
+    body: 'The result carries a faithful-or-loud record of what the target could not hold, with stable codes and details; a strict projection failure returns the report rather than a damaged file. Raster → vector tracing is polygonal and reports its loss codes (partial-alpha, color-bands, small-region, polygon-limit, vertex-limit, color-space), and the raster codecs compose their decode and encode losses (lossy_compression, alpha_dropped, chroma_subsampling, alpha_binarized).',
   },
   {
     title: 'Embedded conformance lenses',
@@ -124,7 +126,7 @@ const DIFFERENTIATORS = [
   },
   {
     title: 'Multi-runtime backend',
-    body: 'Rust crates and the hub, Ruby gems and the CLI, the claricle-mcp stdio server for agents and a PostScript Python binding, with Python/TypeScript hub bindings and the claricle-wasm npm package in progress. One conversion matrix behind all of them.',
+    body: 'Rust crates and the hub, Ruby gems and the CLI, the claricle-mcp stdio server for agents and a PostScript Python binding; the claricle-wasm 0.1.0 package is built with npm publication pending the owner’s 2FA, and Python/TypeScript hub bindings are in progress. One conversion matrix behind all of them.',
   },
   {
     title: 'Deterministic output',
@@ -362,9 +364,9 @@ const DIFFERENTIATORS = [
         <li>It is not a raster image editor: no filters, compositing or retouching.</li>
         <li>It does not execute PostScript or embed an interpreter.</li>
         <li>It is not a PDF renderer, editor or signing library; the lens checks PAdES and LTV signatures but does not create them.</li>
-        <li>Raster → vector tracing is polygonal and lossy: PNG and DIB trace to SVG, EMF, CGM, PDF and PostScript with loss codes, not pixel-faithful vectorisation. WMF is detect-only and conversion is not provided.</li>
-        <li>Rasterisation renders clip-from-path, pattern and hatch fills and embedded PNG/JPEG images through eikogram 0.1.5, but text runs and gradient fills remain lossy and recorded in the LossReport.</li>
-        <li>The MCP server is a local stdio binary built from claricle-rs (not a hosted service and not a crates.io release); claricle-wasm is not yet published on npm.</li>
+        <li>Raster → vector tracing is polygonal and lossy: the ten raster formats trace to SVG, EMF, CGM, PDF and PostScript with loss codes, not pixel-faithful vectorisation. WMF is source-only: it converts to sixteen targets and no conversion targets WMF.</li>
+        <li>Rasterisation renders clip-from-path, pattern and hatch fills and embedded PNG/JPEG images through eikogram 0.1.5 and gradient fills through eikogram 0.1.6; text runs remain lossy and recorded in the LossReport.</li>
+        <li>The MCP server is a local stdio binary built from claricle-rs (not a hosted service and not a crates.io release); the claricle-wasm 0.1.0 npm package is built and the npm publication is pending the owner’s 2FA.</li>
         <li>It does not claim to replace a dedicated validator, renderer or converter for every job; the table above states the boundary in each row.</li>
       </ul>
       <div class="ia-actions claims-actions">
