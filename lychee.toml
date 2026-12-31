@@ -21,4 +21,7 @@ exclude = [
   # clients; the links stay in the pages, the checker skips them.
   '^https?://(www\.)?iso\.org/',
   '^https?://(www\.)?adobe\.com/',
+  # PDF Association pages (WTPDF resources) also answer 403 to non-browser
+  # clients; the links stay in the pages, the checker skips them.
+  '^https?://(www\.)?pdfa\.org/',
 ]
