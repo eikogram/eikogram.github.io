@@ -10,9 +10,9 @@ The model libraries turn the bytes of a format into typed objects that a program
 
 The `eikogram-emf` library is a clean-room Ruby parser that reads Microsoft metafile records into an object-oriented domain model and serializes the model back to binary. It covers WMF, EMF, and the EMF+ extension, and it carries an optional Rust native backend that accelerates parsing on the platforms where the backend is packaged.
 
-## eikogram-postscript: PostScript and EPS
+## eikogram-ps: PostScript and EPS
 
-The `eikogram-postscript` library is a pure-Ruby parser with a typed domain model and serializer for PostScript and Encapsulated PostScript (EPS). It produces the typed program model that the claricle PostScript transformer consumes, and it is independently reusable by any tool that reads, writes, or transforms PostScript.
+The `eikogram-ps` library is a pure-Ruby parser with a typed domain model and serializer for PostScript and Encapsulated PostScript (EPS). It produces the typed program model that the claricle PostScript transformer consumes, and it is independently reusable by any tool that reads, writes, or transforms PostScript.
 
 ## eikogram-cgm: the CGM metafile
 

@@ -273,8 +273,8 @@
   {
    "engine": "postscript-rs",
    "title": "postscript-rs",
-   "repository": "https://github.com/eikogram/eikogram-postscript",
-   "standfirst": "The postscript-rs engine is the Rust native core behind the eikogram-postscript gem: it tokenizes PostScript source, parses the DSC document header, and carries the operator vocabulary. Its token stream is gated on byte-for-byte parity with the Ruby lexer.",
+   "repository": "https://github.com/eikogram/eikogram-ps-rs",
+   "standfirst": "The postscript-rs engine is the Rust native core behind the eikogram-ps gem: it tokenizes PostScript source, parses the DSC document header, and carries the operator vocabulary. Its token stream is gated on byte-for-byte parity with the Ruby lexer.",
    "coverage": {
     "title": "Tokenizer and vocabulary coverage",
     "note": "The engine implements the PostScript tokenizer, the DSC header parser and the operator vocabulary lookup; the AST builder, the model and the serializer stay in the Ruby gem. The figures below are counted from its own crates and from the vocabulary it carries.",
@@ -298,7 +298,7 @@
       "label": "Operators in the vocabulary",
       "value": 194,
       "unit": "operators",
-      "source": "The figure counts the operator names in the vocabulary table the engine carries, generated from the eikogram-postscript gem's data."
+      "source": "The figure counts the operator names in the vocabulary table the engine carries, generated from the eikogram-ps gem's data."
      },
      {
       "id": "dsc_header_fields",

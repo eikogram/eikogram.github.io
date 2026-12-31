@@ -31,7 +31,7 @@ The transformer libraries carry out the conversions that the model arrangement m
 
 The eikogram-emfsvg library converts between EMF and SVG in both directions, with compatibility enforced by strict byte comparisons of rendered output against a pinned corpus of files, so the corpus, and not the judgment of a reviewer, defines what "the same drawing" means for the transformer. The library is a clean-room implementation, written from the format documentation, and it carries no licensing obligation from any other implementation.
 
-The eikogram-postsvg library converts between PostScript, EPS and SVG in both directions without Ghostscript or any other external interpreter. Its design rests on a single typed program model: whether the source was parsed from PostScript or constructed from SVG, the same model results, and a round trip returns the drawing to the state in which it started. The eikogram-postscript library beneath it provides that program model as an independent package, reusable by any tool that reads or writes PostScript.
+The eikogram-postsvg library converts between PostScript, EPS and SVG in both directions without Ghostscript or any other external interpreter. Its design rests on a single typed program model: whether the source was parsed from PostScript or constructed from SVG, the same model results, and a round trip returns the drawing to the state in which it started. The eikogram-ps library beneath it provides that program model as an independent package, reusable by any tool that reads or writes PostScript.
 
 The claricle library binds the transformer libraries into one surface: it converts EPS, PS, EMF and SVG pairwise and emits PNG output from each, through one command-line tool and one Ruby API. Its purpose is the publication workflow, in which a single figure enters the pipeline in whatever format it arrived in and leaves in every format the publication touches, having passed through models at every step.
 
@@ -61,7 +61,7 @@ The two tiers follow the same principle of portability as the rest of the progra
 
 ## The syntaxes
 
-The syntaxes of the program are the drawing formats that its models and transformers speak. The Windows Metafile family is covered by the eikogram-emf model and the emf-rs engine, which read WMF, EMF and EMF+ records into typed objects and serialize them back to binary. The PostScript family is covered by the eikogram-postscript model and the eikogram-postsvg transformer, which read PostScript and EPS and produce SVG in both directions. SVG itself is produced and consumed by the transformers, validated by eikogram-svg-conform, and projected onto the pixel surface by svgpng. PNG is the raster boundary of the program, written by eikogram-svg and svgpng, and examined to the chunk by eikopixel-png, which extends conformance checking to the APNG, MNG and JNG extensions of the format.
+The syntaxes of the program are the drawing formats that its models and transformers speak. The Windows Metafile family is covered by the eikogram-emf model and the emf-rs engine, which read WMF, EMF and EMF+ records into typed objects and serialize them back to binary. The PostScript family is covered by the eikogram-ps model and the eikogram-postsvg transformer, which read PostScript and EPS and produce SVG in both directions. SVG itself is produced and consumed by the transformers, validated by eikogram-svg-conform, and projected onto the pixel surface by svgpng. PNG is the raster boundary of the program, written by eikogram-svg and svgpng, and examined to the chunk by eikopixel-png, which extends conformance checking to the APNG, MNG and JNG extensions of the format.
 
 The complete matrix of syntaxes and capabilities, with the project that provides each cell, is published on the About page and is generated from the project register, so the matrix cannot drift from the facts that the register states.
 
@@ -76,7 +76,7 @@ The program is organized by model family across its organizations, and the regis
 | Project | Role | Provides |
 |---------|------|----------|
 | eikogram-emf | Model | Typed model for WMF, EMF and EMF+ metafiles, with an optional Rust backend |
-| eikogram-postscript | Model | Typed program model for PostScript and EPS |
+| eikogram-ps | Model | Typed program model for PostScript and EPS |
 | eikogram-emfsvg | Transformer | EMF and SVG, both directions, byte-compared against a pinned corpus (in claricle 0.3.0 as Claricle::Emfsvg) |
 | eikogram-postsvg | Transformer | PostScript, EPS and SVG, both directions, without Ghostscript (in claricle 0.3.0 as Claricle::Postsvg) |
 | claricle | Hub | Pairwise conversion across EPS, PS, EMF and SVG, with PNG output, through one API and CLI |

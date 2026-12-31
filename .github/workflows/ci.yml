@@ -90,8 +90,8 @@ jobs:
 
       - uses: actions/checkout@v4
         with:
-          repository: eikogram/eikogram-postscript-conform
-          path: .measurement-sources/eikogram-postscript-conform
+          repository: eikogram/eikogram-ps-conform
+          path: .measurement-sources/eikogram-ps-conform
           sparse-checkout: data
           persist-credentials: false
 
@@ -117,7 +117,7 @@ jobs:
           --conformance-pdf .measurement-sources/eikogram-pdf-conform/data/conformance_metrics.json
           --conformance-cgm .measurement-sources/eikogram-cgm-conform/data/conformance_metrics.json
           --conformance-emf .measurement-sources/eikogram-emf-conform/data/conformance_metrics.json
-          --conformance-postscript .measurement-sources/eikogram-postscript-conform/data/conformance_metrics.json
+          --conformance-postscript .measurement-sources/eikogram-ps-conform/data/conformance_metrics.json
           --conformance-png .measurement-sources/eikopixel-png-ruby/data/conformance_metrics.json
           --budgets .measurement-sources/eikogram-svg-ruby/bench/budgets.yml
           --corpus .measurement-sources/eikogram-svg-ruby/bench/corpus.yml
