@@ -4,6 +4,7 @@
 //
 // Usage (from the repository root):
 //   node benchmarks/run.mjs [--out src/data/benchmarks.json] [--runs 3]
+//   node benchmarks/run.mjs --fidelity-only [--out src/data/benchmarks.json] [--case <name>]...
 //
 // The harness measures the published claricle Ruby gem against incumbent
 // command-line tools installed on the benchmark host. `claricle` rows are
@@ -13,6 +14,13 @@
 // `--runs` times (default 3) into separate output files; the median elapsed
 // time is reported, and `deterministic` is true only when all runs are
 // byte-identical. Every number in the emitted JSON comes from this run.
+//
+// The same script also computes the fidelity comparison for the raster-output
+// cases: each tool's output is flattened onto white, normalised to the stated
+// reference image's dimensions, and compared pixel by pixel with ImageMagick's
+// RMSE and AE metrics. `--fidelity-only` re-measures only that `fidelity`
+// block and merges it into an existing benchmarks.json, leaving the recorded
+// timing rows untouched.
 //
 // The tool and case lists are deliberately small and honest: a tool that is
 // not installed, has no CLI, or cannot perform a case is recorded as
@@ -42,6 +50,7 @@ function parseArgs(argv) {
     out: join(ROOT, 'src', 'data', 'benchmarks.json'),
     runs: Number(process.env.BENCH_RUNS ?? 3),
     cases: [],
+    fidelityOnly: false,
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -54,8 +63,12 @@ function parseArgs(argv) {
     } else if (arg === '--case') {
       options.cases.push(argv[i + 1]);
       i += 1;
+    } else if (arg === '--fidelity-only') {
+      options.fidelityOnly = true;
     } else if (arg === '--help' || arg === '-h') {
-      console.log('usage: node benchmarks/run.mjs [--out <path>] [--runs <n>] [--case <name>]...');
+      console.log(
+        'usage: node benchmarks/run.mjs [--out <path>] [--runs <n>] [--case <name>]... [--fidelity-only]',
+      );
       process.exit(0);
     }
   }
@@ -69,6 +82,7 @@ const options = parseArgs(process.argv.slice(2));
 const RUNS = options.runs;
 
 const TIMEOUT_MS = 300_000;
+const SCHEMA = 'eikogram-benchmarks/2';
 
 function runCapture(cmd, args, opts = {}) {
   return spawnSync(cmd, args, {
@@ -388,6 +402,60 @@ const CASES = [
   },
 ];
 
+// Fidelity comparison cases. Each raster-output case names one stated
+// reference: a canonical renderer for that input format, or the source PNG
+// fixture where the conversion is lossless. Outputs are rendered at a common
+// logical resolution (native size for the SVG fixture; 72 dpi, and Ghostscript
+// -dEPSCrop for the EPS bounds, for PDF and EPS), flattened onto white, and
+// resized to the reference image's pixel dimensions when they still differ.
+const FIDELITY_CASES = [
+  {
+    name: 'svg-to-png',
+    input: 'drawing.svg',
+    from: 'svg',
+    to: 'png',
+    reference: 'resvg',
+    reference_basis:
+      'resvg, a dedicated SVG renderer, is the stated reference for SVG rasterisation.',
+    tools: ['claricle', 'resvg', 'rsvg-convert', 'magick', 'inkscape'],
+    note: 'Every tool rasterises the 320×240 SVG fixture at its native size; resvg is the stated reference.',
+  },
+  {
+    name: 'pdf-to-png',
+    input: 'sample.pdf',
+    from: 'pdf',
+    to: 'png',
+    reference: 'mutool',
+    reference_basis:
+      'MuPDF (mutool draw), a dedicated PDF renderer, is the stated reference for PDF rendering.',
+    tools: ['claricle', 'mutool', 'pdftoppm', 'gs', 'magick'],
+    note: 'Every tool renders the 100×50 pt PDF page at 72 dpi (100×50 px). The fixture content stream only constructs paths and ends them with the n operator, painting no marks, so every rendering is blank after flattening and these scores reflect background and alpha handling only.',
+  },
+  {
+    name: 'eps-to-png',
+    input: 'rect_and_line.eps',
+    from: 'eps',
+    to: 'png',
+    reference: 'gs',
+    reference_basis:
+      'Ghostscript, the canonical EPS interpreter, is the stated reference; it is run with -dEPSCrop so its page matches the EPS BoundingBox.',
+    tools: ['claricle', 'gs', 'magick'],
+    note: 'Every tool renders the 100×50 EPS BoundingBox at 72 dpi. The drawing occupies a 10×10-unit corner, so a handful of anti-aliased pixels dominates the percentage.',
+  },
+  {
+    name: 'png-to-dib',
+    input: 'qr.png',
+    from: 'png',
+    to: 'dib',
+    reference: 'source',
+    reference_label: 'source PNG fixture (qr.png)',
+    reference_basis:
+      'PNG to DIB is a lossless raster conversion, so the source PNG fixture is the reference.',
+    tools: ['claricle', 'magick'],
+    note: 'Each tool’s DIB output is decoded back to pixels by ImageMagick and compared with the 148×148 source PNG fixture; a lossless conversion should score zero.',
+  },
+];
+
 // Argument builders for each incumbent CLI. Each returns the output file the
 // tool is expected to leave on disk (pdftoppm derives its name from a base).
 const COMMANDS = {
@@ -461,11 +529,63 @@ const COMMANDS = {
   },
 };
 
+// Fidelity render commands. These are matched-resolution variants of the
+// timing commands: PDF and EPS are rendered at 72 dpi (the fixture's native
+// page units, matching claricle's output dimensions) and Ghostscript crops an
+// EPS to its declared BoundingBox. SVG and PNG keep their native size and the
+// same commands as the timing pass.
+const FIDELITY_COMMANDS = {
+  resvg: COMMANDS.resvg,
+  'rsvg-convert': COMMANDS['rsvg-convert'],
+  inkscape: COMMANDS.inkscape,
+  mutool: {
+    build: (c, input, out) => ({
+      cmd: 'mutool',
+      args: ['draw', '-F', c.to, '-r', '72', '-o', out, input],
+      finalOut: out,
+    }),
+  },
+  pdftoppm: {
+    build: (_c, input, out) => {
+      const base = out.replace(/\.png$/, '');
+      return {
+        cmd: 'pdftoppm',
+        args: ['-png', '-singlefile', '-r', '72', input, base],
+        finalOut: `${base}.png`,
+      };
+    },
+  },
+  gs: {
+    build: (c, input, out) => ({
+      cmd: 'gs',
+      args: [
+        '-q',
+        '-dSAFER',
+        '-dBATCH',
+        '-dNOPAUSE',
+        ...(c.from === 'eps' ? ['-dEPSCrop'] : []),
+        '-sDEVICE=png16m',
+        '-r72',
+        `-sOutputFile=${out}`,
+        input,
+      ],
+      finalOut: out,
+    }),
+  },
+  magick: {
+    build: (c, input, out) => ({
+      cmd: 'magick',
+      args: [...(c.from === 'pdf' || c.from === 'eps' ? ['-density', '72'] : []), input, out],
+      finalOut: out,
+    }),
+  },
+};
+
 function claricleCallsRunner() {
   return join(HERE, 'claricle_runner.rb');
 }
 
-function runClaricle(workDir, selectedCases) {
+function runClaricle(workDir, selectedCases, runs = RUNS) {
   const claricleCases = [];
   for (const caseDef of selectedCases) {
     if (!caseDef.tools.includes('claricle')) continue;
@@ -474,7 +594,7 @@ function runClaricle(workDir, selectedCases) {
       input: join(FIXTURES, caseDef.input),
       to: caseDef.to,
       out_dir: join(workDir, caseDef.name, 'claricle'),
-      runs: RUNS,
+      runs,
     });
   }
   const manifestPath = join(workDir, 'claricle-manifest.json');
@@ -667,6 +787,315 @@ function incumbentRow(caseDef, tool, workDir) {
   };
 }
 
+function roundTo(value, digits) {
+  const factor = 10 ** digits;
+  return Math.round(value * factor) / factor;
+}
+
+// The published JSON is ASCII-escaped (matching the committed file), so a
+// fidelity-only merge changes only the schema line and the fidelity block.
+function writeJson(path, payload) {
+  const text = JSON.stringify(payload, null, 2).replace(
+    /[\u007f-\uffff]/g,
+    (ch) => `\\u${ch.charCodeAt(0).toString(16).padStart(4, '0')}`,
+  );
+  writeFileSync(path, `${text}\n`);
+}
+
+function magickError(res) {
+  if (res.error?.code === 'ETIMEDOUT') {
+    return `timed out after ${res.timeout ?? TIMEOUT_MS} ms`;
+  }
+  const raw = `${res.stderr ?? ''}\n${res.stdout ?? ''}`;
+  const lines = raw
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .slice(0, 2);
+  if (lines.length > 0) return lines.join(' | ').slice(0, 300);
+  return `exit status ${res.status}`;
+}
+
+function imageDimensions(path) {
+  const res = runCapture('magick', ['identify', '-format', '%w %h', path]);
+  if (res.status !== 0) return null;
+  const [width, height] = (res.stdout ?? '').trim().split(/\s+/).map(Number);
+  if (!Number.isInteger(width) || !Number.isInteger(height) || width <= 0 || height <= 0) {
+    return null;
+  }
+  return { width, height };
+}
+
+function normalizeRaster(src, dst, targetDims) {
+  const sourceDims = imageDimensions(src);
+  const args = [
+    src,
+    '-colorspace',
+    'sRGB',
+    '-depth',
+    '8',
+    '-background',
+    'white',
+    '-alpha',
+    'remove',
+    '-alpha',
+    'off',
+  ];
+  const resized = Boolean(
+    sourceDims &&
+      (sourceDims.width !== targetDims.width || sourceDims.height !== targetDims.height),
+  );
+  if (resized) args.push('-resize', `${targetDims.width}x${targetDims.height}!`);
+  args.push(dst);
+  const res = runCapture('magick', args, { timeout: 120_000 });
+  const ok = res.status === 0 && existsSync(dst);
+  return {
+    ok,
+    sourceDims,
+    resized,
+    error: ok ? null : magickError(res),
+  };
+}
+
+function magickCompare(refPath, outPath, metric) {
+  const res = runCapture('magick', ['compare', '-metric', metric, refPath, outPath, 'null:'], {
+    timeout: 120_000,
+  });
+  const output = `${res.stderr ?? ''}\n${res.stdout ?? ''}`;
+  // ImageMagick returns 0 for identical images and 1 when they differ; any
+  // other status is an error.
+  if (res.error || (res.status !== 0 && res.status !== 1)) {
+    return { ok: false, error: magickError(res) };
+  }
+  if (metric === 'RMSE') {
+    const match = output.match(/\(\s*([+-]?\d*\.?\d+(?:[eE][+-]?\d+)?)\s*\)/);
+    if (!match) return { ok: false, error: `could not parse RMSE from: ${firstLine(output)}` };
+    const value = Number(match[1]);
+    return Number.isFinite(value)
+      ? { ok: true, value }
+      : { ok: false, error: `could not parse RMSE from: ${firstLine(output)}` };
+  }
+  const match = output.match(/^\s*(\d+)/);
+  if (!match) return { ok: false, error: `could not parse ${metric} from: ${firstLine(output)}` };
+  return { ok: true, value: Number(match[1]) };
+}
+
+function runFidelity(workDir, tools, claricleRun, fidelityCases) {
+  const loadStart = os.loadavg().map((value) => Number(value.toFixed(2)));
+  const cases = [];
+
+  for (const caseDef of fidelityCases) {
+    const caseDir = join(workDir, 'fidelity', caseDef.name);
+    mkdirSync(caseDir, { recursive: true });
+    const inputPath = join(FIXTURES, caseDef.input);
+    const rendered = {};
+
+    for (const toolId of caseDef.tools) {
+      const commandShown =
+        toolId === 'claricle'
+          ? `Claricle::Image.from_path("benchmarks/fixtures/${caseDef.input}").convert(to: :${caseDef.to})`
+          : '';
+      if (toolId === 'claricle') {
+        const result = claricleRun.ok ? claricleRun.results[caseDef.name] : null;
+        if (result?.ok && result.output && existsSync(result.output)) {
+          rendered[toolId] = { ok: true, path: result.output, commandShown };
+        } else {
+          rendered[toolId] = {
+            ok: false,
+            error:
+              result?.error ?? claricleRun.error ?? 'claricle runner returned no output for this case',
+            commandShown,
+          };
+        }
+        continue;
+      }
+      const tool = tools[toolId];
+      if (!tool?.available) {
+        rendered[toolId] = {
+          ok: false,
+          error: `${toolId} is not installed on the benchmark host`,
+          commandShown,
+        };
+        continue;
+      }
+      const outPath = join(caseDir, `${toolId}.${caseDef.to}`);
+      const built = FIDELITY_COMMANDS[toolId].build(caseDef, inputPath, outPath);
+      const res = spawnSync(built.cmd, built.args, {
+        timeout: TIMEOUT_MS,
+        maxBuffer: 64 * 1024 * 1024,
+        env: process.env,
+      });
+      const shown = formatCommand(built.cmd, built.args, workDir);
+      if (res.error || res.status !== 0 || !existsSync(built.finalOut)) {
+        rendered[toolId] = {
+          ok: false,
+          error: failureNote(res, built.finalOut),
+          commandShown: shown,
+        };
+        continue;
+      }
+      if (readFileSync(built.finalOut).length === 0) {
+        rendered[toolId] = { ok: false, error: 'output file is empty', commandShown: shown };
+        continue;
+      }
+      rendered[toolId] = { ok: true, path: built.finalOut, commandShown: shown };
+    }
+
+    let referencePath = null;
+    let referenceLabel;
+    let referenceError = null;
+    if (caseDef.reference === 'source') {
+      referencePath = inputPath;
+      referenceLabel = caseDef.reference_label ?? 'source fixture';
+    } else {
+      referenceLabel = TOOL_META[caseDef.reference]?.name ?? caseDef.reference;
+      const refRender = rendered[caseDef.reference];
+      if (refRender?.ok) {
+        referencePath = refRender.path;
+      } else {
+        referenceError = `reference ${caseDef.reference} produced no output: ${
+          refRender?.error ?? 'not attempted'
+        }`;
+      }
+    }
+
+    const refDims = referencePath ? imageDimensions(referencePath) : null;
+    if (referencePath && !refDims) {
+      referenceError = `could not read dimensions of reference image ${referenceLabel}`;
+    }
+    const refNormPath = join(caseDir, 'reference-normalized.png');
+    let refNormOk = false;
+    if (referencePath && refDims) {
+      const norm = normalizeRaster(referencePath, refNormPath, refDims);
+      refNormOk = norm.ok;
+      if (!norm.ok) {
+        referenceError = `could not normalise reference image: ${norm.error ?? 'magick failed'}`;
+      }
+    }
+
+    const rows = [];
+    for (const toolId of caseDef.tools) {
+      const render = rendered[toolId];
+      const baseRow = {
+        tool: toolId,
+        tool_version:
+          toolId === 'claricle'
+            ? (claricleRun.version ?? tools.claricle?.version ?? 'unknown')
+            : (tools[toolId]?.version ?? 'unknown'),
+        ok: false,
+        reference: toolId === caseDef.reference,
+        width: refDims?.width ?? null,
+        height: refDims?.height ?? null,
+        output_width: null,
+        output_height: null,
+        rmse: null,
+        rmse_percent: null,
+        differing_pixels: null,
+        differing_percent: null,
+        command: render?.commandShown ?? '',
+        notes: '',
+      };
+      if (!referencePath || !refDims || !refNormOk) {
+        rows.push({ ...baseRow, notes: referenceError ?? 'reference image unavailable' });
+        continue;
+      }
+      if (!render?.ok) {
+        rows.push({ ...baseRow, notes: render?.error ?? 'conversion failed' });
+        continue;
+      }
+      const outDims = imageDimensions(render.path);
+      if (!outDims) {
+        rows.push({ ...baseRow, notes: 'could not read output image dimensions' });
+        continue;
+      }
+      const normPath = join(caseDir, `${toolId}-normalized.png`);
+      const norm = normalizeRaster(render.path, normPath, refDims);
+      if (!norm.ok) {
+        rows.push({
+          ...baseRow,
+          output_width: outDims.width,
+          output_height: outDims.height,
+          notes: `could not normalise output: ${norm.error ?? 'magick failed'}`,
+        });
+        continue;
+      }
+      const rmse = magickCompare(refNormPath, normPath, 'RMSE');
+      const ae = magickCompare(refNormPath, normPath, 'AE');
+      if (!rmse.ok || !ae.ok) {
+        rows.push({
+          ...baseRow,
+          output_width: outDims.width,
+          output_height: outDims.height,
+          notes: `compare failed: ${rmse.error ?? ae.error}`,
+        });
+        continue;
+      }
+      const pixels = refDims.width * refDims.height;
+      const differingPixels = Math.round(ae.value);
+      const notes = [];
+      if (toolId === caseDef.reference) {
+        notes.push('stated reference; scores 0 against itself by definition');
+      }
+      if (norm.resized) {
+        notes.push(
+          `resized from ${outDims.width}×${outDims.height} to ${refDims.width}×${refDims.height}`,
+        );
+      }
+      rows.push({
+        ...baseRow,
+        ok: true,
+        output_width: outDims.width,
+        output_height: outDims.height,
+        rmse: roundTo(rmse.value, 6),
+        rmse_percent: roundTo(rmse.value * 100, 4),
+        differing_pixels: differingPixels,
+        differing_percent: roundTo((differingPixels / pixels) * 100, 4),
+        notes: notes.join('; '),
+      });
+    }
+
+    cases.push({
+      name: caseDef.name,
+      input: `benchmarks/fixtures/${caseDef.input}`,
+      from: caseDef.from,
+      to: caseDef.to,
+      reference: caseDef.reference,
+      reference_label: referenceLabel,
+      reference_basis: caseDef.reference_basis,
+      note: caseDef.note,
+      width: refDims?.width ?? null,
+      height: refDims?.height ?? null,
+      rows,
+    });
+  }
+
+  return {
+    schema: 'eikogram-benchmarks-fidelity/1',
+    measured_on: new Date().toISOString().slice(0, 10),
+    metric: 'normalized RMSE (0–1) and differing pixels (AE)',
+    definition:
+      'Each tool output is compared pixel by pixel against the stated reference image with ImageMagick. rmse is the normalised root-mean-square error reported by `magick compare -metric RMSE` (0 means identical, 1 is the maximum difference across all channels) and rmse_percent is that value as a percentage. differing_pixels is the AE (absolute error) metric count of pixels in which any channel differs from the reference, and differing_percent is that count over the comparison canvas. Lower is closer to the reference.',
+    normalization:
+      'Before comparison every image is converted to 8-bit sRGB, flattened onto an opaque white background, and, when its pixel dimensions differ from the reference image, resized to the reference width and height with ImageMagick’s default filter. The fidelity pass renders PDF and EPS at 72 dpi to the fixture page size and runs Ghostscript on EPS with -dEPSCrop; SVG and PNG keep their native size.',
+    reference_policy:
+      'One stated reference is named per case: resvg for SVG rasterisation, MuPDF (mutool draw) for PDF rendering, Ghostscript for EPS rendering, and the source PNG fixture for the lossless PNG to DIB conversion. A reference is a canonical tool chosen for the comparison, not a ground truth; a non-zero score means difference from that reference’s rendering, not proven error, and the reference row is zero by definition.',
+    caveats: [
+      'Scores are relative to the stated reference for each case, not a ground truth: a non-zero RMSE means the rendering differs from the reference’s output, and a zero score means pixel-identical to it.',
+      'Renderers differ in anti-aliasing, gamma and stroke coverage, so even two high-quality renderers disagree on edge pixels; the differing-pixel count counts any non-zero channel difference.',
+      'Outputs are rendered at a common logical resolution (native size for the SVG fixture; 72 dpi with Ghostscript -dEPSCrop for PDF and EPS) and flattened onto opaque white. An output whose pixel dimensions still differ is resized to the reference canvas with ImageMagick’s default filter; resizing smooths detail and can raise or lower the measured difference.',
+      'The PDF fixture’s content stream only constructs paths and ends them with the n operator, painting no marks; every PDF rendering is blank white after flattening, so the pdf-to-png scores are trivially zero and measure background and alpha handling only.',
+      'The EPS fixture has a 100×50 BoundingBox with a 10×10-unit drawing in the corner, so a handful of anti-aliased pixels dominates the percentage; a small score is not a claim of visual equivalence at other scales.',
+      'On this host ImageMagick’s SVG coder invokes Inkscape, so the magick and inkscape SVG rows are not independent implementations.',
+      'The recorded timing rows use each tool’s default settings, while the fidelity pass uses matched-resolution commands; the fidelity rows are not the same renders that were timed.',
+      'A tool whose output was non-deterministic in the timing table (ImageMagick) can shift its fidelity scores slightly between runs; the claricle gem version used is recorded in each row and matches the recorded timing run.',
+    ],
+    reproduce: 'node benchmarks/run.mjs --fidelity-only',
+    load_average_start: loadStart,
+    load_average_end: os.loadavg().map((value) => Number(value.toFixed(2))),
+    cases,
+  };
+}
+
 function environmentInfo() {
   const sw = runCapture('sw_vers');
   const swFields = {};
@@ -725,8 +1154,48 @@ function notMeasuredList() {
   return entries;
 }
 
+function selectFidelityCases() {
+  const selected = FIDELITY_CASES.filter(
+    (caseDef) => options.cases.length === 0 || options.cases.includes(caseDef.name),
+  );
+  if (options.cases.length > 0 && selected.length !== options.cases.length) {
+    throw new Error(
+      `unknown fidelity case name(s): ${options.cases
+        .filter((name) => !FIDELITY_CASES.some((caseDef) => caseDef.name === name))
+        .join(', ')}`,
+    );
+  }
+  return selected;
+}
+
 function main() {
   const workDir = mkdtempSync(join(tmpdir(), 'eikogram-bench-'));
+  const tools = discoverTools();
+
+  if (options.fidelityOnly) {
+    const fidelityCases = selectFidelityCases();
+    let existing;
+    try {
+      existing = JSON.parse(readFileSync(options.out, 'utf8'));
+    } catch (error) {
+      throw new Error(
+        `--fidelity-only merges into an existing ${relative(ROOT, options.out)}: ${error.message}`,
+      );
+    }
+    const claricleRun = runClaricle(workDir, fidelityCases, 1);
+    if (claricleRun.version) tools.claricle.version = claricleRun.version;
+    const fidelity = runFidelity(workDir, tools, claricleRun, fidelityCases);
+    existing.schema = SCHEMA;
+    existing.fidelity = fidelity;
+    mkdirSync(dirname(options.out), { recursive: true });
+    writeJson(options.out, existing);
+    console.log(
+      `merged fidelity into ${relative(ROOT, options.out)}: ${fidelity.cases.length} cases, ${fidelity.cases.reduce((count, caseDef) => count + caseDef.rows.length, 0)} rows`,
+    );
+    if (claricleRun.error) console.error(claricleRun.error);
+    return;
+  }
+
   const environment = environmentInfo();
 
   const selectedCases = CASES.filter(
@@ -738,7 +1207,6 @@ function main() {
     );
   }
 
-  const tools = discoverTools();
   const claricleRun = runClaricle(workDir, selectedCases);
   if (claricleRun.version) tools.claricle.version = claricleRun.version;
   if (tools.claricle.version === 'unknown') {
@@ -782,8 +1250,13 @@ function main() {
 
   environment.load_average_end = os.loadavg().map((value) => Number(value.toFixed(2)));
 
+  const fidelityCases = FIDELITY_CASES.filter(
+    (caseDef) => options.cases.length === 0 || options.cases.includes(caseDef.name),
+  );
+  const fidelity = runFidelity(workDir, tools, claricleRun, fidelityCases);
+
   const payload = {
-    schema: 'eikogram-benchmarks/1',
+    schema: SCHEMA,
     measured_on: new Date().toISOString().slice(0, 10),
     environment,
     methodology: {
@@ -805,13 +1278,14 @@ function main() {
     not_measured: notMeasuredList(),
     case_notes: Object.fromEntries(selectedCases.map((caseDef) => [caseDef.name, caseDef.note])),
     cases: rows,
+    fidelity,
   };
 
   mkdirSync(dirname(options.out), { recursive: true });
-  writeFileSync(options.out, `${JSON.stringify(payload, null, 2)}\n`);
+  writeJson(options.out, payload);
   const okRows = rows.filter((row) => row.ok).length;
   console.log(
-    `wrote ${relative(ROOT, options.out)}: ${rows.length} rows (${okRows} ok) across ${selectedCases.length} cases; runs=${RUNS}`
+    `wrote ${relative(ROOT, options.out)}: ${rows.length} rows (${okRows} ok) across ${selectedCases.length} cases; runs=${RUNS}; fidelity ${fidelity.cases.length} cases`,
   );
   if (claricleRun.error) console.error(claricleRun.error);
 }

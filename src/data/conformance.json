@@ -1,0 +1,88 @@
+{
+  "schema": "eikogram-conformance/1",
+  "status": "recorded",
+  "measured_live": false,
+  "note": "Recorded evidence from the eikogram-pdf-ruby 0.8.19 release: the parity harness was run in that repository against veraPDF 1.30.2, and its result is published here as recorded evidence. It is not re-run on this site and is not a live measurement.",
+  "recorded_from": {
+    "repository": "https://github.com/eikogram/eikogram-pdf-ruby",
+    "package": "eikogram-pdf",
+    "version": "0.8.19",
+    "pull_request": "https://github.com/eikogram/eikogram-pdf-ruby/pull/209",
+    "harness": "spec/eikogram/pdf/conformance/verapdf_parity_spec.rb",
+    "harness_url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/spec/eikogram/pdf/conformance/verapdf_parity_spec.rb",
+    "reproduce": "bundle exec rspec spec/eikogram/pdf/conformance/verapdf_parity_spec.rb"
+  },
+  "verapdf_parity": {
+    "validator": "veraPDF",
+    "validator_version": "1.30.2",
+    "verdicts_agree": 180,
+    "verdicts_total": 180,
+    "flavours": [
+      "1b",
+      "2b",
+      "2u",
+      "3b",
+      "3u",
+      "4",
+      "4e",
+      "4f",
+      "ua1",
+      "ua2",
+      "wt1a",
+      "wt1r"
+    ],
+    "flavour_labels": {
+      "1b": "PDF/A-1b",
+      "2b": "PDF/A-2b",
+      "2u": "PDF/A-2u",
+      "3b": "PDF/A-3b",
+      "3u": "PDF/A-3u",
+      "4": "PDF/A-4",
+      "4e": "PDF/A-4e",
+      "4f": "PDF/A-4f",
+      "ua1": "PDF/UA-1",
+      "ua2": "PDF/UA-2",
+      "wt1a": "WTPDF 1.0 Accessibility (wt1a)",
+      "wt1r": "WTPDF 1.0 Reuse (wt1r)"
+    },
+    "fixtures": 15,
+    "fixtures_corpus": 3,
+    "fixtures_generated": 12
+  },
+  "embedded_profiles": [
+    {
+      "key": "pdf_a",
+      "label": "PDF/A (ISO 19005)",
+      "profiles": [
+        "a1a",
+        "a1b",
+        "a2a",
+        "a2b",
+        "a2u",
+        "a3a",
+        "a3b",
+        "a3u",
+        "a4",
+        "a4e",
+        "a4f"
+      ]
+    },
+    {
+      "key": "pdf_ua",
+      "label": "PDF/UA (ISO 14289)",
+      "profiles": [
+        "ua1",
+        "ua2"
+      ]
+    },
+    {
+      "key": "wtpdf",
+      "label": "WTPDF 1.0",
+      "profiles": [
+        "wt1a",
+        "wt1r"
+      ]
+    }
+  ],
+  "boundary": "The embedded PDF lens covers the structural requirements decidable over the typed Eikogram::Pdf model — a deliberate subset of the full validation profiles. veraPDF remains the specialist for exhaustive PDF/A, PDF/UA and WTPDF validation."
+}
