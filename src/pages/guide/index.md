@@ -8,19 +8,20 @@ The guide documents the eikogram program role by role. Each page covers one role
 
 ## The roles
 
-The program assigns every project exactly one role. The super-models hold the format-free vocabulary; the model libraries parse formats into typed objects; the bindings deliver an engine to other runtimes; the transformer libraries convert between those models; the lens libraries check documents against the syntax they claim; the rasterization library projects vector drawings onto the pixel surface; the engines carry the performance-critical paths as native code; and the test suites gate every implementation against one shared corpus.
+The program assigns every project exactly one role. The super-models hold the format-free vocabulary; the model libraries parse formats into typed objects and embed their conformance lenses; the bindings deliver an engine to other runtimes; the hub carries the transformer layer that converts between those models; the lens packages check documents against the syntax they claim; the rasterization library projects vector drawings onto the pixel surface; the engines carry the performance-critical paths as native code; and the test suites gate every implementation against one shared corpus.
 
 | Role | Provides | Projects |
 |------|----------|----------|
 | Super-model | Format-free projection models | eikogram, eikopixel |
-| Hub | One API and CLI over the package map | claricle |
+| Hub | One API and CLI over the package map | claricle (including the transformers `Claricle::Emfsvg` and `Claricle::Postsvg`) |
 | Format model | Typed, walkable, serializable representations of formats | eikogram-emf, eikogram-ps, eikogram-cgm, eikogram-pdf, eikogram-svg, qr-rs |
 | Binding | Native-extension bindings over an engine | eikomatrix-qr, qr-python, qr-ts |
-| Transformer | Conversion from one model to another | eikogram-emfsvg, eikogram-postsvg (absorbed into claricle 0.3.0) |
-| Lens | Conformance views and diagnostics | eikogram-svg-conform, eikopixel-png, lens_core |
+| Lens | Conformance views and diagnostics | eikopixel-png, lens_core; the SVG, PDF, CGM, EMF and PostScript lenses are embedded in their format-model gems |
 | Rasterization | Deterministic projection onto pixels | svgpng |
 | Engine | Rust native cores beneath the format models | emf-rs, pdf-rs, cgm-rs, postscript-rs, png-rs |
 | Test suite | Shared corpus and oracle manifest per format family | eikogram-pdf-testsuite, eikogram-emf-testsuite, eikogram-cgm-testsuite, eikogram-svg-testsuite |
+
+The [transformers page](/guide/transformers/) describes the two transformers carried by `claricle`.
 
 ## Where to start
 

@@ -29,7 +29,7 @@ const fileUrl = (path: string) => `${FIGURE_PIPELINE_BASE}${path.replace(/^\.\//
     <code>eikogram-svg</code> gem; its source records that commit.
   </p>
   <p>
-    <code>claricle</code> checks SVG with the <code>eikogram-svg-conform</code> base profile and PNG with
+    <code>claricle</code> checks SVG with the <code>eikogram-svg</code> base profile and PNG with
     the <code>eikopixel-png</code> strict profile. EPS has no conformance verdict.
     PNG output containing text requires explicit fonts through the Ruby API;
     this text-free drawing works with the empty font defaults.
@@ -90,7 +90,8 @@ const fileUrl = (path: string) => `${FIGURE_PIPELINE_BASE}${path.replace(/^\.\//
   <h2>The current SVG failure</h2>
   <p>
     The SVG output fails two base-profile checks today. Both findings concern
-    the root <code>viewBox</code> omitted by eikogram-emfsvg 0.1.5:
+    the root <code>viewBox</code> omitted by the EMF → SVG transformer
+    (<code>Claricle::Emfsvg</code>, version 0.1.5 in the recorded run):
   </p>
   <ul>
     <li><code>SVG root element must have a viewBox attribute</code></li>
@@ -98,7 +99,7 @@ const fileUrl = (path: string) => `${FIGURE_PIPELINE_BASE}${path.replace(/^\.\//
   </ul>
   <p>
     This converter defect is tracked upstream in
-    <a href="https://github.com/eikogram/eikogram-emfsvg/issues">eikogram-emfsvg</a>.
+    <a href="https://github.com/claricle/claricle/issues">claricle</a>.
     The example preserves the original SVG and failed receipt. When the
     converter is fixed, regenerate the outputs, hashes and receipt with the
     commands in the source document. The current publish command exits with

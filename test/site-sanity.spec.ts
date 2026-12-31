@@ -25,7 +25,7 @@ describe('site sanity', () => {
       for (const engine of receipts.engines.filter((entry) => entry.fuzz.targets.length === 0)) {
         expect(safety, `${engine.engine} has no recorded fuzz targets`).not.toContain(engine.engine);
       }
-      for (const parser of ['emf-rs', 'eikogram-ps', 'eikogram-postsvg', 'eikogram-svg-conform', 'eikopixel-png']) {
+      for (const parser of ['emf-rs', 'eikogram-ps', 'claricle PostScript transformer', 'eikogram-svg conformance lens', 'eikopixel-png']) {
         expect(safety).toContain(parser);
       }
       for (const guarantee of ['no panics', 'typed errors only', 'bounded memory']) {
@@ -50,7 +50,7 @@ describe('site sanity', () => {
         }
       }
       expect(html).toContain('fails two base-profile checks today');
-      expect(html).toContain('https://github.com/eikogram/eikogram-emfsvg/issues');
+      expect(html).toContain('https://github.com/claricle/claricle/issues');
     } finally {
       rmSync(outDir, { recursive: true, force: true });
     }
@@ -72,18 +72,18 @@ describe('site sanity', () => {
 
   it('the register includes the core roles the thesis needs', () => {
     // the thesis requires at least: the super-models, a format model for EMF
-    // and one for SVG, the hub, transformers, a lens, and rasterization
+    // and one for SVG, the hub (which carries the transformers), a lens, and
+    // rasterization
     const names = PROJECTS.map((p) => p.name);
     for (const required of [
       'eikogram-emf',
       'eikogram-ps',
+      'eikogram-cgm',
+      'eikogram-pdf',
       'eikogram-svg',
       'eikogram',
       'eikopixel',
       'claricle',
-      'eikogram-emfsvg',
-      'eikogram-postsvg',
-      'eikogram-svg-conform',
       'eikopixel-png',
       'svgpng',
     ]) {

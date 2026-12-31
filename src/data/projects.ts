@@ -17,7 +17,6 @@ export type Role =
   | 'hub'
   | 'format-model'
   | 'binding'
-  | 'transformer'
   | 'lens'
   | 'rasterization'
   | 'engine'
@@ -58,7 +57,6 @@ export const ROLE_ORDER: Role[] = [
   'hub',
   'format-model',
   'binding',
-  'transformer',
   'lens',
   'rasterization',
   'engine',
@@ -90,17 +88,11 @@ export const ROLE_META: Record<Role, RoleMeta> = {
     description:
       'Language bindings that deliver a format engine to another runtime through a native extension — the same Rust core wrapped for Ruby, Python and TypeScript.',
   },
-  transformer: {
-    label: 'Transformers',
-    token: 'violet',
-    description:
-      'Convert between format models — strictly model to model, never bytes to bytes.',
-  },
   lens: {
     label: 'Lenses',
     token: 'amber',
     description:
-      'Conformance views over a format — validate files against the standard they claim, not the decoder’s tolerance.',
+      'Conformance views over a format — validate files against the standard they claim, not the decoder’s tolerance. The SVG, PDF, CGM, EMF and PostScript lenses are embedded in their format-model gems; eikopixel-png carries the PNG lens.',
   },
   rasterization: {
     label: 'Rasterization',
@@ -207,7 +199,7 @@ export const PROJECTS: Project[] = [
     title: 'eikogram-emf',
     tagline: 'Typed model for WMF, EMF, and EMF+ metafiles.',
     description:
-      'Clean-room Ruby parser that reads Microsoft metafile records into an OOP domain model and serializes back to binary — with an optional Rust native backend.',
+      'Clean-room Ruby parser that reads Microsoft metafile records into an OOP domain model and serializes back to binary — with an optional Rust native backend. The conformance lens is embedded in the gem as Eikogram::Emf::Conform (Eikogram::Emf.validate).',
     role: 'format-model',
     syntaxes: ['WMF', 'EMF', 'EMF+'],
     packaging: 'hybrid',
@@ -224,7 +216,7 @@ export const PROJECTS: Project[] = [
     title: 'eikogram-ps',
     tagline: 'Typed model for PostScript and EPS source.',
     description:
-      'Pure-Ruby PS/EPS parser with a typed domain model and serializer. The program model beneath the claricle PostScript transformer — independently reusable for any tool that reads, writes, or transforms PostScript.',
+      'Pure-Ruby PS/EPS parser with a typed domain model and serializer. The program model beneath the claricle PostScript transformer — independently reusable for any tool that reads, writes, or transforms PostScript. The conformance lens is embedded in the gem as Eikogram::Ps::Conform (Eikogram::Ps.validate).',
     role: 'format-model',
     syntaxes: ['PostScript', 'EPS'],
     packaging: 'pure',
@@ -241,7 +233,7 @@ export const PROJECTS: Project[] = [
     title: 'eikogram-cgm',
     tagline: 'Typed model for CGM, the ISO/IEC 8632 metafile.',
     description:
-      'Pure-Ruby reader for the binary encoding of CGM (ISO/IEC 8632-3), the metafile standard underlying the WebCGM profile used for S1000D illustrations. The 116-element catalogue decodes parameters by their 25 kinds and serializes back byte-identically.',
+      'Pure-Ruby reader for the binary encoding of CGM (ISO/IEC 8632-3), the metafile standard underlying the WebCGM profile used for S1000D illustrations. The 116-element catalogue decodes parameters by their 25 kinds and serializes back byte-identically. The WebCGM 2.1 conformance lens is embedded in the gem as Eikogram::Cgm::Conform (Eikogram::Cgm.validate).',
     role: 'format-model',
     syntaxes: ['CGM'],
     packaging: 'pure',
@@ -258,7 +250,7 @@ export const PROJECTS: Project[] = [
     title: 'eikogram-pdf',
     tagline: 'The Arlington-model-driven PDF library, and the eikogram-pdf-testsuite oracle.',
     description:
-      'Pure-Ruby PDF library: a byte-level reader, a typed domain model sourced from the Arlington PDF Model tables of ISO 32000-2, and a serializer. It is the reference implementation that pdf-rs ports and the oracle that gates the eikogram-pdf-testsuite manifest.',
+      'Pure-Ruby PDF library: a byte-level reader, a typed domain model sourced from the Arlington PDF Model tables of ISO 32000-2, and a serializer. It is the reference implementation that pdf-rs ports and the oracle that gates the eikogram-pdf-testsuite manifest. The conformance lens is embedded in the gem as Eikogram::Pdf::Conform (Eikogram::Pdf.validate).',
     role: 'format-model',
     syntaxes: ['PDF'],
     packaging: 'pure',
@@ -275,7 +267,7 @@ export const PROJECTS: Project[] = [
     title: 'eikogram-svg',
     tagline: 'The SVG format model: parse, walk, serialize, project.',
     description:
-      'Typed model of Scalable Vector Graphics with an owned serializer, implementing the eikogram ToDrawing and FromDrawing projections. Published on crates.io at 0.2.0 as the first format model of the package map. The Ruby gem of the same name (eikogram-svg 0.14.0) is the SVG model and manipulation library; cross-format conversion lives in the claricle gem.',
+      'Typed model of Scalable Vector Graphics with an owned serializer, implementing the eikogram ToDrawing and FromDrawing projections. Published on crates.io at 0.2.0 as the first format model of the package map. The Ruby gem of the same name (eikogram-svg 0.14.0) is the SVG model and manipulation library; the SVG conformance lens is embedded in the gem as Eikogram::Svg::Conform (Eikogram::Svg.validate), and cross-format conversion lives in the claricle gem.',
     role: 'format-model',
     syntaxes: ['SVG'],
     packaging: 'native',
@@ -354,57 +346,6 @@ export const PROJECTS: Project[] = [
     order: 12,
   },
   {
-    id: 'eikogram-emfsvg',
-    name: 'eikogram-emfsvg',
-    title: 'eikogram-emfsvg',
-    tagline: 'EMF ↔ SVG, both directions, clean-room Ruby.',
-    description:
-      'Converts between Enhanced Metafile and SVG in both directions. Compatibility is enforced by strict byte comparisons against a pinned corpus — no GPL obligation. Absorbed into the claricle gem in 0.3.0 as Claricle::Emfsvg; the standalone eikogram-emfsvg gem is code-frozen.',
-    role: 'transformer',
-    syntaxes: ['EMF', 'SVG'],
-    packaging: 'pure',
-    github: 'https://github.com/eikogram/eikogram-emfsvg',
-    rubygems: 'https://rubygems.org/gems/eikogram-emfsvg',
-    status: 'released',
-    language: 'ruby',
-    featured: true,
-    order: 13,
-  },
-  {
-    id: 'eikogram-postsvg',
-    name: 'eikogram-postsvg',
-    title: 'eikogram-postsvg',
-    tagline: 'PS/EPS ↔ SVG in pure Ruby — no Ghostscript.',
-    description:
-      'A PostScript and EPS transformer supporting both directions. The same typed Program model is produced whether the source was parsed from PS or built from SVG, so round-trips are trivial. Absorbed into the claricle gem in 0.3.0 as Claricle::Postsvg; the standalone eikogram-postsvg gem is code-frozen.',
-    role: 'transformer',
-    syntaxes: ['PostScript', 'EPS', 'SVG'],
-    packaging: 'pure',
-    github: 'https://github.com/eikogram/eikogram-postsvg',
-    rubygems: 'https://rubygems.org/gems/eikogram-postsvg',
-    status: 'released',
-    language: 'ruby',
-    featured: true,
-    order: 14,
-  },
-  {
-    id: 'eikogram-svg-conform',
-    name: 'eikogram-svg-conform',
-    title: 'eikogram-svg-conform',
-    tagline: 'SVG conformance: validate, then remediate.',
-    description:
-      'Profile-based SVG validation with automatic remediation of requirement violations. SVGCheck-compatible diagnostics; the operative profile lives with the consumer.',
-    role: 'lens',
-    syntaxes: ['SVG'],
-    packaging: 'pure',
-    github: 'https://github.com/eikogram/eikogram-svg-conform',
-    rubygems: 'https://rubygems.org/gems/eikogram-svg-conform',
-    status: 'released',
-    language: 'ruby',
-    featured: true,
-    order: 15,
-  },
-  {
     id: 'eikopixel-png',
     name: 'eikopixel-png',
     title: 'eikopixel-png',
@@ -419,7 +360,7 @@ export const PROJECTS: Project[] = [
     status: 'released',
     language: 'ruby',
     featured: false,
-    order: 16,
+    order: 13,
   },
   {
     id: 'lens_core',
@@ -436,7 +377,7 @@ export const PROJECTS: Project[] = [
     status: 'released',
     language: 'ruby',
     featured: false,
-    order: 17,
+    order: 14,
   },
   {
     id: 'svgpng',
@@ -453,7 +394,7 @@ export const PROJECTS: Project[] = [
     status: 'released',
     language: 'ruby',
     featured: true,
-    order: 18,
+    order: 15,
   },
   {
     id: 'emf-rs',
@@ -469,7 +410,7 @@ export const PROJECTS: Project[] = [
     status: 'in-build',
     language: 'rust',
     featured: false,
-    order: 19,
+    order: 16,
   },
   {
     id: 'pdf-rs',
@@ -486,7 +427,7 @@ export const PROJECTS: Project[] = [
     status: 'released',
     language: 'rust',
     featured: false,
-    order: 20,
+    order: 17,
   },
   {
     id: 'cgm-rs',
@@ -503,7 +444,7 @@ export const PROJECTS: Project[] = [
     status: 'released',
     language: 'rust',
     featured: false,
-    order: 21,
+    order: 18,
   },
   {
     id: 'postscript-rs',
@@ -520,7 +461,7 @@ export const PROJECTS: Project[] = [
     status: 'released',
     language: 'rust',
     featured: false,
-    order: 22,
+    order: 19,
   },
   {
     id: 'png-rs',
@@ -537,7 +478,7 @@ export const PROJECTS: Project[] = [
     status: 'released',
     language: 'rust',
     featured: false,
-    order: 23,
+    order: 20,
   },
   {
     id: 'eikogram-pdf-testsuite',
@@ -553,7 +494,7 @@ export const PROJECTS: Project[] = [
     status: 'released',
     language: 'ruby',
     featured: false,
-    order: 24,
+    order: 21,
   },
   {
     id: 'eikogram-emf-testsuite',
@@ -569,7 +510,7 @@ export const PROJECTS: Project[] = [
     status: 'released',
     language: 'ruby',
     featured: false,
-    order: 25,
+    order: 22,
   },
   {
     id: 'eikogram-cgm-testsuite',
@@ -585,7 +526,7 @@ export const PROJECTS: Project[] = [
     status: 'released',
     language: 'ruby',
     featured: false,
-    order: 26,
+    order: 23,
   },
   {
     id: 'eikogram-svg-testsuite',
@@ -602,7 +543,7 @@ export const PROJECTS: Project[] = [
     status: 'released',
     language: 'ruby',
     featured: false,
-    order: 27,
+    order: 24,
   },
 ];
 

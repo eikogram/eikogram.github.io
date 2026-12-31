@@ -23,7 +23,8 @@ const entries: QuickstartEntry[] = [
     name: 'claricle',
     role: 'Hub',
     token: 'blue',
-    blurb: 'Detect, inspect, conform and convert through one API and one CLI.',
+    blurb:
+      'Detect, inspect, conform and convert through one API and one CLI — including the EMF ↔ SVG and PostScript/EPS ↔ SVG transformers (Claricle::Emfsvg, Claricle::Postsvg).',
     install: 'gem install claricle',
     lang: 'sh',
     snippet: '$ claricle inspect diagram.emf\n$ claricle convert diagram.emf --to svg',
@@ -31,22 +32,10 @@ const entries: QuickstartEntry[] = [
     rubygems: 'https://rubygems.org/gems/claricle',
   },
   {
-    name: 'eikogram-emfsvg',
-    role: 'Transformer',
-    token: 'violet',
-    blurb: 'EMF ↔ SVG in both directions — absorbed into claricle 0.3.0 as Claricle::Emfsvg; the standalone gem is code-frozen.',
-    install: 'gem install eikogram-emfsvg',
-    lang: 'ruby',
-    snippet:
-      'require "eikogram/emfsvg"\n\nsvg = Eikogram::Emfsvg.from_file("image.emf")         # EMF → SVG\nemf = Eikogram::Emfsvg.from_svg_file("drawing.svg")   # SVG → EMF',
-    github: 'https://github.com/eikogram/eikogram-emfsvg',
-    rubygems: 'https://rubygems.org/gems/eikogram-emfsvg',
-  },
-  {
     name: 'eikogram-emf',
     role: 'Model',
     token: 'blue',
-    blurb: 'Parse WMF/EMF/EMF+ records into a typed, serializable model.',
+    blurb: 'Parse WMF/EMF/EMF+ records into a typed, serializable model, with the embedded conformance lens (Eikogram::Emf::Conform).',
     install: 'gem install eikogram-emf',
     lang: 'ruby',
     snippet:
@@ -55,26 +44,52 @@ const entries: QuickstartEntry[] = [
     rubygems: 'https://rubygems.org/gems/eikogram-emf',
   },
   {
-    name: 'eikogram-postsvg',
-    role: 'Transformer',
-    token: 'violet',
-    blurb: 'PS/EPS ↔ SVG in pure Ruby — absorbed into claricle 0.3.0 as Claricle::Postsvg; the standalone gem is code-frozen.',
-    install: 'gem install eikogram-postsvg',
+    name: 'eikogram-svg',
+    role: 'Model',
+    token: 'blue',
+    blurb: 'The SVG model, manipulation library, and the embedded SVG conformance lens (Eikogram::Svg::Conform).',
+    install: 'gem install eikogram-svg',
     lang: 'ruby',
-    snippet: 'require "eikogram/postsvg"\n\n# Convert and save in one step\nEikogram::Postsvg.to_svg_file("input.eps", "output.svg")',
-    github: 'https://github.com/eikogram/eikogram-postsvg',
-    rubygems: 'https://rubygems.org/gems/eikogram-postsvg',
+    snippet:
+      'require "eikogram/svg"\n\nresult = Eikogram::Svg.validate_file("diagram.svg", profile: :base)\nresult.valid? # => true or false',
+    github: 'https://github.com/eikogram/eikogram-svg-ruby',
+    rubygems: 'https://rubygems.org/gems/eikogram-svg',
   },
   {
-    name: 'eikogram-svg-conform',
-    role: 'Lens',
-    token: 'amber',
-    blurb: 'Gate SVG against a conformance profile, then remediate.',
-    install: 'gem install eikogram-svg-conform',
-    lang: 'sh',
-    snippet: '$ eikogram-svg-conform check file.svg --profile=metanorma',
-    github: 'https://github.com/eikogram/eikogram-svg-conform',
-    rubygems: 'https://rubygems.org/gems/eikogram-svg-conform',
+    name: 'eikogram-ps',
+    role: 'Model',
+    token: 'blue',
+    blurb: 'Typed PostScript and EPS model with the embedded conformance lens (Eikogram::Ps::Conform).',
+    install: 'gem install eikogram-ps',
+    lang: 'ruby',
+    snippet:
+      'require "eikogram/ps"\n\nreport = Eikogram::Ps.validate_file("program.ps", level: 1)\nreport.valid # => false',
+    github: 'https://github.com/eikogram/eikogram-ps-ruby',
+    rubygems: 'https://rubygems.org/gems/eikogram-ps',
+  },
+  {
+    name: 'eikogram-cgm',
+    role: 'Model',
+    token: 'blue',
+    blurb: 'The CGM metafile model with the embedded WebCGM 2.1 conformance lens (Eikogram::Cgm::Conform).',
+    install: 'gem install eikogram-cgm',
+    lang: 'ruby',
+    snippet:
+      'require "eikogram/cgm"\n\nlens = Eikogram::Cgm.validate_file("drawing.cgm")\nlens.valid # => true',
+    github: 'https://github.com/eikogram/eikogram-cgm-ruby',
+    rubygems: 'https://rubygems.org/gems/eikogram-cgm',
+  },
+  {
+    name: 'eikogram-pdf',
+    role: 'Model',
+    token: 'blue',
+    blurb: 'The Arlington-model-driven PDF library with the embedded conformance lens (Eikogram::Pdf::Conform).',
+    install: 'gem install eikogram-pdf',
+    lang: 'ruby',
+    snippet:
+      'require "eikogram/pdf"\n\nreport = Eikogram::Pdf.validate_file("archival.pdf", profile: :pdf_a, level: :a2b)\nreport.valid # => false',
+    github: 'https://github.com/eikogram/eikogram-pdf-ruby',
+    rubygems: 'https://rubygems.org/gems/eikogram-pdf',
   },
   {
     name: 'eikopixel-png',
@@ -93,7 +108,7 @@ const entries: QuickstartEntry[] = [
 <section class="quickstart" id="quickstart">
   <header class="qs-head">
     <p class="eyebrow">Quickstart</p>
-    <h2>Six gems, running in minutes</h2>
+    <h2>Seven gems, running in minutes</h2>
     <p class="qs-lede">Each snippet is straight from the gem's own documentation.</p>
   </header>
   <div class="qs-grid">

@@ -48,6 +48,23 @@ describe('project register', () => {
     }
   });
 
+  it('the folded conform lenses and absorbed transformers are not standalone register entries', () => {
+    const retired = [
+      'eikogram-svg-conform',
+      'eikogram-pdf-conform',
+      'eikogram-cgm-conform',
+      'eikogram-emf-conform',
+      'eikogram-postscript-conform',
+      'eikogram-ps-conform',
+      'eikogram-emfsvg',
+      'eikogram-postsvg',
+    ];
+    for (const p of PROJECTS) {
+      expect(retired, `${p.id} is a retired package name`).not.toContain(p.id);
+      expect(retired, `${p.name} is a retired package name`).not.toContain(p.name);
+    }
+  });
+
   it('the renamed entries carry their retired name as a previous-name note', () => {
     const renamed: Record<string, string> = {
       claricle: 'vectory',

@@ -19,8 +19,10 @@ The receipt records SHA-256 hashes of the emitted bytes.
 It also records validator versions and finding counts for SVG and PNG.
 PNG passed the `eikopixel-png` strict profile.
 
-SVG failed the `eikogram-svg-conform` 0.2.13 base profile.
-The link:https://github.com/eikogram/eikogram-emfsvg[eikogram-emfsvg] 0.1.5 converter omitted
+SVG failed the `base` profile of the SVG conformance lens embedded in
+`eikogram-svg` (validator version 0.2.13).
+The link:https://github.com/claricle/claricle[claricle] gem's EMF → SVG transformer
+(`Claricle::Emfsvg`, version 0.1.5 in the recorded run) omitted
 `viewBox` from the root SVG element.
 Both findings concern that missing attribute.
 
