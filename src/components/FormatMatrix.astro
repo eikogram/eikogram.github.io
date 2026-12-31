@@ -18,7 +18,6 @@ const pairCount = conversionPairCount();
 const cellClass: Record<string, string> = {
   supported: 'cell-supported',
   self: 'cell-self',
-  'trace-unavailable': 'cell-unavailable',
   'detect-only': 'cell-detect',
   'not-a-target': 'cell-self',
 };
@@ -30,9 +29,9 @@ const cellClass: Record<string, string> = {
       <caption class="sr-only">
         Conversion matrix of the eikogram hub. {pairCount} directed conversions
         are wired among the eight hub formats. A tick marks a wired
-        conversion, a dot marks the same format, “no tracing” marks raster to
-        vector cells that are not provided yet, “detect only” marks the WMF
-        row, and a dash marks a pair that is not wired.
+        conversion, a dot marks the same format, “detect only” marks the WMF
+        row, and a dash marks a pair that is not wired. PNG and DIB rows
+        include vector targets traced through the eikogram tracing feature.
       </caption>
       <thead>
         <tr>
@@ -69,16 +68,17 @@ const cellClass: Record<string, string> = {
     </table>
   </div>
   <ul class="matrix-legend" aria-label="Matrix legend">
-    <li><span class="legend-mark cell-supported" aria-hidden="true">&#10003;</span> Wired conversion in the hub (claricle 0.4.3 via claricle-ffi).</li>
+    <li><span class="legend-mark cell-supported" aria-hidden="true">&#10003;</span> Wired conversion in the hub (claricle 0.4.4 via claricle-ffi 0.1.0).</li>
     <li><span class="legend-mark cell-self" aria-hidden="true">&middot;</span> Same format: not a conversion.</li>
-    <li><span class="legend-mark cell-unavailable" aria-hidden="true">no tracing</span> Raster &rarr; vector tracing is not provided yet.</li>
     <li><span class="legend-mark cell-detect" aria-hidden="true">detect only</span> WMF is detected and parsed but has no hub conversion.</li>
   </ul>
   <p class="ia-note matrix-note">
     {pairCount} directed conversions across {ALL_FORMATS.length - 1} hub
-    formats. The matrix is rendered from the same data module as the
+    formats. PNG and DIB to the five vector targets are traced through the
+    eikogram tracing feature (polygonal, lossy with loud codes); WMF is
+    detect-only. The matrix is rendered from the same data module as the
     per-format pages: {Object.keys(CONVERSION_MATRIX).length} rows, one per
-    format, including the detect-only WMF row.
+    format.
   </p>
 </div>
 
@@ -129,7 +129,6 @@ const cellClass: Record<string, string> = {
   .cell-self {
     color: var(--color-ink-muted);
   }
-  .cell-unavailable,
   .cell-detect {
     font-size: 0.68rem;
     font-weight: 550;

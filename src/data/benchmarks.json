@@ -155,7 +155,7 @@
     "cgm-to-pdf": "Convert the CGM fixture to PDF. ImageMagick has no CGM decoder on this host; the row records the attempt.",
     "cgm-to-svg": "Convert the CGM fixture to SVG. ImageMagick has no CGM decoder on this host; the row records the attempt.",
     "png-to-dib": "Convert the 148\u00d7148 RGBA PNG fixture to a DIB bitmap.",
-    "pbm-to-svg": "Trace the 148\u00d7148 monochrome bitmap (PBM) to SVG with potrace. claricle provides no raster \u2192 vector tracing and does not accept PBM, so its row records the failed attempt."
+    "pbm-to-svg": "Trace the 148\u00d7148 monochrome bitmap (PBM) to SVG with potrace. claricle does not accept PBM, so its row records the failed attempt; PNG and DIB raster \u2192 vector tracing ships in the claricle 0.4.4 hub crate."
   },
   "cases": [
     {

@@ -51,6 +51,24 @@ const BOUNDS = [
     </p>
   </section>
 
+  <section class="container">
+    <h2 class="claim-title">Correctness receipts and conversion receipts</h2>
+    <p class="claim-body">
+      This page publishes the <strong>correctness receipts</strong> of the
+      engines: the corpus each one ran, what it parsed, rejected and
+      round-tripped byte for byte. A second kind of receipt is the
+      <strong>conversion receipt</strong> a caller writes with
+      <code>claricle convert --receipt FILE</code> (claricle 0.3.10+): a
+      deterministic <code>claricle.receipt</code> v1 JSON record of the
+      source and target digests and byte sizes, the lossiness verdict and the
+      loss entries, with an optional timestamp and optional Ed25519 signature,
+      checked offline by <code>claricle verify-receipt</code>. Its shape and
+      boundary are described in the
+      <a href="/guide/conversion-receipts/">conversion receipts guide</a> and
+      on the <a href="/trust/#verifiable-receipts">trust page</a>.
+    </p>
+  </section>
+
   {RECEIPTS.engines.map((receipt) => (
     <section class="container engine">
       <header class="engine-head">

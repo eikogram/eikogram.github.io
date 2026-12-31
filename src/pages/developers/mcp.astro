@@ -1,0 +1,236 @@
+---
+import BaseLayout from '../../components/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import SubNav from '../../components/SubNav.astro';
+import { webPageLd, breadcrumbLd } from '../../data/seo';
+
+const DESCRIPTION =
+  'MCP server quickstart for eikogram: the claricle-mcp stdio JSON-RPC 2.0 server in claricle/claricle-rs exposes claricle_formats, claricle_supports, claricle_convert and claricle_conform, with client configuration for Claude Code, Claude Desktop, Cursor and Codex.';
+
+const subnav = [
+  { href: '/developers/', label: 'Overview' },
+  { href: '/developers/rust/', label: 'Rust' },
+  { href: '/developers/ruby/', label: 'Ruby' },
+  { href: '/developers/cli/', label: 'CLI' },
+  { href: '/developers/mcp/', label: 'MCP' },
+  { href: '/developers/loss-report/', label: 'LossReport' },
+];
+
+const BUILD_CODE = `cargo build -p claricle-mcp --release
+cargo test -p claricle-mcp
+
+target/release/claricle-mcp --version
+target/release/claricle-mcp --help
+target/release/claricle-mcp          # serves MCP over stdio; no arguments needed`;
+
+const CLAUDE_COMMAND = 'claude mcp add claricle -- /absolute/path/to/claricle-mcp';
+
+const CLIENT_CONFIG = `{
+  "mcpServers": {
+    "claricle": {
+      "command": "/absolute/path/to/claricle-mcp",
+      "args": []
+    }
+  }
+}`;
+
+const CODEX_CONFIG = `[mcp_servers.claricle]
+command = "/absolute/path/to/claricle-mcp"
+args = []`;
+
+const ERROR_EXAMPLE = `{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"claricle_convert","arguments":{"bytes_base64":"…","from":"svg","to":"svg"}}}
+{"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"{\\"class\\":\\"UnsupportedConversion\\",\\"kind\\":\\"unsupported\\",\\"message\\":\\"conversion svg -> svg is not implemented in the claricle hub (source and target are the same format)\\",\\"from\\":\\"svg\\",\\"to\\":\\"svg\\"}"}],"structuredContent":{"class":"UnsupportedConversion","kind":"unsupported","message":"conversion svg -> svg is not implemented in the claricle hub (source and target are the same format)","from":"svg","to":"svg"},"isError":true}}`;
+---
+
+<BaseLayout
+  title="MCP server — eikogram"
+  description={DESCRIPTION}
+  jsonLd={[
+    webPageLd({ path: '/developers/mcp/', name: 'MCP server quickstart', description: DESCRIPTION, type: 'TechArticle' }),
+    breadcrumbLd([
+      { name: 'Developers', path: '/developers/' },
+      { name: 'MCP', path: '/developers/mcp/' },
+    ]),
+  ]}
+>
+  <div class="ia-container">
+    <Breadcrumbs items={[{ label: 'Developers', href: '/developers/' }, { label: 'MCP' }]} />
+
+    <header class="ia-head">
+      <p class="eyebrow">Developer interface · Model Context Protocol</p>
+      <h1>MCP server</h1>
+      <p class="ia-lede">
+        The <code>claricle-mcp</code> crate in
+        <code>claricle/claricle-rs</code> is a Model Context Protocol server
+        over the hub: format listing, capability queries, conversion and
+        conformance, spoken over MCP’s stdio transport as newline-delimited
+        JSON-RPC 2.0. It is a local binary built from the workspace, makes no
+        network calls and exposes four tools.
+      </p>
+    </header>
+
+    <SubNav label="Developers" items={subnav} />
+
+    <section class="ia-section" aria-labelledby="build-heading">
+      <header class="ia-section-head">
+        <h2 id="build-heading">Build and run</h2>
+        <p>
+          The crate is both a library (<code>claricle_mcp</code>, with the
+          dispatch functions and tool surface) and a binary
+          (<code>claricle-mcp</code>). It is not published on crates.io
+          (<code>publish = false</code>): build it from the
+          <code>claricle-rs</code> workspace.
+        </p>
+      </header>
+      <pre class="ia-code"><code class="lang-sh">{BUILD_CODE}</code></pre>
+      <p class="ia-note">
+        The integration suite covers a real SVG → EMF conversion, PDF conform
+        and a spawned-binary stdio session. The server needs no arguments or
+        environment variables; point the client’s MCP configuration at the
+        absolute path of the built binary.
+      </p>
+    </section>
+
+    <section class="ia-section" aria-labelledby="tools-heading">
+      <header class="ia-section-head">
+        <h2 id="tools-heading">Tools</h2>
+        <p>
+          Format names are <code>svg</code>, <code>emf</code>, <code>cgm</code>,
+          <code>pdf</code>, <code>ps</code>, <code>png</code>,
+          <code>dib</code> and <code>qr</code>, matched case-insensitively.
+          <code>bytes_base64</code> is standard base64 (RFC 4648, with or
+          without padding), and converted bytes and loss entries have the same
+          shape as <code>claricle-wasm</code>’s convert result.
+        </p>
+      </header>
+      <div class="ia-table-wrap" role="region" aria-label="claricle-mcp tools" tabindex="0">
+        <table class="ia-table">
+          <caption class="sr-only">The four tools exposed by the claricle-mcp server, their arguments and results.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Tool</th>
+              <th scope="col">Arguments</th>
+              <th scope="col">Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>claricle_formats</code></th>
+              <td>none</td>
+              <td><code>&#123; formats: [&#123; name, kind, conform_lens &#125;], conversion_matrix: &#123; &lt;from&gt;: &#123; &lt;to&gt;: bool &#125; &#125; &#125;</code></td>
+            </tr>
+            <tr>
+              <th scope="row"><code>claricle_supports</code></th>
+              <td><code>&#123; from, to &#125;</code></td>
+              <td><code>&#123; supported: bool &#125;</code></td>
+            </tr>
+            <tr>
+              <th scope="row"><code>claricle_convert</code></th>
+              <td><code>&#123; bytes_base64, from, to &#125;</code></td>
+              <td><code>&#123; bytes_base64, loss: &#123; faithful, entries: [&#123; code, detail &#125;] &#125; &#125;</code></td>
+            </tr>
+            <tr>
+              <th scope="row"><code>claricle_conform</code></th>
+              <td><code>&#123; bytes_base64, format, profile? &#125;</code></td>
+              <td>diagnostics-v1 report JSON</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="ia-status-list mcp-list">
+        <li><code>claricle_convert</code> returns a faithful-or-loud LossReport beside the converted bytes; a projection failure is an error result carrying the loss report rather than a damaged file.</li>
+        <li><code>claricle_conform</code> runs the format’s Rust conformance lens: <code>pdf</code> accepts <code>pdfa4</code>, <code>pdfua2</code> and <code>wtpdf</code> (default <code>structural</code>); <code>cgm</code> accepts <code>webcgm21</code> (default). A format without a lens answers a <code>no_conform_lens</code> error — never a fake pass.</li>
+        <li>The conversion matrix is the claricle 0.4.4 hub matrix: 56 directed pairs across the eight formats, including PNG and DIB tracing to the five vector targets.</li>
+      </ul>
+    </section>
+
+    <section class="ia-section" aria-labelledby="config-heading">
+      <header class="ia-section-head">
+        <h2 id="config-heading">Configure an MCP client</h2>
+        <p>
+          The server speaks MCP’s stdio transport. The configurations below
+          follow <code>claricle-mcp/README.md</code>.
+        </p>
+      </header>
+      <div class="ia-grid ia-grid-2">
+        <div class="ia-card">
+          <h3>Claude Code</h3>
+          <pre class="ia-code"><code class="lang-sh">{CLAUDE_COMMAND}</code></pre>
+          <p>Or in <code>.mcp.json</code>:</p>
+          <pre class="ia-code"><code class="lang-json">{CLIENT_CONFIG}</code></pre>
+        </div>
+        <div class="ia-card">
+          <h3>Claude Desktop</h3>
+          <p>In <code>claude_desktop_config.json</code>:</p>
+          <pre class="ia-code"><code class="lang-json">{CLIENT_CONFIG}</code></pre>
+        </div>
+        <div class="ia-card">
+          <h3>Cursor</h3>
+          <p>In <code>.cursor/mcp.json</code>:</p>
+          <pre class="ia-code"><code class="lang-json">{CLIENT_CONFIG}</code></pre>
+        </div>
+        <div class="ia-card">
+          <h3>Codex</h3>
+          <p>In <code>~/.codex/config.toml</code>:</p>
+          <pre class="ia-code"><code class="lang-toml">{CODEX_CONFIG}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="ia-section" aria-labelledby="protocol-heading">
+      <header class="ia-section-head">
+        <h2 id="protocol-heading">Protocol and errors</h2>
+      </header>
+      <div class="ia-grid ia-grid-2">
+        <div class="ia-card">
+          <h3>Protocol</h3>
+          <ul class="ia-status-list">
+            <li>Methods: <code>initialize</code>, <code>notifications/initialized</code> (notification, no response), <code>ping</code>, <code>tools/list</code>, <code>tools/call</code>.</li>
+            <li>Protocol versions: the client’s <code>2024-11-05</code>, <code>2025-03-26</code> or <code>2025-06-18</code> is echoed back; any other requested version answers the server default <code>2025-03-26</code>.</li>
+            <li>Capabilities: <code>tools</code> only (<code>listChanged: false</code>); no resources, prompts, logging or sampling.</li>
+            <li>Framing: one JSON-RPC object per line, no embedded newlines; blank lines and notifications produce no output; responses are flushed per line.</li>
+          </ul>
+        </div>
+        <div class="ia-card">
+          <h3>Error mapping</h3>
+          <ul class="ia-status-list">
+            <li>Protocol errors are JSON-RPC error objects: unknown methods answer <code>-32601</code>, unknown tools and invalid arguments answer <code>-32602</code>, and unparseable lines answer <code>-32700</code>. The server loop never stops on bad input.</li>
+            <li>Tool failures are <code>isError: true</code> results whose body is in <code>structuredContent</code> (and as JSON in the text content), with stable <code>kind</code>/<code>class</code> names: <code>unsupported</code>, <code>decode</code>, <code>projection</code> (with the <code>loss</code> report), <code>serialize</code>, <code>no_conform_lens</code>, <code>unknown_profile</code>, <code>invalid_format</code> and <code>invalid_base64</code>.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="ia-note mcp-list">
+        A tool failure looks like this, for example an unsupported same-format
+        pair:
+      </p>
+      <pre class="ia-code"><code class="lang-json">{ERROR_EXAMPLE}</code></pre>
+    </section>
+
+    <section class="ia-section" aria-labelledby="boundaries-heading">
+      <header class="ia-section-head">
+        <h2 id="boundaries-heading">Boundaries</h2>
+      </header>
+      <ul class="ia-status-list">
+        <li>The server exposes four tools — <code>claricle_formats</code>, <code>claricle_supports</code>, <code>claricle_convert</code> and <code>claricle_conform</code>. Repair, receipts and inspection are not MCP tools yet; use the <a class="ia-link" href="/developers/cli/">claricle CLI</a> (0.3.11) for <code>claricle repair</code>, <code>claricle convert --receipt</code> and <code>claricle verify-receipt</code>.</li>
+        <li>It is a local stdio binary built from the <code>claricle-rs</code> workspace, not a hosted service and not a published crates.io crate; it needs no network access.</li>
+        <li>Its conformance lens is the Rust hub lens: PDF profiles <code>pdfa4</code>, <code>pdfua2</code>, <code>wtpdf</code> and CGM <code>webcgm21</code>; other formats answer <code>no_conform_lens</code>.</li>
+        <li>Conversion is the 56-pair hub matrix; raster → vector tracing is polygonal and lossy, and every conversion returns its LossReport so the loss is visible to the agent.</li>
+        <li>The <code>claricle-wasm</code> crate in the same workspace is a wasm-bindgen binding with a similar API; its npm package is not yet published.</li>
+      </ul>
+    </section>
+
+    <nav class="ia-actions" aria-label="MCP server links">
+      <a class="ia-btn ia-btn-primary" href="https://github.com/claricle/claricle-rs/tree/main/claricle-mcp" target="_blank" rel="noopener">claricle-mcp on GitHub</a>
+      <a class="ia-btn ia-btn-secondary" href="/developers/cli/">CLI quickstart</a>
+      <a class="ia-btn ia-btn-secondary" href="/developers/rust/">Rust quickstart</a>
+      <a class="ia-btn ia-btn-secondary" href="/developers/loss-report/">How the LossReport works</a>
+      <a class="ia-btn ia-btn-secondary" href="/solutions/ai-agents/">AI and agent pipelines</a>
+    </nav>
+  </div>
+</BaseLayout>
+
+<style>
+  .mcp-list {
+    margin-top: 1rem;
+  }
+</style>

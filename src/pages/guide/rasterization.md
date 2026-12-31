@@ -14,6 +14,12 @@ The library renders with explicit font selection and a pinned PNG encoder, and i
 
 Font selection is explicit because host-installed fonts are the most common source of irreproducible raster output. The caller states which fonts the render uses, and the render does not silently substitute what the machine happens to have installed.
 
+## Raster fidelity and tracing
+
+The eikogram super-model carries the rasterisation lane behind its `raster` feature. In eikogram 0.1.5 the lane renders `ClipFromPath` clipping through tiny-skia masks, raster pattern and hatch fills, and embedded PNG/JPEG image compositing; the corresponding LossReport entries now fire only for unsupported or failed cases. Text runs and gradient fills remain lossy and are recorded in the LossReport rather than dropped silently.
+
+In the other direction, the `tracing` feature added in eikogram 0.1.4 projects an Eikopixel Surface back to a drawing as a polygonal trace with optional simplification and quantisation. The claricle 0.4.4 hub wires PNG and DIB to SVG, EMF, CGM, PDF and PostScript through it. The trace is lossy by construction and reports its loss codes — such as `partial-alpha`, `color-bands`, `small-region`, `polygon-limit`, `vertex-limit` and `color-space` — in the LossReport.
+
 ## Packaging
 
 The library ships as a packaged native component, built per platform, so that the determinism of the output does not depend on the configuration of the machine that produces it. The native component is part of the deliverable, in the same manner as the engines described on the [engines page](/guide/engines/).

@@ -14,7 +14,7 @@ The SVG conformance lens is embedded in the `eikogram-svg` gem as `Eikogram::Svg
 
 ## eikogram-pdf: PDF conformance profiles
 
-The PDF conformance lens is embedded in the `eikogram-pdf` gem as `Eikogram::Pdf::Conform`, with `Eikogram::Pdf.validate` and `Eikogram::Pdf.validate_file` as the entry points. It validates a document against the PDF conformance profiles (PDF/A, PDF/X, PDF/UA, PDF/VT, PDF 2.0 AF, PAdES, LTV, Tagged PDF and structure elements) over the `Eikogram::Pdf::Conformance` rule sets and returns a `lens_core` diagnostics report.
+The PDF conformance lens is embedded in the `eikogram-pdf` gem as `Eikogram::Pdf::Conform`, with `Eikogram::Pdf.validate` and `Eikogram::Pdf.validate_file` as the entry points. eikogram-pdf 0.8.19 validates a document against PDF/A in all 11 flavours (`a1a`, `a1b`, `a2a`, `a2b`, `a2u`, `a3a`, `a3b`, `a3u`, `a4`, `a4e`, `a4f`), PDF/UA-1 and PDF/UA-2, WTPDF 1.0 (`wt1a` Accessibility and `wt1r` Reuse), PDF/X, PDF/VT, PDF 2.0 AF, PAdES, LTV, Tagged PDF and structure elements, plus the deep checks, over the `Eikogram::Pdf::Conformance` rule sets, returning a `lens_core` diagnostics report. Its veraPDF 1.30.2 parity harness records 180/180 agreeing verdicts across 12 flavours; the lens covers a structural subset of the standards and does not replace exhaustive standalone validation.
 
 ## eikogram-cgm: the WebCGM 2.1 profile
 

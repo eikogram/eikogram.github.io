@@ -102,6 +102,26 @@ const description = `${solution.cardBlurb} ${solution.problem[0]}`;
       <p class="ia-note example-note">{solution.example.note}</p>
     </section>
 
+    {solution.integration && (
+      <section class="ia-section" aria-labelledby="integration-heading">
+        <header class="ia-section-head">
+          <p class="eyebrow">Case study</p>
+          <h2 id="integration-heading">{solution.integration.title}</h2>
+          <p>{solution.integration.intro}</p>
+        </header>
+        <ol class="solution-steps">
+          {solution.integration.steps.map((step, index) => (
+            <li class="ia-card solution-step">
+              <span class="solution-step-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+              <h3>{step.title}</h3>
+              <p>{step.body}</p>
+            </li>
+          ))}
+        </ol>
+        <p class="ia-callout">{solution.integration.boundary}</p>
+      </section>
+    )}
+
     <section class="ia-section" aria-labelledby="links-heading">
       <header class="ia-section-head">
         <h2 id="links-heading">Read next</h2>
@@ -125,5 +145,35 @@ const description = `${solution.cardBlurb} ${solution.problem[0]}`;
   }
   .solution-nav {
     margin-bottom: 2rem;
+  }
+  .solution-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+  .solution-step {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .solution-step-num {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-ink-brand);
+    letter-spacing: 0.08em;
+  }
+  .solution-step h3 {
+    margin: 0;
+    font-size: 1rem;
+  }
+  .solution-step p {
+    margin: 0;
+    color: var(--color-ink-muted);
+    line-height: 1.6;
+    font-size: 0.92rem;
   }
 </style>
