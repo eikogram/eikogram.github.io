@@ -68,6 +68,51 @@ export interface BenchmarkNotMeasured {
   reason: string;
 }
 
+export interface BenchmarkFidelityRow {
+  tool: string;
+  tool_version: string;
+  ok: boolean;
+  reference: boolean;
+  width: number | null;
+  height: number | null;
+  output_width: number | null;
+  output_height: number | null;
+  rmse: number | null;
+  rmse_percent: number | null;
+  differing_pixels: number | null;
+  differing_percent: number | null;
+  command: string;
+  notes: string;
+}
+
+export interface BenchmarkFidelityCase {
+  name: string;
+  input: string;
+  from: string;
+  to: string;
+  reference: string;
+  reference_label: string;
+  reference_basis: string;
+  note: string;
+  width: number | null;
+  height: number | null;
+  rows: BenchmarkFidelityRow[];
+}
+
+export interface BenchmarkFidelity {
+  schema: string;
+  measured_on: string;
+  metric: string;
+  definition: string;
+  normalization: string;
+  reference_policy: string;
+  caveats: string[];
+  reproduce: string;
+  load_average_start: number[];
+  load_average_end: number[];
+  cases: BenchmarkFidelityCase[];
+}
+
 export interface BenchmarksFile {
   schema: string;
   measured_on: string;
@@ -79,6 +124,7 @@ export interface BenchmarksFile {
   not_measured: BenchmarkNotMeasured[];
   case_notes: Record<string, string>;
   cases: BenchmarkCaseRow[];
+  fidelity: BenchmarkFidelity;
 }
 
 export const BENCHMARKS = benchmarks as BenchmarksFile;
@@ -136,4 +182,36 @@ export const triState = (value: boolean | null | undefined): string => {
   if (value === true) return 'Yes';
   if (value === false) return 'No';
   return '—';
+};
+
+/** The fidelity comparison rows, grouped by case, in harness order. */
+export const fidelityCases = () => BENCHMARKS.fidelity.cases;
+
+/** The fidelity comparison for one case, or undefined. */
+export const fidelityCase = (name: string) =>
+  BENCHMARKS.fidelity.cases.find((row) => row.name === name);
+
+/** Number of successful fidelity rows across all cases. */
+export const fidelityMeasuredRowCount = (): number =>
+  BENCHMARKS.fidelity.cases.reduce(
+    (total, caseDef) => total + caseDef.rows.filter((row) => row.ok).length,
+    0,
+  );
+
+/** Normalised RMSE (0–1) with four decimals, or an em dash. */
+export const formatNormalized = (value: number | null | undefined): string => {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
+  return value.toFixed(4);
+};
+
+/** A percentage with two decimals, or an em dash. */
+export const formatPercent = (value: number | null | undefined): string => {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
+  return `${value.toFixed(2)}%`;
+};
+
+/** An integer with thousands separators, or an em dash. */
+export const formatCount = (value: number | null | undefined): string => {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
+  return String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 };

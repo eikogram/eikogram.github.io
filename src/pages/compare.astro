@@ -3,6 +3,17 @@ import BaseLayout from '../components/BaseLayout.astro';
 import { webPageLd, breadcrumbLd } from '../data/seo';
 import { conformanceProfileCount } from '../data/formats';
 import {
+  CONFORMANCE,
+  CONFORMANCE_STATUS_LABEL,
+  conformanceSourceRepo,
+  embeddedProfileCount,
+  embeddedProfiles,
+  flavourLabel,
+  parityAgreeText,
+  parityAllAgree,
+  parityFlavours,
+} from '../data/conformance';
+import {
   BENCHMARKS,
   BENCHMARK_CASE_NAMES,
   measuredRowCount,
@@ -10,12 +21,18 @@ import {
 } from '../data/benchmarks';
 
 const DESCRIPTION =
-  'An honest comparison of eikogram with ImageMagick, Ghostscript, fig2dev-rs, resvg, hayro/krilla, veraPDF and Arlington, and cloud converters: different scope, different guarantees, veraPDF parity evidence and dated, reproducible benchmark results published for the cases that were measured.';
+  'An honest comparison of eikogram with ImageMagick, Ghostscript, fig2dev-rs, resvg, hayro/krilla, veraPDF and Arlington, and cloud converters: different scope, different guarantees, recorded veraPDF parity evidence and dated, reproducible benchmark results published for the cases that were measured.';
 
 const okRows = measuredRowCount();
 const okTools = measuredToolCount();
 const caseCount = BENCHMARK_CASE_NAMES.length;
 const profileCount = conformanceProfileCount();
+const conformance = CONFORMANCE;
+const parity = conformance.verapdf_parity;
+const parityText = parityAgreeText();
+const parityFlavoursList = parityFlavours();
+const embeddedFamilies = embeddedProfiles();
+const embeddedCount = embeddedProfileCount();
 
 interface Comparison {
   name: string;
@@ -230,7 +247,111 @@ const DIFFERENTIATORS = [
           describe that dated run on that host under the recorded load, and
           they do not change the boundaries in the table above.
         </p>
+        <p>
+          The same page publishes a
+          {' '}<a class="ia-link" href="/benchmarks/#fidelity">fidelity vs reference</a>
+          pixel comparison for the raster-output cases — normalized RMSE and
+          differing pixels against a stated reference per case — and the
+          {' '}<a class="ia-link" href="/benchmarks/#conformance">recorded veraPDF parity evidence</a>
+          summarised in the next section.
+        </p>
       </div>
+    </section>
+
+    <section class="ia-section" id="conformance-evidence" aria-labelledby="conformance-evidence-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">Conformance evidence</p>
+        <h2 id="conformance-evidence-heading">Recorded veraPDF parity evidence</h2>
+        <p>
+          <strong>{CONFORMANCE_STATUS_LABEL}.</strong> These figures are
+          recorded from the eikogram-pdf 0.8.19 release in
+          {' '}{conformanceSourceRepo()}; this site does not run veraPDF and
+          does not present them as a live measurement. The
+          {' '}<a class="ia-link" href="/benchmarks/#conformance">benchmarks page</a>
+          carries the full comparison, the flavour and embedded-profile tables
+          and the reproduction pointer.
+        </p>
+      </header>
+      <div
+        class="ia-table-wrap"
+        role="region"
+        aria-label="Recorded veraPDF parity evidence"
+        tabindex="0"
+      >
+        <table class="ia-table compare-conformance-table">
+          <caption class="sr-only">
+            Recorded veraPDF 1.30.2 parity evidence from the eikogram-pdf 0.8.19
+            release: verdicts, flavours, fixtures, embedded profile families
+            and reproduction pointer.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Evidence</th>
+              <th scope="col">Recorded result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Package</th>
+              <td>
+                <code>{conformance.recorded_from.package}</code>{' '}
+                {conformance.recorded_from.version} ({conformanceSourceRepo()})
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Validator</th>
+              <td>{parity.validator} {parity.validator_version}</td>
+            </tr>
+            <tr>
+              <th scope="row">Verdict parity</th>
+              <td>
+                <strong>{parityText}</strong> agreeing pass/fail verdicts
+                {' '}({parityAllAgree() ? 'all recorded verdicts agree' : 'differences recorded'})
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Flavours</th>
+              <td>
+                {parityFlavoursList.length} flavours:{' '}
+                {parityFlavoursList.map((id) => `${id} (${flavourLabel(id)})`).join(', ')}
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Fixtures</th>
+              <td>
+                {parity.fixtures} fixtures ({parity.fixtures_corpus} pinned
+                corpus + {parity.fixtures_generated} generated)
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Embedded profiles in parity scope</th>
+              <td>
+                {embeddedCount} profile entries in {embeddedFamilies.length} families:{' '}
+                {embeddedFamilies.map((family) => `${family.label} (${family.profiles.join(', ')})`).join('; ')}
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Reproduction</th>
+              <td>
+                <code>{conformance.recorded_from.reproduce}</code> in
+                {' '}<a class="ia-link" href={conformance.recorded_from.repository} target="_blank" rel="noopener">
+                  {conformanceSourceRepo()}
+                </a>
+                {' '}(<a class="ia-link" href={conformance.recorded_from.harness_url} target="_blank" rel="noopener">
+                  {conformance.recorded_from.harness}
+                </a>; <a class="ia-link" href={conformance.recorded_from.pull_request} target="_blank" rel="noopener">
+                  pull request #209
+                </a>)
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Status</th>
+              <td>{CONFORMANCE_STATUS_LABEL}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="ia-note compare-note">{conformance.boundary}</p>
     </section>
 
     <section class="ia-section" aria-labelledby="claims-heading">
@@ -262,6 +383,15 @@ const DIFFERENTIATORS = [
   }
   .compare-table tbody th {
     white-space: nowrap;
+  }
+  .compare-conformance-table {
+    min-width: 760px;
+  }
+  .compare-conformance-table tbody th {
+    white-space: nowrap;
+  }
+  .compare-note {
+    margin-top: 0.9rem;
   }
   .claims-actions {
     margin-top: 1.25rem;

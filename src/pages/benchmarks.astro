@@ -6,25 +6,54 @@ import {
   BENCHMARK_CASE_NAMES,
   caseRows,
   fastestRow,
+  fidelityCases,
   formatBytes,
+  formatCount,
   formatMs,
+  formatNormalized,
+  formatPercent,
   measuredRowCount,
   measuredToolCount,
   shortSha,
   toolFor,
   triState,
 } from '../data/benchmarks';
+import {
+  CONFORMANCE,
+  CONFORMANCE_STATUS_LABEL,
+  conformanceSourceRepo,
+  embeddedProfileCount,
+  embeddedProfiles,
+  flavourLabel,
+  parityAgreeText,
+  parityAllAgree,
+  parityFlavours,
+} from '../data/conformance';
 
 const DESCRIPTION =
-  'Reproducible comparative benchmarks of the eikogram claricle hub against installed incumbent tools — resvg, rsvg-convert, ImageMagick, Ghostscript, MuPDF, Poppler, Inkscape and potrace — with the measured environment, tool versions, medians, output digests, determinism, structural checks, honest caveats and the command that reproduces them.';
+  'Reproducible comparative benchmarks of the eikogram claricle hub against installed incumbent tools — resvg, rsvg-convert, ImageMagick, Ghostscript, MuPDF, Poppler, Inkscape and potrace — with the measured environment, tool versions, medians, output digests, determinism, structural checks, pixel-difference fidelity against a stated reference, recorded veraPDF conformance evidence, honest caveats and the command that reproduces them.';
 
 const environment = BENCHMARKS.environment;
 const tools = BENCHMARKS.tools;
 const claricleVersion = tools.find((tool) => tool.id === 'claricle')?.version ?? '0.3.9';
 const reproCommands = ['npm ci', BENCHMARKS.methodology.reproduce].join('\n');
+const fidelityReproCommands = ['npm ci', BENCHMARKS.fidelity.reproduce].join('\n');
 const methodology = BENCHMARKS.methodology;
 const okRows = measuredRowCount();
 const okTools = measuredToolCount();
+const fidelity = BENCHMARKS.fidelity;
+const fidelityCaseList = fidelityCases();
+const fidelityTools = new Set(
+  fidelityCaseList.flatMap((caseDef) =>
+    caseDef.rows.filter((row) => row.ok).map((row) => row.tool),
+  ),
+).size;
+const conformance = CONFORMANCE;
+const parity = conformance.verapdf_parity;
+const parityText = parityAgreeText();
+const parityFlavoursList = parityFlavours();
+const embeddedFamilies = embeddedProfiles();
+const embeddedCount = embeddedProfileCount();
 ---
 
 <BaseLayout
@@ -51,6 +80,8 @@ const okTools = measuredToolCount();
     <nav class="ia-subnav" aria-label="Benchmark sections">
       <a href="#environment">Environment and tools</a>
       <a href="#results">Results by case</a>
+      <a href="#fidelity">Fidelity vs reference</a>
+      <a href="#conformance">Conformance comparison</a>
       <a href="#methodology">Methodology</a>
       <a href="#not-measured">Not measured</a>
       <a href="#caveats">Caveats</a>
@@ -239,6 +270,299 @@ const okTools = measuredToolCount();
       </div>
     </section>
 
+    <section class="ia-section" id="fidelity" aria-labelledby="fidelity-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">Fidelity</p>
+        <h2 id="fidelity-heading">Fidelity vs reference</h2>
+        <p>
+          Timing says how fast a tool runs; fidelity says how close its pixels
+          are to a stated reference. For each raster-output case the harness
+          compares every tool's output with the reference recorded in the case,
+          using ImageMagick. Lower is closer; a reference row is zero by
+          definition. The fidelity pass ran on {fidelity.measured_on} with the
+          same tool versions as the timing run; it re-renders the raster cases
+          at matched resolution rather than reusing the timed default renders.
+        </p>
+      </header>
+
+      <dl class="bench-environment">
+        <div><dt>Fidelity measured on</dt><dd>{fidelity.measured_on}</dd></div>
+        <div><dt>Metric</dt><dd>{fidelity.metric}</dd></div>
+        <div><dt>Cases compared</dt><dd>{fidelityCaseList.length}</dd></div>
+        <div><dt>Tools compared</dt><dd>{fidelityTools}</dd></div>
+        <div><dt>Reproduce</dt><dd><code>{fidelity.reproduce}</code></dd></div>
+        <div><dt>Load average (start)</dt><dd>{fidelity.load_average_start.join(' / ')}</dd></div>
+        <div><dt>Load average (end)</dt><dd>{fidelity.load_average_end.join(' / ')}</dd></div>
+      </dl>
+
+      <div class="ia-prose">
+        <p>{fidelity.definition}</p>
+        <p>{fidelity.normalization}</p>
+        <p>{fidelity.reference_policy}</p>
+      </div>
+
+      <div class="bench-cases">
+        {fidelityCaseList.map((caseDef) => (
+          <article class="bench-case" id={`fidelity-${caseDef.name}`}>
+            <header class="bench-case-head">
+              <div>
+                <h3>
+                  {caseDef.from.toUpperCase()} → {caseDef.to.toUpperCase()}
+                  <span class="bench-case-id"><code>{caseDef.name}</code></span>
+                </h3>
+                <p class="bench-fixture">
+                  Fixture <code>{caseDef.input}</code>
+                  {caseDef.width && caseDef.height
+                    ? ` · comparison canvas ${caseDef.width}×${caseDef.height} px`
+                    : ''}
+                </p>
+              </div>
+              <p class="bench-winner">
+                Reference: <strong>{caseDef.reference_label}</strong>
+              </p>
+            </header>
+            <p class="bench-case-note">{caseDef.note}</p>
+            <p class="bench-case-note">{caseDef.reference_basis}</p>
+            <div
+              class="ia-table-wrap"
+              role="region"
+              aria-label={`${caseDef.name} fidelity vs reference`}
+              tabindex="0"
+            >
+              <table class="ia-table bench-table bench-fidelity-table">
+                <caption class="sr-only">
+                  Fidelity comparison for the {caseDef.name} case: tool, role,
+                  output pixel dimensions, normalised RMSE, differing pixels
+                  and notes.
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Tool</th>
+                    <th scope="col">Role</th>
+                    <th scope="col">Output px</th>
+                    <th scope="col">RMSE (normalized)</th>
+                    <th scope="col">RMSE</th>
+                    <th scope="col">Differing pixels</th>
+                    <th scope="col">Differing</th>
+                    <th scope="col">Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {caseDef.rows.map((row) => {
+                    const tool = toolFor(row.tool);
+                    const isReference = row.reference;
+                    return (
+                      <tr
+                        class:list={[
+                          'bench-row',
+                          {
+                            'bench-row-reference': isReference,
+                            'bench-row-failed': !row.ok,
+                          },
+                        ]}
+                      >
+                        <th scope="row">
+                          <span class="bench-tool-name">
+                            {tool?.name ?? row.tool}
+                            {isReference ? <span class="bench-tag">reference</span> : null}
+                            {!row.ok ? (
+                              <span class="bench-tag bench-tag-failed">failed</span>
+                            ) : null}
+                          </span>
+                          <p class="cell-detail"><code>{row.tool_version}</code></p>
+                          {row.command ? <p class="cell-detail">{row.command}</p> : null}
+                        </th>
+                        <td>
+                          {!row.ok ? 'Not measured' : isReference ? 'Reference' : 'Compared'}
+                        </td>
+                        <td class="bench-figure">
+                          {row.ok && row.output_width !== null && row.output_height !== null
+                            ? `${row.output_width}×${row.output_height}`
+                            : '—'}
+                        </td>
+                        <td class="bench-figure">{formatNormalized(row.rmse)}</td>
+                        <td class="bench-figure">{formatPercent(row.rmse_percent)}</td>
+                        <td class="bench-figure">
+                          {formatCount(row.differing_pixels)}
+                          {row.ok && row.width && row.height ? (
+                            <p class="cell-detail">
+                              of {formatCount(row.width * row.height)}
+                            </p>
+                          ) : null}
+                        </td>
+                        <td class="bench-figure">{formatPercent(row.differing_percent)}</td>
+                        <td class="bench-notes">{row.notes || '—'}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <h3 class="bench-subhead">Fidelity caveats</h3>
+      <ul class="ia-status-list">
+        {fidelity.caveats.map((caveat) => (
+          <li>{caveat}</li>
+        ))}
+      </ul>
+      <p class="bench-repro-note">
+        On the same host (claricle gem and tools on <code>PATH</code> as for
+        the timing run), re-measure only the fidelity block against the
+        recorded timings. The command re-renders the raster cases and merges
+        its <code>fidelity</code> block into
+        {' '}<code>src/data/benchmarks.json</code> deterministically, leaving
+        the timing rows untouched:
+      </p>
+      <pre class="ia-code bench-repro"><code>{fidelityReproCommands}</code></pre>
+    </section>
+
+    <section class="ia-section" id="conformance" aria-labelledby="conformance-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">Conformance comparison</p>
+        <h2 id="conformance-heading">Recorded veraPDF parity evidence</h2>
+        <p>{conformance.note}</p>
+      </header>
+      <p class="bench-status">
+        <span class="bench-tag">{CONFORMANCE_STATUS_LABEL}</span>
+      </p>
+      <dl class="bench-environment">
+        <div>
+          <dt>Package</dt>
+          <dd>
+            <code>{conformance.recorded_from.package}</code>{' '}
+            {conformance.recorded_from.version} ({conformanceSourceRepo()})
+          </dd>
+        </div>
+        <div>
+          <dt>Validator</dt>
+          <dd>{parity.validator} {parity.validator_version}</dd>
+        </div>
+        <div>
+          <dt>Verdicts agreeing</dt>
+          <dd>
+            <strong>{parityText}</strong>{' '}
+            ({parityAllAgree() ? 'all recorded verdicts agree' : 'differences recorded'})
+          </dd>
+        </div>
+        <div><dt>Flavours</dt><dd>{parityFlavoursList.length}</dd></div>
+        <div>
+          <dt>Fixtures</dt>
+          <dd>
+            {parity.fixtures} ({parity.fixtures_corpus} pinned corpus +
+            {' '}{parity.fixtures_generated} generated)
+          </dd>
+        </div>
+        <div>
+          <dt>Embedded profile entries</dt>
+          <dd>{embeddedCount} entries across {embeddedFamilies.length} families</dd>
+        </div>
+        <div>
+          <dt>Harness</dt>
+          <dd><code>{conformance.recorded_from.harness}</code></dd>
+        </div>
+        <div>
+          <dt>Reproduce</dt>
+          <dd><code>{conformance.recorded_from.reproduce}</code></dd>
+        </div>
+      </dl>
+
+      <h3 class="bench-subhead">Flavours compared with veraPDF</h3>
+      <p class="bench-repro-note">
+        {parity.verdicts_agree} of {parity.verdicts_total} recorded verdicts
+        agree across these {parityFlavoursList.length} veraPDF flavours. The
+        harness compares the embedded lens's pass/fail verdict with the
+        installed verifier on the same fixture; the table lists the flavour
+        identifiers recorded in the harness.
+      </p>
+      <div
+        class="ia-table-wrap"
+        role="region"
+        aria-label="veraPDF flavours covered by the parity harness"
+        tabindex="0"
+      >
+        <table class="ia-table bench-conformance-table">
+          <caption class="sr-only">
+            veraPDF flavours covered by the recorded parity harness and the
+            profile each one exercises.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Flavour</th>
+              <th scope="col">Profile</th>
+            </tr>
+          </thead>
+          <tbody>
+            {parityFlavoursList.map((flavour) => (
+              <tr>
+                <th scope="row"><code>{flavour}</code></th>
+                <td>{flavourLabel(flavour)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="bench-subhead">Embedded PDF profile list</h3>
+      <p class="bench-repro-note">
+        The embedded profile list recorded for the parity evidence has
+        {' '}{embeddedCount} entries across three families: PDF/A in all 11
+        flavours, PDF/UA-1 and PDF/UA-2, and WTPDF 1.0 Accessibility and
+        Reuse. The parity harness exercises a subset of these profiles through
+        its 12 veraPDF flavours above.
+      </p>
+      <div
+        class="ia-table-wrap"
+        role="region"
+        aria-label="Embedded PDF profiles recorded for eikogram-pdf 0.8.19"
+        tabindex="0"
+      >
+        <table class="ia-table bench-conformance-table">
+          <caption class="sr-only">
+            Embedded PDF profile families recorded for eikogram-pdf 0.8.19,
+            their profile entries and counts.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Family</th>
+              <th scope="col">Profile entries</th>
+              <th scope="col">Count</th>
+            </tr>
+          </thead>
+          <tbody>
+            {embeddedFamilies.map((family) => (
+              <tr>
+                <th scope="row">{family.label}</th>
+                <td><code>{family.profiles.join(', ')}</code></td>
+                <td>{family.profiles.length}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="ia-prose">
+        <p>{conformance.boundary}</p>
+        <p>
+          Reproduce the recorded result in the
+          {' '}<a class="ia-link" href={conformance.recorded_from.repository} target="_blank" rel="noopener">
+            {conformanceSourceRepo()}
+          </a>{' '}
+          repository with <code>{conformance.recorded_from.reproduce}</code>
+          {' '}(<a class="ia-link" href={conformance.recorded_from.harness_url} target="_blank" rel="noopener">
+            {conformance.recorded_from.harness}
+          </a>), recorded in
+          {' '}<a class="ia-link" href={conformance.recorded_from.pull_request} target="_blank" rel="noopener">
+            pull request #209
+          </a>{' '}for the {conformance.recorded_from.version} release. The
+          parity verdicts were produced in that repository; this site does not
+          run veraPDF and does not present them as a live measurement.
+        </p>
+      </div>
+    </section>
+
     <section class="ia-section" id="methodology" aria-labelledby="methodology-heading">
       <header class="ia-section-head">
         <p class="eyebrow">Methodology</p>
@@ -363,7 +687,10 @@ const okTools = measuredToolCount();
           output dialect, so output byte sizes and digests describe the
           produced files, not pixel-identical renderings. The structural check
           confirms only the target format's signature or root element; it is
-          not a pixel-difference fidelity score.
+          not a pixel-difference fidelity score. The separate
+          {' '}<a class="ia-link" href="#fidelity">fidelity section</a> measures
+          pixel difference against a stated reference and carries its own
+          caveats; it is not a ground-truth correctness verdict either.
         </li>
         <li>
           On this host ImageMagick's SVG coder invokes Inkscape, so the
@@ -500,6 +827,19 @@ const okTools = measuredToolCount();
   .bench-row-fastest th,
   .bench-row-fastest td {
     background: color-mix(in srgb, var(--color-ink-brand) 5%, transparent);
+  }
+  .bench-row-reference th,
+  .bench-row-reference td {
+    background: color-mix(in srgb, var(--color-ink-brand) 8%, transparent);
+  }
+  .bench-fidelity-table {
+    min-width: 1060px;
+  }
+  .bench-conformance-table {
+    min-width: 520px;
+  }
+  .bench-status {
+    margin: 0 0 0.9rem;
   }
   .bench-row-failed td,
   .bench-row-failed th {

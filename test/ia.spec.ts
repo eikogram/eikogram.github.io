@@ -45,10 +45,19 @@ import { CONFORMANCE_SECTIONS } from '../src/data/measurements';
 import {
   BENCHMARKS,
   BENCHMARK_CASE_NAMES,
+  fidelityCases,
   measuredRowCount,
   measuredToolCount,
   toolFor,
 } from '../src/data/benchmarks';
+import {
+  CONFORMANCE,
+  CONFORMANCE_STATUS_LABEL,
+  embeddedProfileCount,
+  embeddedProfiles,
+  parityAgreeText,
+  parityFlavours,
+} from '../src/data/conformance';
 
 const RETIRED_NAMES = [
   'eikogram-postsvg',
@@ -661,6 +670,27 @@ describe('built information architecture', () => {
     expect(text).toContain('180/180');
     expect(text).toContain('32 measured profile entries');
     expect(text).toContain('Raster → vector tracing is polygonal and lossy');
+    // Recorded conformance evidence table and pointers.
+    expect(html).toContain('id="conformance-evidence"');
+    expect(text).toContain('Recorded veraPDF parity evidence');
+    expect(text).toContain(CONFORMANCE_STATUS_LABEL);
+    expect(text).toContain(parityAgreeText());
+    expect(text).toContain('15 fixtures');
+    expect(text).toContain('12 flavours');
+    expect(text).toContain('PDF/A');
+    expect(text).toContain('PDF/UA-1');
+    expect(text).toContain('WTPDF');
+    expect(text).toContain('pull request #209');
+    expect(html).toContain('href="/benchmarks/#conformance"');
+    expect(html).toContain('href="/benchmarks/#fidelity"');
+    for (const flavour of parityFlavours()) {
+      expect(text, `compare conformance flavour ${flavour}`).toContain(flavour);
+    }
+    for (const family of embeddedProfiles()) {
+      for (const profile of family.profiles) {
+        expect(text, `compare embedded profile ${profile}`).toContain(profile);
+      }
+    }
     // No comparative performance numbers are asserted in the comparison table.
     expect(text).not.toMatch(/\d+(\.\d+)?\s*(x|times)\s+(faster|slower)/i);
   });
@@ -706,6 +736,52 @@ describe('built information architecture', () => {
     }
     for (const caveat of ['load average', 'process start and exit', 'structural check', 'pixel-difference fidelity score']) {
       expect(text, `benchmark caveat ${caveat}`).toContain(caveat);
+    }
+    // Fidelity vs reference section, rendered from the fidelity block.
+    expect(html).toContain('id="fidelity"');
+    expect(text).toContain('Fidelity vs reference');
+    expect(text).toContain('Fidelity caveats');
+    expect(text).toContain(BENCHMARKS.fidelity.definition);
+    expect(text).toContain(BENCHMARKS.fidelity.normalization);
+    expect(text).toContain(BENCHMARKS.fidelity.reference_policy);
+    expect(text).toContain(BENCHMARKS.fidelity.reproduce);
+    expect(text).toContain('Differing pixels');
+    for (const caveat of BENCHMARKS.fidelity.caveats) {
+      expect(text, `fidelity caveat ${caveat}`).toContain(caveat);
+    }
+    for (const caseDef of fidelityCases()) {
+      expect(html, `fidelity case anchor ${caseDef.name}`).toContain(`id="fidelity-${caseDef.name}"`);
+      expect(text, `fidelity case ${caseDef.name} reference`).toContain(caseDef.reference_label);
+      expect(text, `fidelity case ${caseDef.name} basis`).toContain(caseDef.reference_basis);
+      expect(text, `fidelity case ${caseDef.name} note`).toContain(caseDef.note);
+      for (const row of caseDef.rows) {
+        expect(text, `fidelity tool ${caseDef.name}/${row.tool}`).toContain(
+          toolFor(row.tool)?.name ?? row.tool,
+        );
+      }
+    }
+    // Recorded conformance comparison section.
+    expect(html).toContain('id="conformance"');
+    expect(text).toContain('Conformance comparison');
+    expect(text).toContain('Recorded veraPDF parity evidence');
+    expect(text).toContain(CONFORMANCE_STATUS_LABEL);
+    expect(text).toContain(parityAgreeText());
+    expect(text).toContain(
+      `${CONFORMANCE.verapdf_parity.validator} ${CONFORMANCE.verapdf_parity.validator_version}`,
+    );
+    expect(text).toContain(CONFORMANCE.recorded_from.harness);
+    expect(text).toContain(CONFORMANCE.recorded_from.reproduce);
+    expect(html).toContain(CONFORMANCE.recorded_from.pull_request);
+    expect(html).toContain(CONFORMANCE.recorded_from.harness_url);
+    expect(text).toContain(CONFORMANCE.boundary);
+    expect(text).toContain(`${embeddedProfileCount()} entries`);
+    expect(text).toContain(`${CONFORMANCE.verapdf_parity.fixtures} (3 pinned corpus + 12 generated)`);
+    for (const flavour of parityFlavours()) {
+      expect(text, `conformance flavour ${flavour}`).toContain(flavour);
+    }
+    for (const family of embeddedProfiles()) {
+      expect(text, `embedded family ${family.key}`).toContain(family.label);
+      expect(text, `embedded profiles ${family.key}`).toContain(family.profiles.join(', '));
     }
   });
 
