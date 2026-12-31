@@ -12,8 +12,11 @@ import {
   formatRatio,
   sourceRepoName,
 } from '../data/measurements';
+import { MATRIX_SOURCE, MATRIX_STATS, conversionPairCount } from '../data/formats';
 
 const { benchmark } = MEASUREMENTS;
+const matrix = MATRIX_STATS;
+const pairCount = conversionPairCount();
 const summary = benchmark.summary;
 ---
 
@@ -32,6 +35,41 @@ const summary = benchmark.summary;
         when the measurement runs again, not when this page is edited.
       </p>
     </header>
+  </section>
+
+  <section class="container">
+    <h2 class="group-title">Conversion matrix coverage</h2>
+    <p class="group-note">
+      Measured by the conversion ledger
+      <code>tests/fixtures/conversion-matrix.tsv</code> of claricle-rs
+      (claricle {MATRIX_SOURCE.hubVersion}, commit
+      <code>{MATRIX_SOURCE.commit ? MATRIX_SOURCE.commit.slice(0, 12) : 'main'}</code>):
+      one row for every ordered pair of the {matrix.formats} hub formats,
+      recording the lane and projection the pair composes through, the
+      canonical source fixture its evidence uses, and the measured outcome
+      with its loss codes. The same ledger renders the
+      <a href="/formats/#matrix">conversion matrix</a>.
+    </p>
+    <dl class="environment">
+      <div><dt>Formats</dt><dd>{matrix.formats}</dd></div>
+      <div><dt>Ordered pairs</dt><dd>{matrix.orderedPairs}</dd></div>
+      <div><dt>Wired conversions</dt><dd>{pairCount}</dd></div>
+      <div><dt>Faithful / lossy / refused</dt><dd>{matrix.faithful} / {matrix.lossy} / {matrix.refused}</dd></div>
+      <div><dt>Unsupported</dt><dd>{matrix.unsupported} ({matrix.sameFormat} same-format, {matrix.targetWmf} target-WMF)</dd></div>
+    </dl>
+    <p class="group-source">
+      A wired pair succeeds and returns its target bytes: <strong>faithful</strong>
+      when the LossReport is empty, <strong>lossy</strong> when it carries the
+      recorded loss codes, and <strong>refused</strong> when the projection
+      answers <code>Error::Projection</code> with the loss report on the
+      canonical fixture. Unsupported pairs are the {matrix.sameFormat}
+      same-format rows and the {matrix.targetWmf} rows targeting WMF, which is
+      source-only; WMF itself is wired to sixteen targets. PNG and DIB project
+      through the eikopixel 0.1 line and the eight codec formats through
+      eikopixel 0.2, with the surface bridge recording
+      <code>bit_depth_reduced</code> and <code>colorspace_converted</code> where
+      it applies.
+    </p>
   </section>
 
   <section class="container">

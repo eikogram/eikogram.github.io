@@ -41,31 +41,35 @@ export const ROADMAP: RoadmapItem[] = [
     title: 'Existing bidirectional conversions first',
     status: 'shipped',
     summary:
-      'The hub completes the conversion matrix over the formats it already models before adding new ones. Every conversion composes through a super-model and returns a LossReport.',
+      'The hub completes the conversion matrix over the formats it models before adding new ones. Every conversion composes through a super-model and returns a LossReport.',
     now: [
-      'SVG, EMF, CGM, PDF and PostScript/EPS convert in every direction through the Eikogram Drawing Model.',
-      'Every vector format rasterises to PNG and DIB; PNG ↔ DIB converts through the Eikopixel Surface; QR converts to and from all seven other hub formats through the Eikomatrix Matrix.',
-      'PNG and DIB trace to the five vector targets through the eikogram 0.1.4 tracing feature, wired in the Rust hub crate claricle 0.4.4 via claricle-ffi 0.1.0.',
-      '56 directed conversions are wired across the eight hub formats, each with a LossReport.',
+      'SVG, EMF, CGM, PDF and PostScript/EPS convert in every direction through the Eikogram Drawing Model; WMF is source-only and plays into the Drawing Model, converting to sixteen targets because the hub has no WMF writer.',
+      'All ten raster formats — PNG, DIB, JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL and HEIC — compose through the Eikopixel Surface: every raster format converts to every other and to QR, every vector source rasterises to all ten, and every raster format traces to the five vector targets through the eikogram tracing lane.',
+      'QR converts to fifteen targets and accepts sixteen sources through the Eikomatrix Matrix.',
+      '17 formats, 289 ordered pairs: 256 wired conversions and 33 unsupported (17 same-format and 16 targeting source-only WMF). On the canonical fixtures 148 wired pairs are faithful, 86 lossy and 22 refused; the ledger is claricle-rs tests/fixtures/conversion-matrix.tsv, wired in claricle 0.4.7 via claricle-ffi 0.1.0.',
     ],
     next: [
-      'Same-format pairs stay unsupported; WMF remains detect-only with no hub conversion.',
+      'Same-format pairs stay unsupported; WMF remains source-only with no writer.',
+      'Profile depth remains: extending SVG 2 and WebCGM 2.1 profile coverage, and Visio (VSD/VSDX) as a future vector format.',
+      'eikobar linear bar-code formats are a future format family; the organization has no repositories yet.',
     ],
   },
   {
     id: 'raster-codec-parity',
     title: 'Raster codec parity',
-    status: 'in-progress',
+    status: 'shipped',
     summary:
-      'The raster lane carries PNG and DIB through the Eikopixel Surface, with the PNG/APNG/MNG/JNG lens checking the chunk stream, and phase 1 codec crates widen the Surface codecs.',
+      'The raster lane carries ten formats through the Eikopixel Surface: PNG, DIB and the eight published raster codec crates share one codec contract over eikopixel 0.2 with deterministic LossReport codes.',
     now: [
-      'png ↔ dib and vector → png/dib are wired in the hub; PNG and DIB also trace back to the vector formats.',
-      'eikopixel-png 0.2.2 carries 47 chunk validators across PNG, APNG, MNG and JNG under six profiles, and its zlib allocator fix enables the wasm lane.',
-      'Raster codec phase 1: pure-Rust crates eikopixel-jpeg, eikopixel-webp, eikopixel-tiff, eikopixel-gif and eikopixel-bmp (0.1.0, in the eikopixel workspace) decode and encode eikopixel::Surface values with deterministic LossReport codes; hub wiring is pending.',
+      'eikopixel-png 0.2.2 carries 47 chunk validators across PNG, APNG, MNG and JNG under six profiles, and the eikopixel 0.2.0 super-model defines the Surface and codec contract.',
+      'Eight pure-Rust codec crates 0.1.0 are published on crates.io: eikopixel-jpeg, eikopixel-webp, eikopixel-tiff, eikopixel-gif, eikopixel-bmp, eikopixel-avif (heifer decode, ravif/rav1e encode, lossy), eikopixel-jxl (jxl-oxide decode, jixel encode, lossless distance 0 default) and eikopixel-heic (heifer decode and encode, lossy default), all permissively licensed.',
+      'claricle 0.4.7 wires all eight codec formats into the hub matrix: vector → raster, raster → vector tracing, raster ↔ raster and QR ↔ raster compose their decode and encode loss reports; the 17-format ledger records 148 faithful, 86 lossy and 22 refused pairs.',
+      'WMF is shipped as a source-only vector format: eikogram-emf 0.1.1 plays standard and placeable WMF into the Drawing Model, claricle 0.3.12 adds the Ruby WMF handler, and eikogram-svg 0.14.10 rebuilds the native hub library on claricle 0.4.5+.',
+      'The Rust hub conform composes the folded PostScript lens of eikogram-ps 0.1.6 (postscript-level-1/2/3) alongside the PDF and CGM lenses.',
     ],
     next: [
-      'Publish the phase 1 codec crates and wire them into the claricle hub matrix.',
-      'APNG, MNG and JNG model and conversion parity; AVIF, JPEG XL (JXL) and HEIC remain future codecs.',
+      'APNG, MNG and JNG model and conversion parity beyond the eikopixel-png lens remain future work.',
+      'Blend modes and ICC colour management in the raster lane remain future work.',
     ],
   },
   {
@@ -77,12 +81,13 @@ export const ROADMAP: RoadmapItem[] = [
     now: [
       'The eikogram rasterisation lane renders vector drawings to PNG and DIB at scale 1.0 with a transparent background.',
       'eikogram 0.1.5 adds raster fidelity: ClipFromPath clipping via tiny-skia masks, raster pattern fills, hatch fills, and embedded PNG/JPEG image compositing; the corresponding loss entries fire only for unsupported or failed cases.',
+      'eikogram 0.1.6 adds linear and radial gradient fills through tiny-skia shaders with ObjectBoundingBox and UserSpaceOnUse units, gradient transforms, spread modes, stop opacity and groups.',
       'svgpng renders SVG → PNG with explicit font selection and a pinned PNG encoder, and accepts no filesystem, network or loader input.',
-      'Text runs and gradient fills remain recorded in the LossReport rather than dropped silently.',
+      'Text runs remain recorded in the LossReport rather than dropped silently.',
     ],
     next: [
-      'Text-run rendering and gradient fills remain lossy in the raster lane.',
-      'Extend raster fidelity to the remaining features the LossReport still records.',
+      'Text-run rendering remains lossy in the raster lane.',
+      'Blend modes and ICC colour management remain to be added; the LossReport keeps recording unsupported features.',
     ],
   },
   {
@@ -99,7 +104,7 @@ export const ROADMAP: RoadmapItem[] = [
     ],
     next: [
       'PDF inspection is bounded in time but not yet in memory; the embedded lens covers a structural subset, so table geometry, glyph-level font checks, marked-content/StructParent mapping and PDF/UA-2 FENote/TOCI details remain outside it.',
-      'PDF editing and signing remain out of scope: the lens checks PAdES and LTV signatures but does not create them.',
+      'PDF generation, editing and signing remain out of scope: the lens checks PAdES and LTV signatures but does not create, edit or sign PDFs.',
     ],
   },
   {
@@ -109,7 +114,7 @@ export const ROADMAP: RoadmapItem[] = [
     summary:
       'A local Model Context Protocol server exposes deterministic conversion and conformance tools to AI agents over stdio, with stable JSON schemas and no ambient network access.',
     now: [
-      'The claricle-mcp crate in claricle/claricle-rs is a stdio JSON-RPC 2.0 MCP server with four tools: claricle_formats, claricle_supports, claricle_convert (base64 bytes with a faithful-or-loud LossReport) and claricle_conform (diagnostics-v1 report).',
+      'The claricle-mcp crate in claricle/claricle-rs is a stdio JSON-RPC 2.0 MCP server with four tools: claricle_formats (the 17-format catalog and the 289-pair supports matrix), claricle_supports, claricle_convert (base64 bytes with a faithful-or-loud LossReport) and claricle_conform (diagnostics-v1 report for the PDF, CGM and PostScript lenses).',
       'Client configurations for Claude Code, Claude Desktop, Cursor and Codex are documented in claricle-mcp/README.md; tool errors map to stable kind/class bodies and the server loop never stops on bad input.',
       'The server is a local binary built from the claricle-rs workspace (publish = false; no crates.io release) and makes no network calls.',
     ],
@@ -146,7 +151,7 @@ export const ROADMAP: RoadmapItem[] = [
       'The comparative benchmark suite publishes dated, reproducible measurements against installed incumbent tools with medians, output digests and determinism on the benchmarks page.',
     ],
     next: [
-      'Expand the comparative cases across engines and runtimes as more bindings ship, with the methodology kept published.',
+      'Expand the comparative cases across engines, codecs and runtimes as more bindings ship, with the methodology kept published.',
     ],
   },
   {
@@ -156,13 +161,14 @@ export const ROADMAP: RoadmapItem[] = [
     summary:
       'The Rust core reaches other runtimes through thin bindings: Ruby gems today, Python and TypeScript bindings and a WebAssembly package next.',
     now: [
-      'Ruby gems (claricle 0.3.11 and the eikogram format-model gems) and Rust crates (claricle 0.4.4, eikogram 0.1.5, claricle-ffi 0.1.0, eikopixel-png 0.2.2) are published.',
+      'Ruby gems (claricle 0.3.12 and the eikogram format-model gems) and Rust crates (claricle 0.4.7, eikogram 0.1.6, claricle-ffi 0.1.0, eikopixel 0.2.0, eikopixel-png 0.2.2 and the eight eikopixel codec crates 0.1.0) are published.',
       'eikogram-ps-py 0.1.2 is published for the PostScript model, and the QR engine has Ruby bindings.',
-      'claricle-wasm is a wasm-bindgen binding crate in the claricle-rs workspace (convert, supports, formats, conform), with its pure-Rust surface tested natively.',
+      'claricle-wasm is a wasm-bindgen binding crate in the claricle-rs workspace (convert, supports, formats and conform); its 0.1.0 npm package is built (Node.js entry, 2.41 MiB wasm, 847 kB pack tarball), and the npm publication is pending the owner’s 2FA.',
     ],
     next: [
-      'Python and TypeScript hub bindings.',
-      'Publish claricle-wasm on npm; the crate exists but the npm package is not yet published.',
+      'Publish claricle-wasm 0.1.0 on npm once the owner completes the 2FA publish step.',
+      'Python and TypeScript hub bindings, and further runtime projections beyond the PostScript binding.',
+      'eikobar (linear bar codes) repository stand-up and bindings.',
     ],
   },
 ];

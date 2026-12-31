@@ -96,11 +96,16 @@ const ERROR_EXAMPLE = `{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"
         <h2 id="tools-heading">Tools</h2>
         <p>
           Format names are <code>svg</code>, <code>emf</code>, <code>cgm</code>,
-          <code>pdf</code>, <code>ps</code>, <code>png</code>,
-          <code>dib</code> and <code>qr</code>, matched case-insensitively.
-          <code>bytes_base64</code> is standard base64 (RFC 4648, with or
-          without padding), and converted bytes and loss entries have the same
-          shape as <code>claricle-wasm</code>’s convert result.
+          <code>pdf</code>, <code>ps</code>, <code>wmf</code>,
+          <code>png</code>, <code>dib</code>, <code>jpeg</code>,
+          <code>webp</code>, <code>tiff</code>, <code>gif</code>,
+          <code>bmp</code>, <code>avif</code>, <code>jxl</code>,
+          <code>heic</code> and <code>qr</code>, matched case-insensitively.
+          WMF is a source-only format: it converts to the other formats and no
+          pair targets it. <code>bytes_base64</code> is standard base64
+          (RFC 4648, with or without padding), and converted bytes and loss
+          entries have the same shape as <code>claricle-wasm</code>’s convert
+          result.
         </p>
       </header>
       <div class="ia-table-wrap" role="region" aria-label="claricle-mcp tools" tabindex="0">
@@ -139,8 +144,8 @@ const ERROR_EXAMPLE = `{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"
       </div>
       <ul class="ia-status-list mcp-list">
         <li><code>claricle_convert</code> returns a faithful-or-loud LossReport beside the converted bytes; a projection failure is an error result carrying the loss report rather than a damaged file.</li>
-        <li><code>claricle_conform</code> runs the format’s Rust conformance lens: <code>pdf</code> accepts <code>pdfa4</code>, <code>pdfua2</code> and <code>wtpdf</code> (default <code>structural</code>); <code>cgm</code> accepts <code>webcgm21</code> (default). A format without a lens answers a <code>no_conform_lens</code> error — never a fake pass.</li>
-        <li>The conversion matrix is the claricle 0.4.4 hub matrix: 56 directed pairs across the eight formats, including PNG and DIB tracing to the five vector targets.</li>
+        <li><code>claricle_conform</code> runs the format’s Rust conformance lens: <code>pdf</code> accepts <code>pdfa4</code>, <code>pdfua2</code> and <code>wtpdf</code> (default <code>structural</code>); <code>cgm</code> accepts <code>webcgm21</code> (default); <code>ps</code> accepts <code>postscript-level-1</code>, <code>postscript-level-2</code> and <code>postscript-level-3</code> (the source’s <code>%%LanguageLevel</code> decides the default). A format without a lens answers a <code>no_conform_lens</code> error — never a fake pass.</li>
+        <li>The conversion matrix is the claricle 0.4.7 hub matrix: 17 formats, 289 ordered pairs, 256 wired conversions (148 faithful, 86 lossy, 22 refused on the canonical fixtures) and 33 unsupported pairs (17 same-format, 16 targeting source-only WMF), including every raster format tracing to the five vector targets.</li>
       </ul>
     </section>
 
@@ -211,11 +216,11 @@ const ERROR_EXAMPLE = `{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"
         <h2 id="boundaries-heading">Boundaries</h2>
       </header>
       <ul class="ia-status-list">
-        <li>The server exposes four tools — <code>claricle_formats</code>, <code>claricle_supports</code>, <code>claricle_convert</code> and <code>claricle_conform</code>. Repair, receipts and inspection are not MCP tools yet; use the <a class="ia-link" href="/developers/cli/">claricle CLI</a> (0.3.11) for <code>claricle repair</code>, <code>claricle convert --receipt</code> and <code>claricle verify-receipt</code>.</li>
+        <li>The server exposes four tools — <code>claricle_formats</code>, <code>claricle_supports</code>, <code>claricle_convert</code> and <code>claricle_conform</code>. Repair, receipts and inspection are not MCP tools yet; use the <a class="ia-link" href="/developers/cli/">claricle CLI</a> (0.3.12) for <code>claricle repair</code>, <code>claricle convert --receipt</code> and <code>claricle verify-receipt</code>.</li>
         <li>It is a local stdio binary built from the <code>claricle-rs</code> workspace, not a hosted service and not a published crates.io crate; it needs no network access.</li>
-        <li>Its conformance lens is the Rust hub lens: PDF profiles <code>pdfa4</code>, <code>pdfua2</code>, <code>wtpdf</code> and CGM <code>webcgm21</code>; other formats answer <code>no_conform_lens</code>.</li>
-        <li>Conversion is the 56-pair hub matrix; raster → vector tracing is polygonal and lossy, and every conversion returns its LossReport so the loss is visible to the agent.</li>
-        <li>The <code>claricle-wasm</code> crate in the same workspace is a wasm-bindgen binding with a similar API; its npm package is not yet published.</li>
+        <li>Its conformance lens is the Rust hub lens: PDF profiles <code>pdfa4</code>, <code>pdfua2</code>, <code>wtpdf</code>; CGM <code>webcgm21</code>; and PostScript <code>postscript-level-1</code>/<code>2</code>/<code>3</code>; other formats answer <code>no_conform_lens</code>.</li>
+        <li>Conversion is the 17-format, 289-pair hub matrix of claricle 0.4.7 (256 wired, 33 unsupported); raster → vector tracing is polygonal and lossy, and every conversion returns its LossReport so the loss is visible to the agent.</li>
+        <li>The <code>claricle-wasm</code> crate in the same workspace is a wasm-bindgen binding with a similar API; its 0.1.0 npm package is built and the npm publication is pending the owner’s 2FA.</li>
       </ul>
     </section>
 

@@ -120,12 +120,18 @@ describe('format register alignment', () => {
       qr: ['QR'],
       wmf: ['WMF'],
     };
+    // DIB and the eight raster codec formats are hub formats carried by the
+    // Rust hub and the eikopixel raster family; the project register's syntax
+    // vocabulary does not list them.
+    const hubOnly = new Set(['dib', 'jpeg', 'webp', 'tiff', 'gif', 'bmp', 'avif', 'jxl', 'heic']);
     for (const slug of ALL_FORMATS) {
       const expected = syntaxes[slug];
-      // DIB is a hub format carried by the Rust hub and the eikopixel raster
-      // family; the project register's syntax vocabulary does not list it.
       if (!expected) {
-        expect(slug).toBe('dib');
+        expect(hubOnly.has(slug), `${slug} has no expected syntax entry`).toBe(true);
+        expect(
+          PROJECTS.some((p) => p.name === 'eikopixel'),
+          `${slug} has no eikopixel raster family provider`
+        ).toBe(true);
         continue;
       }
       expect(

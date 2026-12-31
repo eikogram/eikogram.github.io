@@ -37,7 +37,7 @@ The receipt is canonical JSON: keys in a fixed schema order, UTF-8, and no float
 {
   "schema": "claricle.receipt",
   "schema_version": 1,
-  "tool": {"name": "claricle", "version": "0.3.11"},
+  "tool": {"name": "claricle", "version": "0.3.12"},
   "source": {"format": "emf", "sha256": "...", "byte_size": 364, "path": "diagram.emf"},
   "target": {"format": "svg", "sha256": "...", "byte_size": 446},
   "lossiness": "unknown",

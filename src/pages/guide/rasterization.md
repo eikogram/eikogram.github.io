@@ -16,9 +16,9 @@ Font selection is explicit because host-installed fonts are the most common sour
 
 ## Raster fidelity and tracing
 
-The eikogram super-model carries the rasterisation lane behind its `raster` feature. In eikogram 0.1.5 the lane renders `ClipFromPath` clipping through tiny-skia masks, raster pattern and hatch fills, and embedded PNG/JPEG image compositing; the corresponding LossReport entries now fire only for unsupported or failed cases. Text runs and gradient fills remain lossy and are recorded in the LossReport rather than dropped silently.
+The eikogram super-model carries the rasterisation lane behind its `raster` feature. In eikogram 0.1.5 the lane renders `ClipFromPath` clipping through tiny-skia masks, raster pattern and hatch fills, and embedded PNG/JPEG image compositing; eikogram 0.1.6 adds linear and radial gradient fills through tiny-skia shaders. The corresponding LossReport entries now fire only for unsupported or failed cases. Text runs remain lossy and are recorded in the LossReport rather than dropped silently.
 
-In the other direction, the `tracing` feature added in eikogram 0.1.4 projects an Eikopixel Surface back to a drawing as a polygonal trace with optional simplification and quantisation. The claricle 0.4.4 hub wires PNG and DIB to SVG, EMF, CGM, PDF and PostScript through it. The trace is lossy by construction and reports its loss codes — such as `partial-alpha`, `color-bands`, `small-region`, `polygon-limit`, `vertex-limit` and `color-space` — in the LossReport.
+In the other direction, the `tracing` feature added in eikogram 0.1.4 projects an Eikopixel Surface back to a drawing as a polygonal trace with optional simplification and quantisation. The claricle 0.4.7 hub wires all ten raster formats — PNG, DIB, JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL and HEIC — to SVG, EMF, CGM, PDF and PostScript through it, composing the codec decode losses ahead of the tracer's report. The trace is lossy by construction and reports its loss codes — such as `partial-alpha`, `color-bands`, `small-region`, `polygon-limit`, `vertex-limit` and `color-space` — in the LossReport.
 
 ## Packaging
 

@@ -26,6 +26,10 @@ The `eikogram-pdf` library is a pure-Ruby PDF library: a byte-level reader, a ty
 
 `eikogram-svg` is the Rust format model of Scalable Vector Graphics, and it re-exports the eikogram Vector Image Model (VIM) and the transformers between the two under its `vim` module. `qr-rs` carries the QR Code, Micro QR and rMQR matrix model, its encoder and its decoder.
 
+## The eikopixel raster models
+
+The Eikopixel Surface (`eikopixel` 0.2.0) is the raster super-model. PNG and DIB project through `eikopixel-png` 0.2.2 and `eikopixel-dib` 0.1.0, the eight pure-Rust codec crates (`eikopixel-jpeg`, `eikopixel-webp`, `eikopixel-tiff`, `eikopixel-gif`, `eikopixel-bmp`, `eikopixel-avif`, `eikopixel-jxl` and `eikopixel-heic`, all 0.1.0) implement the codec decode/encode contract over the Surface with a loss report, and the hub bridges the 0.1 and 0.2 surface layouts.
+
 ## What a model provides
 
 A model represents the constructs of its format as objects: records in the metafile family, program structure and operators in the PostScript family. Because the constructs are typed, a program can walk the drawing and decide what each construct means for another format; that decision is the work of the [transformers](/guide/transformers/). Because the models serialize, a parsed document can be written back, which is what makes round trips and byte comparisons possible.

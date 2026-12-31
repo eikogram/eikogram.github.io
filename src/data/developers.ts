@@ -3,7 +3,7 @@
  * vocabulary.
  *
  * Every snippet here is taken from a published package's own documentation:
- * the Rust hub crate claricle 0.4.4, the claricle 0.3.11 Ruby gem and its
+ * the Rust hub crate claricle 0.4.7, the claricle 0.3.12 Ruby gem and its
  * CLI. In-progress runtimes are named as in progress and carry no install
  * snippet, because they are not published yet.
  */
@@ -35,7 +35,7 @@ export const QUICKSTARTS: Quickstart[] = [
     runtime: 'Rust crate',
     status: 'published',
     packageName: 'claricle',
-    version: '0.4.4',
+    version: '0.4.7',
     install: 'cargo add claricle',
     language: 'rust',
     code: `use claricle::Format;
@@ -49,14 +49,14 @@ if !report.is_faithful() {
 }
 std::fs::write("diagram.svg", svg)?;
 
-// Raster → vector tracing is wired for PNG and DIB through eikogram's tracing feature.
+// Raster → vector tracing is wired for every raster format through eikogram's tracing lane.
 let png = std::fs::read("drawing.png")?;
 let (traced, report) = claricle::convert(&png, Format::Png, Format::Svg)?;
 
 let pdf = std::fs::read("archival.pdf")?;
 let report = claricle::conform(&pdf, Format::Pdf, Some("pdfa4"))?;
 println!("{} valid: {}", report.profile.id, report.is_valid());`,
-    note: 'claricle 0.4.4 is the Rust hub crate. eikogram 0.1.5 is the underlying drawing super-model: the tracing feature added in eikogram 0.1.4 wires PNG/DIB → SVG/EMF/CGM/PDF/PS through the hub, and the 0.1.5 raster feature adds clip-from-path, pattern and hatch fills and embedded PNG/JPEG image compositing. eikogram-svg, eikogram-emf, eikogram-cgm, eikogram-pdf and eikogram-ps are the format models it composes.',
+    note: 'claricle 0.4.7 is the Rust hub crate: 17 formats, 289 ordered pairs, 256 wired. eikogram 0.1.6 is the underlying drawing super-model: the tracing feature added in 0.1.4 wires every raster format to SVG/EMF/CGM/PDF/PS, the 0.1.5 raster feature adds clip-from-path, pattern and hatch fills and embedded PNG/JPEG image compositing, and 0.1.6 adds gradient fills. eikogram-svg, eikogram-emf, eikogram-cgm, eikogram-pdf and eikogram-ps are the format models it composes, and the eikopixel 0.2 Surface lane carries PNG, DIB and the eight raster codec crates.',
     links: [
       { label: 'Rust quickstart', href: '/developers/rust/' },
       { label: 'crates.io', href: 'https://crates.io/crates/claricle', external: true },
@@ -69,7 +69,7 @@ println!("{} valid: {}", report.profile.id, report.is_valid());`,
     runtime: 'Ruby gem',
     status: 'published',
     packageName: 'claricle',
-    version: '0.3.11',
+    version: '0.3.12',
     install: 'gem install claricle',
     language: 'ruby',
     code: `require "claricle"
@@ -90,7 +90,7 @@ repaired.fixes   # => the deterministic fixes applied
 
 report = Claricle.conformance_report("diagram.svg", profile: :base)
 report.valid # => :yes, :no or :suspicious`,
-    note: 'The claricle 0.3.11 gem carries the format handlers, the embedded-lens adapters and the native hub lane; verifiable conversion receipts and verify-receipt arrived in 0.3.10, and deterministic SVG repair with remediation hints in 0.3.11. The format models are separate gems: eikogram-svg 0.14.9, eikogram-emf 0.2.7, eikogram-cgm 0.1.4, eikogram-pdf 0.8.19 and eikogram-ps 0.2.9.',
+    note: 'The claricle 0.3.12 gem carries the format handlers, the embedded-lens adapters and the native hub lane; verifiable conversion receipts and verify-receipt arrived in 0.3.10, deterministic SVG repair with remediation hints in 0.3.11, and the WMF handler (inspect and hub conversion) in 0.3.12. The format models are separate gems: eikogram-svg 0.14.10, eikogram-emf 0.2.7, eikogram-cgm 0.1.4, eikogram-pdf 0.8.19 and eikogram-ps 0.2.9.',
     links: [
       { label: 'Ruby quickstart', href: '/developers/ruby/' },
       { label: 'RubyGems', href: 'https://rubygems.org/gems/claricle', external: true },
@@ -103,7 +103,7 @@ report.valid # => :yes, :no or :suspicious`,
     runtime: 'Command line',
     status: 'published',
     packageName: 'claricle',
-    version: '0.3.11',
+    version: '0.3.12',
     install: 'gem install claricle',
     language: 'sh',
     code: `$ claricle formats
@@ -155,7 +155,7 @@ export const IN_PROGRESS_RUNTIMES: InProgressRuntime[] = [
     name: 'WASM',
     status: 'in-progress',
     summary:
-      'claricle-wasm is a wasm-bindgen binding crate in the claricle-rs workspace (convert, supports, formats and conform), with PNG/DIB wasm zlib support fixed by eikopixel-png 0.2.2; its npm package is not yet published.',
+      'claricle-wasm is a wasm-bindgen binding crate in the claricle-rs workspace (convert, supports, formats and conform); its claricle-wasm 0.1.0 npm package is built but not yet published on npm: publication is pending the owner’s 2FA.',
     href: '/roadmap/#bindings-wasm',
   },
 ];
@@ -217,7 +217,7 @@ export const LOSS_EXAMPLES: LossExample[] = [
   },
   {
     code: 'gradient-fill',
-    when: 'Vector → raster drops gradient fills.',
+    when: 'Vector → raster cannot paint a gradient fill; gradient fills render through the eikogram 0.1.6 raster feature, and the loss fires only for invalid or unsupported gradients.',
   },
   {
     code: 'image',
@@ -234,6 +234,62 @@ export const LOSS_EXAMPLES: LossExample[] = [
   {
     code: 'clip-from-path',
     when: 'Vector → raster cannot apply clip-from-path state; supported clips apply as masks through the eikogram 0.1.5 raster feature.',
+  },
+  {
+    code: 'quiet-zone',
+    when: 'SVG → QR finds a drawing the matrix projection does not recover as module shapes on a uniform quiet zone.',
+  },
+  {
+    code: 'module-size',
+    when: 'A raster → QR conversion samples a module grid the symbol cannot recover (the canonical non-symbol fixtures refuse with module-size).',
+  },
+  {
+    code: 'lossy_compression',
+    when: 'A lossy codec encode or decode records compression loss: every JPEG, AVIF and lossy HEIC pair, and a JPEG XL decode of a VarDCT/XYB frame. JPEG XL’s default distance-0 encode is lossless.',
+  },
+  {
+    code: 'alpha_dropped',
+    when: 'A target drops the alpha channel: every JPEG target and a 24-bit BMP target.',
+  },
+  {
+    code: 'chroma_subsampling',
+    when: 'A codec subsamples chroma: JPEG (4:2:0) and HEIC (4:2:0/4:2:2), at encode and composed from decode losses.',
+  },
+  {
+    code: 'alpha_binarized',
+    when: 'A GIF target reduces alpha to one-bit transparency (for example EMF → GIF and AVIF/HEIC → GIF).',
+  },
+  {
+    code: 'palette_quantisation',
+    when: 'A GIF or BMP encoder quantises colours to its palette.',
+  },
+  {
+    code: 'animation_first_frame_only',
+    when: 'An animated GIF source decodes its first frame only.',
+  },
+  {
+    code: 'multi_page_first_page_only',
+    when: 'A multi-page TIFF source decodes its first page only.',
+  },
+  {
+    code: 'bit_depth_reduced',
+    when: 'A 16-bit channel crosses from the eikopixel 0.2 Surface to the 0.1-line projections and is reduced to its 8-bit high byte.',
+  },
+  {
+    code: 'colorspace_converted',
+    when: 'A CMYK surface crosses from the eikopixel 0.2 Surface to the 0.1-line projections and is converted to RGB.',
+  },
+  {
+    code: 'metadata_dropped',
+    when: 'A codec drops metadata the target cannot carry.',
+  },
+  {
+    code: 'wmf-record-unsupported',
+    when: 'WMF playback meets a record the Eikogram Drawing Model cannot express; the stable wmf-* loss codes record unsupported records, escapes, versions, mapping modes, text options and pen styles.',
+  },
+  {
+    code: 'wmf-playback',
+    when: 'A whole WMF playback projection fails (a degenerate placeable box or a standard WMF with nothing drawn) and the hub answers Error::Projection.',
   },
   {
     code: 'partial-alpha',

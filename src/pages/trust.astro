@@ -1,7 +1,12 @@
 ---
 import BaseLayout from '../components/BaseLayout.astro';
 import { CONFORMANCE_SECTIONS, MEASUREMENTS } from '../data/measurements';
-import { conformanceProfileCount, conversionPairCount, HUB_FORMATS } from '../data/formats';
+import {
+  MATRIX_STATS,
+  conformanceProfileCount,
+  conversionPairCount,
+  HUB_FORMATS,
+} from '../data/formats';
 import { webPageLd, breadcrumbLd } from '../data/seo';
 
 const DESCRIPTION =
@@ -9,6 +14,7 @@ const DESCRIPTION =
 
 const profileCount = conformanceProfileCount();
 const pairCount = conversionPairCount();
+const stats = MATRIX_STATS;
 const lensSections = CONFORMANCE_SECTIONS.map((section) => ({
   key: section.key,
   title: section.title,
@@ -87,11 +93,16 @@ const benchmarkCases = MEASUREMENTS.benchmark.summary.cases.length;
       </div>
       <p class="ia-note trust-note">
         The hub wires {pairCount} directed conversions across {HUB_FORMATS.length}
-        hub formats in claricle 0.4.4, including PNG and DIB tracing to the
-        five vector targets through the eikogram 0.1.4 tracing feature; the
-        correctness receipts publish what each Rust engine parsed, rejected and
-        round-tripped over its corpus, with a provenance sentence beside every
-        figure.
+        hub formats in claricle 0.4.7 — {stats.orderedPairs} ordered pairs:
+        {pairCount} wired and {stats.unsupported} unsupported ({stats.sameFormat}
+        same-format and {stats.targetWmf} targeting source-only WMF), with
+        {stats.faithful} faithful, {stats.lossy} lossy and {stats.refused}
+        refused outcomes recorded on the canonical fixtures — including every
+        raster format tracing to the five vector targets through the eikogram
+        tracing lane and the Rust hub conform composing the PDF, CGM and
+        PostScript lenses; the correctness receipts publish what each Rust
+        engine parsed, rejected and round-tripped over its corpus, with a
+        provenance sentence beside every figure.
       </p>
       <div class="ia-grid ia-grid-2">
         <div class="ia-card">
@@ -184,10 +195,10 @@ const benchmarkCases = MEASUREMENTS.benchmark.summary.cases.length;
           <p>
             PDF inspection enforces a time bound and does not yet enforce a
             memory bound, so run it on trusted input or in a process you can
-            cap and kill. WMF conversion is not provided (detect-only). Raster
-            → vector tracing is polygonal and lossy: PNG and DIB trace to
-            SVG, EMF, CGM, PDF and PostScript with loss codes rather than a
-            fidelity claim.
+            cap and kill. WMF is source-only: it converts to sixteen targets
+            and no conversion targets WMF. Raster → vector tracing is polygonal
+            and lossy: the ten raster formats trace to SVG, EMF, CGM, PDF and
+            PostScript with loss codes rather than a fidelity claim.
           </p>
         </div>
       </div>
