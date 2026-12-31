@@ -134,9 +134,10 @@ export const ROADMAP: RoadmapItem[] = [
     now: [
       'The SVG parse/serialize benchmark is published with input digests, environment, per-case medians, allocations, peak RSS and ratio-to-budget figures.',
       'Per-profile conformance percentages are published from the lens scripts for SVG, PDF, CGM, EMF, PostScript and PNG.',
+      'The comparative benchmark suite publishes dated, reproducible measurements against installed incumbent tools with medians, output digests and determinism.',
     ],
     next: [
-      'Comparative benchmarks across engines and runtimes with a published methodology.',
+      'Expand the comparative cases across engines and runtimes as more bindings ship, with the methodology kept published.',
     ],
   },
   {
