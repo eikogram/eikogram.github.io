@@ -1,0 +1,198 @@
+---
+import BaseLayout from '../../components/BaseLayout.astro';
+import DeveloperQuickstart from '../../components/DeveloperQuickstart.astro';
+import SubNav from '../../components/SubNav.astro';
+import { IN_PROGRESS_RUNTIMES } from '../../data/developers';
+import { PACKAGES } from '../../data/formats';
+import { webPageLd, breadcrumbLd } from '../../data/seo';
+
+const DESCRIPTION =
+  'Developer quickstarts for the eikogram hub: Rust crate, Ruby gem and CLI, the LossReport on every conversion, links to the guide and API documentation, and the MCP server and WASM roadmap.';
+
+const subnav = [
+  { href: '/developers/', label: 'Overview' },
+  { href: '/developers/rust/', label: 'Rust' },
+  { href: '/developers/ruby/', label: 'Ruby' },
+  { href: '/developers/cli/', label: 'CLI' },
+  { href: '/developers/loss-report/', label: 'LossReport' },
+];
+
+const statusClass = (status: string) =>
+  status === 'in-progress' ? 'ia-badge-progress' : 'ia-badge-planned';
+
+const statusLabel = (status: string) => (status === 'in-progress' ? 'In progress' : 'Planned');
+
+const published = Object.values(PACKAGES);
+---
+
+<BaseLayout
+  title="Developers — eikogram"
+  description={DESCRIPTION}
+  jsonLd={[
+    webPageLd({ path: '/developers/', name: 'Developers', description: DESCRIPTION, type: 'WebPage' }),
+    breadcrumbLd([{ name: 'Developers', path: '/developers/' }]),
+  ]}
+>
+  <div class="ia-container">
+    <header class="ia-head">
+      <p class="eyebrow">Developers</p>
+      <h1>Build with models, not converters</h1>
+      <p class="ia-lede">
+        One API over three super-models, in Rust, Ruby and the command line.
+        Every conversion returns a LossReport and every conformance check
+        returns a diagnostics-v1 report.
+      </p>
+    </header>
+
+    <SubNav label="Developers" items={subnav} />
+
+    <section class="ia-section" aria-labelledby="quickstarts-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">Published packages</p>
+        <h2 id="quickstarts-heading">Quickstarts</h2>
+        <p>
+          The Rust hub crate, the claricle Ruby gem and the CLI are published
+          today. Each snippet is taken from the package’s own documentation.
+        </p>
+      </header>
+      <DeveloperQuickstart />
+    </section>
+
+    <section class="ia-section" aria-labelledby="progress-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">Not yet published</p>
+        <h2 id="progress-heading">In progress and planned</h2>
+        <p>
+          These runtimes and interfaces are on the roadmap. They carry no
+          install snippet or package version because they are not published
+          yet.
+        </p>
+      </header>
+      <div class="ia-grid">
+        {IN_PROGRESS_RUNTIMES.map((runtime) => (
+          <div class="ia-card">
+            <div class="ia-cap-head">
+              <h3>{runtime.name}</h3>
+              <span class:list={['ia-badge', statusClass(runtime.status)]}>{statusLabel(runtime.status)}</span>
+            </div>
+            <p>{runtime.summary}</p>
+            <a class="ia-card-more" href={runtime.href}>See the roadmap workstream &rarr;</a>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="ia-section" aria-labelledby="loss-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">Correctness contract</p>
+        <h2 id="loss-heading">The LossReport</h2>
+        <p>
+          A converter that drops a font, a stroke style or a clip path without
+          saying so produces a file that looks right and is wrong. Every hub
+          conversion therefore returns a LossReport: faithful when nothing was
+          lost, or a list of stable codes and details when something was.
+        </p>
+      </header>
+      <div class="ia-actions">
+        <a class="ia-btn ia-btn-primary" href="/developers/loss-report/">How the LossReport works</a>
+        <a class="ia-btn ia-btn-secondary" href="/formats/">Format matrix</a>
+      </div>
+    </section>
+
+    <section class="ia-section" aria-labelledby="docs-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">Documentation</p>
+        <h2 id="docs-heading">Guide and API documentation</h2>
+        <p>
+          The guide explains the program role by role; the project register
+          links every repository and its interface documentation.
+        </p>
+      </header>
+      <div class="ia-grid">
+        <a class="ia-card ia-card-link" href="/guide/getting-started/">
+          <h3>Getting started</h3>
+          <p>Install the libraries and run the first conversion and check.</p>
+          <span class="ia-card-more">Read the guide &rarr;</span>
+        </a>
+        <a class="ia-card ia-card-link" href="/guide/models/">
+          <h3>Models</h3>
+          <p>How the format models parse, walk and serialise each format.</p>
+          <span class="ia-card-more">Read the guide &rarr;</span>
+        </a>
+        <a class="ia-card ia-card-link" href="/guide/transformers/">
+          <h3>Transformers</h3>
+          <p>How conversions compose between models and how compatibility is tested.</p>
+          <span class="ia-card-more">Read the guide &rarr;</span>
+        </a>
+        <a class="ia-card ia-card-link" href="/guide/lenses/">
+          <h3>Lenses</h3>
+          <p>The conformance profiles embedded in each format model and gem.</p>
+          <span class="ia-card-more">Read the guide &rarr;</span>
+        </a>
+        <a class="ia-card ia-card-link" href="/guide/engines/">
+          <h3>Engines</h3>
+          <p>The Rust native cores beneath the models and their release status.</p>
+          <span class="ia-card-more">Read the guide &rarr;</span>
+        </a>
+        <a class="ia-card ia-card-link" href="/projects/">
+          <h3>Projects</h3>
+          <p>The package map: repositories, status, packaging and registry links.</p>
+          <span class="ia-card-more">Browse the register &rarr;</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="ia-section" aria-labelledby="roadmap-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">Roadmap</p>
+        <h2 id="roadmap-heading">MCP server and WASM</h2>
+        <p>
+          An MCP server exposing deterministic conversion, inspection and
+          conformance tools is planned, and claricle-wasm for browser and edge
+          runtimes is in progress. Neither is published yet; the roadmap
+          records both workstreams with their status.
+        </p>
+      </header>
+      <div class="ia-actions">
+        <a class="ia-btn ia-btn-primary" href="/roadmap/#mcp-server">MCP server workstream</a>
+        <a class="ia-btn ia-btn-secondary" href="/roadmap/#bindings-wasm">Bindings and WASM workstream</a>
+        <a class="ia-btn ia-btn-secondary" href="/roadmap/">Full roadmap</a>
+      </div>
+    </section>
+
+    <section class="ia-section" aria-labelledby="packages-heading">
+      <header class="ia-section-head">
+        <h2 id="packages-heading">Published package versions</h2>
+      </header>
+      <div class="ia-table-wrap" role="region" aria-label="Published package versions" tabindex="0">
+        <table class="ia-table">
+          <caption class="sr-only">Published packages and versions stated across this site.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Package</th>
+              <th scope="col">Version</th>
+              <th scope="col">Registry</th>
+              <th scope="col">Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            {published.map((pkg) => (
+              <tr>
+                <th scope="row">
+                  {pkg.url ? (
+                    <a class="ia-link" href={pkg.url} target="_blank" rel="noopener">{pkg.name}</a>
+                  ) : (
+                    pkg.name
+                  )}
+                </th>
+                <td><code>{pkg.version}</code></td>
+                <td>{pkg.ecosystem}</td>
+                <td>{pkg.note ?? '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

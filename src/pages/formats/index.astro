@@ -1,0 +1,189 @@
+---
+import BaseLayout from '../../components/BaseLayout.astro';
+import SubNav from '../../components/SubNav.astro';
+import FormatMatrix from '../../components/FormatMatrix.astro';
+import {
+  ALL_FORMATS,
+  CAPABILITY_LABELS,
+  CAPABILITY_ORDER,
+  FORMATS,
+  MODELS,
+  formatHref,
+} from '../../data/formats';
+import { webPageLd, breadcrumbLd } from '../../data/seo';
+
+const DESCRIPTION =
+  'The eikogram format matrix: eight hub formats — SVG, EMF, CGM, PDF, PostScript/EPS, PNG, DIB and QR — with 46 wired conversions through three typed super-models, plus the detect-only WMF.';
+
+const subnav = [
+  { href: '/formats/', label: 'Overview' },
+  ...ALL_FORMATS.map((slug) => ({ href: formatHref(slug), label: FORMATS[slug].name })),
+];
+---
+
+<BaseLayout
+  title="Formats and conversion matrix — eikogram"
+  description={DESCRIPTION}
+  jsonLd={[
+    webPageLd({ path: '/formats/', name: 'Formats and conversion matrix', description: DESCRIPTION, type: 'CollectionPage' }),
+    breadcrumbLd([{ name: 'Formats', path: '/formats/' }]),
+  ]}
+>
+  <div class="ia-container">
+    <header class="ia-head">
+      <p class="eyebrow">Formats</p>
+      <h1>One model per format. Every conversion through a super-model.</h1>
+      <p class="ia-lede">
+        Eight hub formats convert through three typed super-models — the
+        Eikogram Drawing Model for vector drawings, the Eikopixel Surface for
+        raster images, and the Eikomatrix Matrix for QR symbols. WMF is
+        detected and parsed but has no hub conversion.
+      </p>
+    </header>
+
+    <SubNav label="Formats" items={subnav} />
+
+    <section class="ia-section" id="matrix" aria-labelledby="matrix-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">The matrix</p>
+        <h2 id="matrix-heading">The conversion matrix</h2>
+        <p>
+          Rows are source formats and columns are target formats. A tick marks
+          a directed conversion wired in the Rust hub crate <code>claricle</code>
+          0.4.3, exposed to Ruby through <code>claricle-ffi</code> (shipped in
+          the eikogram-svg platform gems).
+        </p>
+      </header>
+      <FormatMatrix />
+    </section>
+
+    <section class="ia-section" aria-labelledby="reading-heading">
+      <header class="ia-section-head">
+        <h2 id="reading-heading">Reading the matrix</h2>
+      </header>
+      <div class="ia-grid ia-grid-2">
+        <div class="ia-card">
+          <h3>Every vector format converts to every other</h3>
+          <p>
+            SVG, EMF, CGM, PDF and PostScript/EPS project to the Eikogram
+            Drawing Model and back, so each of the five converts to the other
+            four in both directions. Each also rasterises to PNG and DIB.
+          </p>
+        </div>
+        <div class="ia-card">
+          <h3>Raster and matrix lanes</h3>
+          <p>
+            PNG and DIB convert to each other and to QR through the Eikopixel
+            Surface; QR converts to and from all seven other hub formats
+            through the Eikomatrix Matrix. Raster → vector tracing is not
+            provided yet.
+          </p>
+        </div>
+        <div class="ia-card">
+          <h3>LossReport on every call</h3>
+          <p>
+            A conversion returns the target bytes and a LossReport: empty
+            when nothing was lost, otherwise a list of stable codes and
+            details. A projection that would lose content answers with a
+            projection error carrying the report rather than a damaged file.
+          </p>
+        </div>
+        <div class="ia-card">
+          <h3>Without the native hub library</h3>
+          <p>
+            The Ruby handlers in <code>claricle</code> 0.3.8 cover SVG, EMF,
+            EPS and PS conversions plus CGM → PDF on their own. The full
+            matrix loads through <code>claricle-ffi</code>; without it,
+            conversions the handlers do not declare raise an unsupported-format
+            error.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="ia-section" aria-labelledby="formats-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">Per format</p>
+        <h2 id="formats-heading">Format pages</h2>
+        <p>
+          Each format page states what the program can do with it — detect,
+          inspect, conform and convert — the conformance profiles, the
+          conversion targets and the current published status.
+        </p>
+      </header>
+      <div class="ia-grid">
+        {ALL_FORMATS.map((slug) => {
+          const entry = FORMATS[slug];
+          return (
+            <a class="ia-card ia-card-link" href={formatHref(slug)}>
+              <p class="ia-card-eyebrow">{entry.family}</p>
+              <h3>{entry.name} <span class="format-long">{entry.longName}</span></h3>
+              <p>{entry.summary}</p>
+              <ul class="ia-chips cap-chips" aria-label={`${entry.name} capabilities`}>
+                {CAPABILITY_ORDER.map((key) => (
+                  <li>
+                    <span class:list={['ia-badge', entry.capabilities[key] ? 'ia-badge-yes' : 'ia-badge-no']}>
+                      {CAPABILITY_LABELS[key]}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <span class="ia-card-more">Open the {entry.name} page &rarr;</span>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+
+    <section class="ia-section" aria-labelledby="models-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">The super-models</p>
+        <h2 id="models-heading">Three typed super-models</h2>
+        <p>
+          A format is a projection of its super-model. Adding a format adds a
+          projection, not a converter for every pair.
+        </p>
+      </header>
+      <div class="ia-grid">
+        {Object.values(MODELS).map((model) => (
+          <div class="ia-card">
+            <p class="ia-card-eyebrow">{model.crate}</p>
+            <h3>{model.name}</h3>
+            <p>{model.description}</p>
+            <p class="ia-note">
+              Formats: {ALL_FORMATS.filter((slug) => FORMATS[slug].model === model.id).map((slug) => FORMATS[slug].name).join(', ')}
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="ia-section" aria-labelledby="next-heading">
+      <header class="ia-section-head">
+        <h2 id="next-heading">Where to go next</h2>
+      </header>
+      <div class="ia-actions">
+        <a class="ia-btn ia-btn-primary" href="/developers/">Developer quickstart</a>
+        <a class="ia-btn ia-btn-secondary" href="/developers/loss-report/">How the LossReport works</a>
+        <a class="ia-btn ia-btn-secondary" href="/trust/">Trust and conformance evidence</a>
+        <a class="ia-btn ia-btn-secondary" href="/compare/">Compare</a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .format-long {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.78rem;
+    font-weight: 450;
+    color: var(--color-ink-muted);
+  }
+  .cap-chips {
+    margin-top: 0.15rem;
+  }
+  .ia-card h3 .format-long {
+    font-family: var(--font-sans);
+  }
+</style>

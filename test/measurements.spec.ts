@@ -1,6 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
+  ALL_FORMATS,
+  FORMATS,
+  conformanceProfileCount,
+  profilesFor,
+} from '../src/data/formats';
+import {
   CONFORMANCE_SECTIONS,
   MEASUREMENTS,
   MEASUREMENT_SCHEMA,
@@ -288,5 +294,27 @@ describe('published measurements', () => {
         expect(MEASUREMENTS[section.key], section.key).toEqual(parsed[section.key]);
       }
     });
+  });
+});
+
+describe('format pages against published conformance profiles', () => {
+  it('reads every format page profile list from its measurement section, without drift', () => {
+    for (const section of CONFORMANCE_SECTIONS) {
+      const pages = ALL_FORMATS.filter((slug) => FORMATS[slug].profileSection === section.key);
+      expect(pages.length, `pages for ${section.key}`).toBe(1);
+      const slug = pages[0];
+      expect(profilesFor(slug).map((row) => row.profile), slug).toEqual(
+        section.measurement.profiles.map((row) => row.profile)
+      );
+      expect(FORMATS[slug].capabilities.conform, `${slug} conform`).toBe(true);
+    }
+    for (const slug of ALL_FORMATS) {
+      if (!FORMATS[slug].profileSection) {
+        expect(FORMATS[slug].capabilities.conform, `${slug} claims conform without a section`).toBe(false);
+        expect(profilesFor(slug), slug).toEqual([]);
+      }
+    }
+    const total = CONFORMANCE_SECTIONS.reduce((sum, section) => sum + section.measurement.profiles.length, 0);
+    expect(conformanceProfileCount()).toBe(total);
   });
 });

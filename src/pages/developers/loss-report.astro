@@ -1,0 +1,176 @@
+---
+import BaseLayout from '../../components/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import SubNav from '../../components/SubNav.astro';
+import { LOSS_EXAMPLES } from '../../data/developers';
+import { webPageLd, breadcrumbLd } from '../../data/seo';
+
+const LOSS_SNIPPET = `use claricle::Format;
+
+let input = std::fs::read("drawing.emf")?;
+let (ps, report) = claricle::convert(&input, Format::Emf, Format::Ps)?;
+if !report.is_faithful() {
+    for entry in report.entries() {
+        eprintln!("{}: {}", entry.code, entry.detail);
+    }
+}
+std::fs::write("drawing.ps", ps)?;`;
+
+const DESCRIPTION =
+  'Every eikogram hub conversion returns a LossReport: faithful when nothing was lost, otherwise stable loss codes and details. How the report works in Rust, Ruby and the CLI, and why a silent drop is a bug.';
+
+const subnav = [
+  { href: '/developers/', label: 'Overview' },
+  { href: '/developers/rust/', label: 'Rust' },
+  { href: '/developers/ruby/', label: 'Ruby' },
+  { href: '/developers/cli/', label: 'CLI' },
+  { href: '/developers/loss-report/', label: 'LossReport' },
+];
+---
+
+<BaseLayout
+  title="The LossReport — eikogram"
+  description={DESCRIPTION}
+  jsonLd={[
+    webPageLd({ path: '/developers/loss-report/', name: 'The LossReport', description: DESCRIPTION, type: 'TechArticle' }),
+    breadcrumbLd([
+      { name: 'Developers', path: '/developers/' },
+      { name: 'LossReport', path: '/developers/loss-report/' },
+    ]),
+  ]}
+>
+  <div class="ia-container">
+    <Breadcrumbs items={[{ label: 'Developers', href: '/developers/' }, { label: 'LossReport' }]} />
+
+    <header class="ia-head">
+      <p class="eyebrow">Correctness contract</p>
+      <h1>The LossReport: faithful or loud</h1>
+      <p class="ia-lede">
+        A conversion between different formats cannot always carry every
+        feature of the source. The hub records what the target could not take
+        instead of dropping it silently, and returns that record with the
+        converted bytes.
+      </p>
+    </header>
+
+    <SubNav label="Developers" items={subnav} />
+
+    <section class="ia-section" aria-labelledby="what-heading">
+      <header class="ia-section-head">
+        <h2 id="what-heading">What a LossReport is</h2>
+      </header>
+      <div class="ia-prose">
+        <p>
+          Every conversion composes source → super-model → target. The source
+          projection records what it could not represent in the shared model,
+          the target projection records what it could not write, and the hub
+          returns the combined report with the output bytes. A report with no
+          entries is <strong>faithful</strong>: the conversion lost nothing.
+          A report with entries is <strong>loud</strong>: each entry carries a
+          stable machine-readable <code>code</code> and a human-readable
+          <code>detail</code>.
+        </p>
+        <p>
+          When a projection cannot produce a result at all, or a strict
+          projection would lose information, the Rust hub returns
+          <code>Error::Projection</code> with the <code>LossReport</code>
+          attached rather than a damaged file.
+        </p>
+      </div>
+    </section>
+
+    <section class="ia-section" aria-labelledby="api-heading">
+      <header class="ia-section-head">
+        <h2 id="api-heading">Reading the report</h2>
+      </header>
+      <div class="ia-grid ia-grid-2">
+        <div class="ia-card">
+          <h3>Rust</h3>
+          <p>
+            <code>convert</code> returns
+            <code>Result&lt;(Vec&lt;u8&gt;, LossReport), Error&gt;</code>.
+            <code>report.is_faithful()</code> is true when there are no
+            entries; <code>report.entries()</code> yields
+            <code>LossEntry</code> with <code>code</code> and <code>detail</code> fields. The report type is
+            re-exported from the eikogram super-model.
+          </p>
+        </div>
+        <div class="ia-card">
+          <h3>Ruby</h3>
+          <p>
+            <code>Claricle.convert</code> returns a
+            <code>Models::Conversion</code> with
+            <code>lossiness</code> (<code>lossless</code>,
+            <code>lossy</code> or <code>unknown</code>) and
+            <code>loss</code>. On the native hub lane, <code>loss</code> lists
+            the hub’s entries in order; an empty list means nothing was lost,
+            and <code>nil</code> means no report was given. A native
+            projection failure raises <code>Claricle::ProjectionError</code>
+            whose <code>loss</code> reader exposes the entries.
+          </p>
+        </div>
+        <div class="ia-card">
+          <h3>CLI</h3>
+          <p>
+            <code>claricle convert ... --json</code> emits the conversion
+            result, including the lossiness verdict and the loss entries. The
+            exit code reports whether the conversion ran, not whether it was
+            faithful; read the result.
+          </p>
+        </div>
+        <div class="ia-card">
+          <h3>What it is not</h3>
+          <p>
+            A faithful LossReport is not a conformance verdict. Projection
+            fidelity and standards conformance are separate questions: the
+            embedded lenses answer the second with diagnostics-v1 reports.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="ia-section" aria-labelledby="codes-heading">
+      <header class="ia-section-head">
+        <h2 id="codes-heading">Recorded loss codes</h2>
+        <p>
+          These codes are documented by the claricle hub crate. The list is
+          the vocabulary the hub uses today, not a closed set for future
+          projections.
+        </p>
+      </header>
+      <div class="ia-table-wrap" role="region" aria-label="Recorded loss codes" tabindex="0">
+        <table class="ia-table">
+          <caption class="sr-only">Loss codes the hub records and when each is produced.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Code</th>
+              <th scope="col">When the hub records it</th>
+            </tr>
+          </thead>
+          <tbody>
+            {LOSS_EXAMPLES.map((entry) => (
+              <tr>
+                <th scope="row"><code>{entry.code}</code></th>
+                <td>{entry.when}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="ia-section" aria-labelledby="example-heading">
+      <header class="ia-section-head">
+        <h2 id="example-heading">Example</h2>
+        <p>Check the report before writing the converted bytes.</p>
+      </header>
+      <pre class="ia-code"><code class="lang-rust">{LOSS_SNIPPET}</code></pre>
+    </section>
+
+    <nav class="ia-actions" aria-label="LossReport links">
+      <a class="ia-btn ia-btn-primary" href="/developers/rust/">Rust quickstart</a>
+      <a class="ia-btn ia-btn-secondary" href="/formats/">Format matrix</a>
+      <a class="ia-btn ia-btn-secondary" href="/trust/">Trust and evidence</a>
+    </nav>
+  </div>
+</BaseLayout>

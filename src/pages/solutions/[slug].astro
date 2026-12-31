@@ -1,0 +1,129 @@
+---
+import BaseLayout from '../../components/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import {
+  FORMATS,
+  formatHref,
+} from '../../data/formats';
+import {
+  SOLUTIONS,
+  getSolution,
+  solutionHref,
+} from '../../data/solutions';
+import { webPageLd, breadcrumbLd } from '../../data/seo';
+
+export function getStaticPaths() {
+  return SOLUTIONS.map((solution) => ({ params: { slug: solution.slug } }));
+}
+
+const slug = Astro.params.slug as string;
+const solution = getSolution(slug);
+
+const title = `${solution.name} — Solutions — eikogram`;
+const description = `${solution.cardBlurb} ${solution.problem[0]}`;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  jsonLd={[
+    webPageLd({
+      path: solutionHref(slug),
+      name: solution.name,
+      description,
+      type: 'WebPage',
+    }),
+    breadcrumbLd([
+      { name: 'Solutions', path: '/solutions/' },
+      { name: solution.name, path: solutionHref(slug) },
+    ]),
+  ]}
+>
+  <div class="ia-container">
+    <Breadcrumbs items={[{ label: 'Solutions', href: '/solutions/' }, { label: solution.name }]} />
+
+    <header class="ia-head">
+      <p class="eyebrow">Solution</p>
+      <h1>{solution.name}</h1>
+      <p class="ia-lede">{solution.audience}</p>
+    </header>
+
+    <section class="ia-section" aria-labelledby="problem-heading">
+      <header class="ia-section-head">
+        <h2 id="problem-heading">The problem</h2>
+      </header>
+      <div class="ia-prose">
+        {solution.problem.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+    </section>
+
+    <section class="ia-section" aria-labelledby="provides-heading">
+      <header class="ia-section-head">
+        <h2 id="provides-heading">What eikogram provides</h2>
+      </header>
+      <div class="ia-grid ia-grid-2">
+        {solution.provides.map((item) => (
+          <div class="ia-card">
+            <h3>{item.title}</h3>
+            <p>{item.body}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="ia-section" aria-labelledby="formats-heading">
+      <header class="ia-section-head">
+        <h2 id="formats-heading">Relevant formats</h2>
+      </header>
+      <ul class="ia-chips" aria-label="Relevant formats">
+        {solution.formats.map((format) => (
+          <li>
+            <a class="ia-chip" href={formatHref(format)}>{FORMATS[format].name}</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="ia-section" aria-labelledby="guarantees-heading">
+      <header class="ia-section-head">
+        <h2 id="guarantees-heading">Guarantees</h2>
+      </header>
+      <ul class="ia-status-list">
+        {solution.guarantees.map((guarantee) => <li>{guarantee}</li>)}
+      </ul>
+    </section>
+
+    <section class="ia-section" aria-labelledby="example-heading">
+      <header class="ia-section-head">
+        <h2 id="example-heading">Example</h2>
+        <p>{solution.example.title}.</p>
+      </header>
+      <pre class="ia-code"><code class={`lang-${solution.example.language}`}>{solution.example.code}</code></pre>
+      <p class="ia-note example-note">{solution.example.note}</p>
+    </section>
+
+    <section class="ia-section" aria-labelledby="links-heading">
+      <header class="ia-section-head">
+        <h2 id="links-heading">Read next</h2>
+      </header>
+      <div class="ia-actions">
+        {solution.links.map((link) => (
+          <a class="ia-btn ia-btn-secondary" href={link.href}>{link.label}</a>
+        ))}
+      </div>
+    </section>
+
+    <nav class="ia-actions solution-nav" aria-label="Other solutions">
+      <a class="ia-btn ia-btn-secondary" href="/solutions/">&larr; All solutions</a>
+    </nav>
+  </div>
+</BaseLayout>
+
+<style>
+  .example-note {
+    margin-top: 0.75rem;
+  }
+  .solution-nav {
+    margin-bottom: 2rem;
+  }
+</style>

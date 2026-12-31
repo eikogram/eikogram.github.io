@@ -1,0 +1,162 @@
+---
+/**
+ * FormatMatrix — the conversion matrix of the hub, derived from
+ * `src/data/formats.ts`. Rows are source formats, columns target formats;
+ * every cell is classified by `matrixCell` so the table cannot drift from
+ * the data the per-format pages use.
+ */
+import {
+  ALL_FORMATS,
+  CONVERSION_MATRIX,
+  FORMATS,
+  conversionPairCount,
+  formatHref,
+  matrixCell,
+} from '../data/formats';
+
+const pairCount = conversionPairCount();
+const cellClass: Record<string, string> = {
+  supported: 'cell-supported',
+  self: 'cell-self',
+  'trace-unavailable': 'cell-unavailable',
+  'detect-only': 'cell-detect',
+  'not-a-target': 'cell-self',
+};
+---
+
+<div class="matrix-block">
+  <div class="ia-table-wrap matrix-scroll" role="region" aria-label="Format conversion matrix" tabindex="0">
+    <table class="ia-table format-matrix">
+      <caption class="sr-only">
+        Conversion matrix of the eikogram hub. {pairCount} directed conversions
+        are wired among the eight hub formats. A tick marks a wired
+        conversion, a dot marks the same format, “no tracing” marks raster to
+        vector cells that are not provided yet, “detect only” marks the WMF
+        row, and a dash marks a pair that is not wired.
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">From \ To</th>
+          {ALL_FORMATS.map((target) => (
+            <th scope="col" class:list={['col-head', { 'col-wmf': target === 'wmf' }]}>
+              {FORMATS[target].name}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {ALL_FORMATS.map((source) => (
+          <tr>
+            <th scope="row" class="row-head">
+              <a href={formatHref(source)}>{FORMATS[source].name}</a>
+              {source === 'wmf' && <span class="row-note">detect-only</span>}
+            </th>
+            {ALL_FORMATS.map((target) => {
+              const cell = matrixCell(source, target);
+              return (
+                <td
+                  class:list={['matrix-cell', cellClass[cell.status]]}
+                  title={cell.note}
+                >
+                  <span aria-hidden="true">{cell.mark}</span>
+                  <span class="sr-only">{cell.note}</span>
+                </td>
+              );
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <ul class="matrix-legend" aria-label="Matrix legend">
+    <li><span class="legend-mark cell-supported" aria-hidden="true">&#10003;</span> Wired conversion in the hub (claricle 0.4.3 via claricle-ffi).</li>
+    <li><span class="legend-mark cell-self" aria-hidden="true">&middot;</span> Same format: not a conversion.</li>
+    <li><span class="legend-mark cell-unavailable" aria-hidden="true">no tracing</span> Raster &rarr; vector tracing is not provided yet.</li>
+    <li><span class="legend-mark cell-detect" aria-hidden="true">detect only</span> WMF is detected and parsed but has no hub conversion.</li>
+  </ul>
+  <p class="ia-note matrix-note">
+    {pairCount} directed conversions across {ALL_FORMATS.length - 1} hub
+    formats. The matrix is rendered from the same data module as the
+    per-format pages: {Object.keys(CONVERSION_MATRIX).length} rows, one per
+    format, including the detect-only WMF row.
+  </p>
+</div>
+
+<style>
+  .format-matrix {
+    min-width: 820px;
+    font-size: 0.82rem;
+  }
+  .format-matrix thead th {
+    text-align: center;
+    padding: 0.7rem 0.45rem;
+  }
+  .format-matrix thead th:first-child {
+    text-align: left;
+    padding-left: 0.9rem;
+  }
+  .col-wmf {
+    color: var(--color-fmt-png) !important;
+  }
+  .row-head {
+    font-family: var(--font-mono);
+    white-space: nowrap;
+  }
+  .row-head a {
+    color: var(--color-ink);
+  }
+  .row-head a:hover {
+    color: var(--color-ink-brand);
+    text-decoration: underline;
+  }
+  .row-note {
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
+    font-weight: 500;
+    color: var(--color-ink-muted);
+  }
+  .matrix-cell {
+    text-align: center;
+    white-space: nowrap;
+    font-weight: 600;
+    padding: 0.55rem 0.4rem;
+  }
+  .cell-supported {
+    color: var(--color-fmt-raster);
+    font-size: 0.95rem;
+  }
+  .cell-self {
+    color: var(--color-ink-muted);
+  }
+  .cell-unavailable,
+  .cell-detect {
+    font-size: 0.68rem;
+    font-weight: 550;
+    color: var(--color-fmt-png);
+  }
+  .matrix-legend {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.4rem;
+    font-size: 0.84rem;
+    color: var(--color-ink-muted);
+  }
+  .matrix-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .legend-mark {
+    display: inline-block;
+    min-width: 1.4rem;
+    text-align: center;
+    font-weight: 600;
+  }
+  .matrix-note {
+    margin: 0.8rem 0 0;
+  }
+</style>

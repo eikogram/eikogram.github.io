@@ -1,0 +1,242 @@
+---
+import BaseLayout from '../components/BaseLayout.astro';
+import { webPageLd, breadcrumbLd } from '../data/seo';
+
+const DESCRIPTION =
+  'An honest comparison of eikogram with ImageMagick, Ghostscript, fig2dev-rs, resvg, hayro/krilla, veraPDF and Arlington, and cloud converters: different scope, different guarantees, no fabricated benchmark numbers.';
+
+interface Comparison {
+  name: string;
+  strength: string;
+  difference: string;
+  boundary: string;
+}
+
+const COMPARISONS: Comparison[] = [
+  {
+    name: 'ImageMagick',
+    strength:
+      'A broad raster image processing suite: resizing, filters, compositing and many pixel formats, with delegates for some vector and document formats.',
+    difference:
+      'eikogram is a model-native conversion and conformance hub, not an image-editing suite. It converts drawings and documents through typed super-models, returns a LossReport and embeds conformance lenses.',
+    boundary:
+      'If the job is pixel editing, compositing or retouching, ImageMagick is the right tool; eikogram does not do those.',
+  },
+  {
+    name: 'Ghostscript',
+    strength:
+      'A PostScript and PDF interpreter and renderer: it executes PostScript programs and renders documents.',
+    difference:
+      'eikogram parses PostScript, EPS and PDF from the format specifications into typed models and converts them without executing embedded code. No external interpreter and no copyleft licence are required; every conversion carries a LossReport.',
+    boundary:
+      'eikogram does not execute arbitrary PostScript programs or replace a full PostScript/PDF interpreter and renderer.',
+  },
+  {
+    name: 'fig2dev-rs',
+    strength: 'Converts Xfig FIG drawings to vector and raster output formats, implemented in Rust.',
+    difference:
+      'eikogram converts among eight hub formats (SVG, EMF, CGM, PDF, PostScript/EPS, PNG, DIB, QR), composing through three super-models with a LossReport and embedded conformance lenses.',
+    boundary:
+      'If your source drawings are Xfig FIG files, fig2dev-rs is purpose-built for that input; FIG is not a hub format.',
+  },
+  {
+    name: 'resvg',
+    strength: 'A dedicated SVG rendering library in Rust with high-fidelity SVG → raster output.',
+    difference:
+      'eikogram treats SVG rasterisation as one lane of a multi-format hub: the drawing projects through the Eikogram Drawing Model to the Eikopixel Surface, records unsupported features in the LossReport, and embeds the SVG conformance lens.',
+    boundary:
+      'For a dedicated, high-fidelity SVG renderer, resvg is the specialist; eikogram’s rasterisation records what it does not model rather than claiming full SVG rendering fidelity.',
+  },
+  {
+    name: 'hayro / krilla',
+    strength:
+      'Rust libraries for PDF: hayro renders PDF pages, and krilla creates PDF documents.',
+    difference:
+      'eikogram’s PDF lane is a typed model, a converter and a 25-profile conformance lens inside the same hub; it returns diagnostics-v1 and a LossReport.',
+    boundary:
+      'eikogram is not a PDF rendering engine and not a PDF authoring library; use a renderer or generator for those jobs.',
+  },
+  {
+    name: 'veraPDF / Arlington',
+    strength:
+      'veraPDF is a dedicated PDF/A and PDF/UA validator; the Arlington PDF Model is the machine-readable PDF model from the PDF Association, and it is the source of eikogram-pdf’s typed model.',
+    difference:
+      'eikogram embeds its PDF lens in the same library that models and converts PDF, in Ruby and Rust, returning diagnostics-v1 with requirement identifiers. The Arlington tables underpin the model rather than duplicating the spec by hand.',
+    boundary:
+      'For exhaustive standalone PDF/A and PDF/UA validation, veraPDF is the established specialist; eikogram’s lens covers 25 profile entries and does not claim to replace every check a dedicated validator makes.',
+  },
+  {
+    name: 'Cloud converters',
+    strength:
+      'Convenient hosted APIs with broad format catalogues, managed scaling and optional OCR or document services.',
+    difference:
+      'eikogram runs offline and in air-gapped networks, is deterministic, carries no per-file service dependency and returns the LossReport and conformance diagnostics to the caller. Nothing leaves the machine.',
+    boundary:
+      'Cloud services cover wider format catalogues and managed operations (OCR, preview, batch infrastructure) that eikogram does not provide.',
+  },
+];
+
+const DIFFERENTIATORS = [
+  {
+    title: 'Model-native, not converter-per-pair',
+    body: 'Every format projects to one of three typed super-models — Eikogram Drawing Model, Eikopixel Surface, Eikomatrix Matrix — and conversions compose source → model → target instead of N² ad-hoc converters.',
+  },
+  {
+    title: 'A LossReport on every conversion',
+    body: 'The result carries a faithful-or-loud record of what the target could not hold, with stable codes and details; a strict projection failure returns the report rather than a damaged file.',
+  },
+  {
+    title: 'Embedded conformance lenses',
+    body: '45 conformance profiles across SVG, PDF, CGM (WebCGM 2.1), EMF, PostScript and PNG/APNG/MNG/JNG return diagnostics-v1 from the same libraries, with no fake pass for formats that lack a lens.',
+  },
+  {
+    title: 'Permissive, clean-room stack',
+    body: 'BSD-2-Clause, Apache-2.0 and MIT licences, no GPL or AGPL component, no Ghostscript, no ImageMagick and no external interpreter.',
+  },
+  {
+    title: 'Multi-runtime backend',
+    body: 'Rust crates and the hub, Ruby gems and the CLI, a PostScript Python binding, with Python/TypeScript hub bindings and claricle-wasm in progress. One conversion matrix behind all of them.',
+  },
+  {
+    title: 'Deterministic output',
+    body: 'Pinned encoders and explicit fonts make two runs of the same drawing over the same version produce the same bytes, offline.',
+  },
+];
+---
+
+<BaseLayout
+  title="Compare — eikogram"
+  description={DESCRIPTION}
+  jsonLd={[
+    webPageLd({ path: '/compare/', name: 'Compare', description: DESCRIPTION, type: 'WebPage' }),
+    breadcrumbLd([{ name: 'Compare', path: '/compare/' }]),
+  ]}
+>
+  <div class="ia-container">
+    <header class="ia-head">
+      <p class="eyebrow">Compare</p>
+      <h1>Different tools, different jobs</h1>
+      <p class="ia-lede">
+        This page compares approach and guarantees, not speed. It states what
+        eikogram does differently from established tools and where each of
+        those tools is the better choice. No benchmark number is claimed
+        against another project.
+      </p>
+    </header>
+
+    <section class="ia-section" aria-labelledby="table-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">Positioning</p>
+        <h2 id="table-heading">Against the alternatives</h2>
+        <p>
+          Names belong to their respective projects and are used for
+          identification only; no endorsement or affiliation is implied. The
+          comparison is architectural and is kept to what each project’s own
+          documentation and this program’s published evidence state.
+        </p>
+      </header>
+      <div class="ia-table-wrap" role="region" aria-label="Comparison with related tools" tabindex="0">
+        <table class="ia-table compare-table">
+          <caption class="sr-only">
+            Honest positioning of eikogram against ImageMagick, Ghostscript,
+            fig2dev-rs, resvg, hayro, krilla, veraPDF, the Arlington PDF Model
+            and cloud converters.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Project</th>
+              <th scope="col">What it is good at</th>
+              <th scope="col">Where eikogram differs</th>
+              <th scope="col">When the other may be the better choice</th>
+            </tr>
+          </thead>
+          <tbody>
+            {COMPARISONS.map((row) => (
+              <tr>
+                <th scope="row">{row.name}</th>
+                <td>{row.strength}</td>
+                <td>{row.difference}</td>
+                <td>{row.boundary}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="ia-section" aria-labelledby="diff-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">What no competitor combines</p>
+        <h2 id="diff-heading">Six differentiators</h2>
+      </header>
+      <div class="ia-grid">
+        {DIFFERENTIATORS.map((item) => (
+          <div class="ia-card">
+            <h3>{item.title}</h3>
+            <p>{item.body}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="ia-section" aria-labelledby="measured-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">Evidence and methodology</p>
+        <h2 id="measured-heading">What is measured, and what is not</h2>
+      </header>
+      <div class="ia-prose">
+        <p>
+          This site publishes its own measured numbers — and only its own.
+          The <a class="ia-link" href="/measurements/">measurements page</a>{' '}
+          publishes the SVG parse and serialize benchmark with input digests,
+          environment, iterations, medians, allocations, peak RSS and
+          ratio-to-budget figures, all generated by the benchmark workflow and
+          compared against pinned budgets in the repository. The same page
+          publishes per-profile conformance percentages generated by the lens
+          scripts of SVG, PDF, CGM, EMF, PostScript and PNG.
+        </p>
+        <p>
+          The <a class="ia-link" href="/receipts/">receipts page</a> publishes
+          what each Rust engine parsed, rejected and round-tripped byte for
+          byte over its corpus. Neither page makes a comparative speed claim
+          about another project, and this page does not either: where a
+          comparative benchmark does not exist, no number is shown.
+        </p>
+        <p>
+          Comparative benchmarks across engines and runtimes are a roadmap
+          workstream on the <a class="ia-link" href="/roadmap/#benchmarks">roadmap</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="ia-section" aria-labelledby="claims-heading">
+      <header class="ia-section-head">
+        <h2 id="claims-heading">What eikogram does not claim</h2>
+      </header>
+      <ul class="ia-status-list">
+        <li>It is not a raster image editor: no filters, compositing or retouching.</li>
+        <li>It does not execute PostScript or embed an interpreter.</li>
+        <li>It is not a PDF renderer or a PDF authoring library.</li>
+        <li>Raster → vector tracing is not provided yet, and WMF is detect-only.</li>
+        <li>It does not claim to replace a dedicated validator, renderer or converter for every job; the table above states the boundary in each row.</li>
+      </ul>
+      <div class="ia-actions claims-actions">
+        <a class="ia-btn ia-btn-primary" href="/formats/">See the format matrix</a>
+        <a class="ia-btn ia-btn-secondary" href="/trust/">Trust and evidence</a>
+        <a class="ia-btn ia-btn-secondary" href="/measurements/">Measurements</a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .compare-table {
+    min-width: 900px;
+  }
+  .compare-table tbody th {
+    white-space: nowrap;
+  }
+  .claims-actions {
+    margin-top: 1.25rem;
+  }
+</style>

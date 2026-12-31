@@ -1,0 +1,202 @@
+---
+import BaseLayout from '../../components/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import SubNav from '../../components/SubNav.astro';
+import { QUICKSTARTS } from '../../data/developers';
+import { webPageLd, breadcrumbLd } from '../../data/seo';
+
+const quickstart = QUICKSTARTS.find((entry) => entry.id === 'cli')!;
+
+const DESCRIPTION =
+  'CLI quickstart for claricle: formats, inspect, conform and convert with typed exit codes and JSON output, from the claricle 0.3.8 gem.';
+
+const subnav = [
+  { href: '/developers/', label: 'Overview' },
+  { href: '/developers/rust/', label: 'Rust' },
+  { href: '/developers/ruby/', label: 'Ruby' },
+  { href: '/developers/cli/', label: 'CLI' },
+  { href: '/developers/loss-report/', label: 'LossReport' },
+];
+---
+
+<BaseLayout
+  title="CLI quickstart — eikogram"
+  description={DESCRIPTION}
+  jsonLd={[
+    webPageLd({ path: '/developers/cli/', name: 'CLI quickstart', description: DESCRIPTION, type: 'TechArticle' }),
+    breadcrumbLd([
+      { name: 'Developers', path: '/developers/' },
+      { name: 'CLI', path: '/developers/cli/' },
+    ]),
+  ]}
+>
+  <div class="ia-container">
+    <Breadcrumbs items={[{ label: 'Developers', href: '/developers/' }, { label: 'CLI' }]} />
+
+    <header class="ia-head">
+      <p class="eyebrow">Developer quickstart</p>
+      <h1>Command line</h1>
+      <p class="ia-lede">
+        The <code>claricle</code> command detects, inspects, conforms and
+        converts files, with <code>--json</code> output and typed exit codes
+        for scripts and pipelines.
+      </p>
+    </header>
+
+    <SubNav label="Developers" items={subnav} />
+
+    <section class="ia-section" aria-labelledby="install-heading">
+      <header class="ia-section-head">
+        <h2 id="install-heading">Install</h2>
+      </header>
+      <pre class="ia-install"><code>{quickstart.install}</code></pre>
+      <p class="ia-note install-note">
+        The CLI ships in the claricle {quickstart.version} gem. With the native
+        hub library loaded (eikogram-svg platform gems) the full 8-format
+        matrix is available; without it the Ruby handlers cover SVG, EMF, EPS
+        and PS conversions plus CGM → PDF.
+      </p>
+    </section>
+
+    <section class="ia-section" aria-labelledby="commands-heading">
+      <header class="ia-section-head">
+        <h2 id="commands-heading">Commands</h2>
+      </header>
+      <pre class="ia-code"><code class="lang-sh">{quickstart.code}</code></pre>
+      <p class="ia-note">{quickstart.note}</p>
+    </section>
+
+    <section class="ia-section" aria-labelledby="reference-heading">
+      <header class="ia-section-head">
+        <h2 id="reference-heading">Command reference</h2>
+      </header>
+      <div class="ia-table-wrap" role="region" aria-label="claricle CLI commands" tabindex="0">
+        <table class="ia-table">
+          <caption class="sr-only">claricle CLI commands, their options and what they do.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Command</th>
+              <th scope="col">Options</th>
+              <th scope="col">What it does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>claricle formats</code></th>
+              <td><code>--json</code></td>
+              <td>Lists the formats the process handles and what it can do with each.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>claricle inspect FILE</code></th>
+              <td><code>--json</code></td>
+              <td>Reports a file’s format and metadata.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>claricle conform FILE...</code></th>
+              <td><code>--profile</code>, <code>--level</code>, <code>--strict</code>, <code>--pattern</code>, <code>--json</code></td>
+              <td>Checks files against their format’s conformance rules and profiles.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>claricle convert SOURCE...</code></th>
+              <td><code>--to</code>, <code>--output</code>, <code>--force</code>, <code>--pattern</code>, <code>--json</code></td>
+              <td>Converts files to another format, reporting the lossiness verdict and LossReport.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>claricle version</code></th>
+              <td>—</td>
+              <td>Prints the claricle version.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="ia-section" aria-labelledby="exit-heading">
+      <header class="ia-section-head">
+        <h2 id="exit-heading">Exit codes</h2>
+      </header>
+      <div class="ia-table-wrap" role="region" aria-label="claricle exit codes" tabindex="0">
+        <table class="ia-table">
+          <caption class="sr-only">Exit codes assigned by the claricle CLI.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Code</th>
+              <th scope="col">Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row"><code>0</code></th><td>Success.</td></tr>
+            <tr><th scope="row"><code>1</code></th><td>The file is not conformant.</td></tr>
+            <tr><th scope="row"><code>2</code></th><td>Bad invocation — unknown command, wrong arguments, missing file.</td></tr>
+            <tr><th scope="row"><code>3</code></th><td>The format is unknown, or is recognised but unsupported for that operation.</td></tr>
+            <tr><th scope="row"><code>4</code></th><td>The operation failed, or something unexpected went wrong.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="ia-section" aria-labelledby="profiles-heading">
+      <header class="ia-section-head">
+        <h2 id="profiles-heading">Profiles and levels</h2>
+        <p>
+          <code>claricle conform</code> accepts a named profile with
+          <code>--profile</code>. Four PDF families also accept
+          <code>--level</code>.
+        </p>
+      </header>
+      <div class="ia-table-wrap" role="region" aria-label="claricle conform profiles and levels" tabindex="0">
+        <table class="ia-table">
+          <caption class="sr-only">Profiles accepted by claricle conform and the levels of the PDF families.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Format</th>
+              <th scope="col">Profiles</th>
+              <th scope="col">Levels</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">SVG</th>
+              <td><code>base</code>, <code>lucid_fix</code>, <code>metanorma-sample</code>, <code>no_external_css</code>, <code>svg_1_1_full_static</code>, <code>svg_1_2_rfc</code>, <code>svg_1_2_rfc_with_rdf</code>, <code>svg_2_secure_static</code></td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <th scope="row">PDF</th>
+              <td><code>pdf_a</code>, <code>pdf_ua</code>, <code>pdf_x</code>, <code>pdf_vt</code>, <code>pades</code>, <code>ltv</code>, <code>pdf_2_af</code>, <code>tagged_pdf</code></td>
+              <td><code>pdf_a</code>: a1b, a1a, a2b, a2a, a3b, a3a, a4; <code>pdf_x</code>: x1a, x3, x4, x6; <code>pdf_vt</code>: vt1, vt2; <code>pades</code>: b-b, b-t, b-lt, b-lta</td>
+            </tr>
+            <tr>
+              <th scope="row">EMF</th>
+              <td>No named CLI profile today; the eikogram-emf lens defines <code>strict</code> and <code>tolerant</code></td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <th scope="row">PNG</th>
+              <td>No named CLI profile today; the default check runs the structural and chunk validation through eikopixel-png</td>
+              <td>—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="ia-note profiles-note">
+        The PostScript and CGM lenses run through their format-model gems; the
+        hub conform command answers unsupported for those formats today.
+      </p>
+    </section>
+
+    <nav class="ia-actions" aria-label="CLI quickstart links">
+      <a class="ia-btn ia-btn-primary" href="/developers/ruby/">Ruby quickstart</a>
+      <a class="ia-btn ia-btn-secondary" href="/developers/loss-report/">How the LossReport works</a>
+      <a class="ia-btn ia-btn-secondary" href="/guide/getting-started/">Guide: Getting started</a>
+    </nav>
+  </div>
+</BaseLayout>
+
+<style>
+  .install-note {
+    margin-top: 0.75rem;
+  }
+  .profiles-note {
+    margin-top: 0.75rem;
+  }
+</style>

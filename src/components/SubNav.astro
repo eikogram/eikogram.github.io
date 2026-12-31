@@ -1,0 +1,32 @@
+---
+/**
+ * SubNav — a pill navigation for a section's pages, with the current page
+ * marked by `aria-current="page"`.
+ */
+interface Item {
+  href: string;
+  label: string;
+}
+
+interface Props {
+  label: string;
+  items: Item[];
+}
+
+const { label, items } = Astro.props;
+const withSlash = (value: string) => (value.endsWith('/') ? value : `${value}/`);
+const current = withSlash(Astro.url.pathname);
+const isCurrent = (href: string) => withSlash(href) === current;
+---
+
+<nav aria-label={label}>
+  <ul class="ia-subnav">
+    {items.map((item) => (
+      <li>
+        <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+          {item.label}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
