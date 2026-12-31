@@ -72,7 +72,7 @@ const CONFORMANCE_SOURCES: Record<string, string> = {
   conformance_pdf: 'https://github.com/eikogram/eikogram-pdf-conform',
   conformance_cgm: 'https://github.com/eikogram/eikogram-cgm-conform',
   conformance_emf: 'https://github.com/eikogram/eikogram-emf-conform',
-  conformance_postscript: 'https://github.com/eikogram/eikogram-postscript-conform',
+  conformance_postscript: 'https://github.com/eikogram/eikogram-ps-conform',
   conformance_png: 'https://github.com/eikopixel/eikopixel-png-ruby',
 };
 

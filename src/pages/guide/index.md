@@ -14,7 +14,7 @@ The program assigns every project exactly one role. The super-models hold the fo
 |------|----------|----------|
 | Super-model | Format-free projection models | eikogram, eikopixel |
 | Hub | One API and CLI over the package map | claricle |
-| Format model | Typed, walkable, serializable representations of formats | eikogram-emf, eikogram-postscript, eikogram-cgm, eikogram-pdf, eikogram-svg, qr-rs |
+| Format model | Typed, walkable, serializable representations of formats | eikogram-emf, eikogram-ps, eikogram-cgm, eikogram-pdf, eikogram-svg, qr-rs |
 | Binding | Native-extension bindings over an engine | eikomatrix-qr, qr-python, qr-ts |
 | Transformer | Conversion from one model to another | eikogram-emfsvg, eikogram-postsvg (absorbed into claricle 0.3.0) |
 | Lens | Conformance views and diagnostics | eikogram-svg-conform, eikopixel-png, lens_core |

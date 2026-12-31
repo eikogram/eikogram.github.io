@@ -25,7 +25,7 @@ describe('site sanity', () => {
       for (const engine of receipts.engines.filter((entry) => entry.fuzz.targets.length === 0)) {
         expect(safety, `${engine.engine} has no recorded fuzz targets`).not.toContain(engine.engine);
       }
-      for (const parser of ['emf-rs', 'eikogram-postscript', 'eikogram-postsvg', 'eikogram-svg-conform', 'eikopixel-png']) {
+      for (const parser of ['emf-rs', 'eikogram-ps', 'eikogram-postsvg', 'eikogram-svg-conform', 'eikopixel-png']) {
         expect(safety).toContain(parser);
       }
       for (const guarantee of ['no panics', 'typed errors only', 'bounded memory']) {
@@ -76,7 +76,7 @@ describe('site sanity', () => {
     const names = PROJECTS.map((p) => p.name);
     for (const required of [
       'eikogram-emf',
-      'eikogram-postscript',
+      'eikogram-ps',
       'eikogram-svg',
       'eikogram',
       'eikopixel',
@@ -95,7 +95,7 @@ describe('site sanity', () => {
     const published: Record<string, string> = {
       'pdf-rs': 'eikogram-pdf',
       'cgm-rs': 'eikogram-cgm',
-      'postscript-rs': 'eikogram-postscript',
+      'postscript-rs': 'eikogram-ps',
       'png-rs': 'eikopixel-png',
     };
     for (const [name, crate] of Object.entries(published)) {

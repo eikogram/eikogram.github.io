@@ -5,7 +5,7 @@
  * the verbatim artifact of the benchmark workflow in eikogram-svg-ruby, and
  * each conformance section is the verbatim `data/conformance_metrics.json` of
  * its lens repository: eikogram-svg-ruby (the SVG lens), eikogram-pdf-conform,
- * eikogram-cgm-conform, eikogram-emf-conform, eikogram-postscript-conform and
+ * eikogram-cgm-conform, eikogram-emf-conform, eikogram-ps-conform and
  * eikopixel-png-ruby. This module only derives the view (budget
  * ratios, section descriptors and formatted values) the measurements page
  * renders; no number is asserted, adjusted or invented here.

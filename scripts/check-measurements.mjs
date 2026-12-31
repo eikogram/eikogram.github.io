@@ -16,7 +16,7 @@
 //   conformance_{pdf,cgm,emf,postscript,png}
 //                the lens output of script/conformance_metrics.rb in
 //                eikogram-pdf-conform, eikogram-cgm-conform,
-//                eikogram-emf-conform, eikogram-postscript-conform and
+//                eikogram-emf-conform, eikogram-ps-conform and
 //                eikopixel-png-ruby (data/conformance_metrics.json).
 //
 // Every conformance section must equal its source repository's committed
@@ -30,7 +30,7 @@
 //     --conformance-pdf <eikogram-pdf-conform>/data/conformance_metrics.json \
 //     --conformance-cgm <eikogram-cgm-conform>/data/conformance_metrics.json \
 //     --conformance-emf <eikogram-emf-conform>/data/conformance_metrics.json \
-//     --conformance-postscript <eikogram-postscript-conform>/data/conformance_metrics.json \
+//     --conformance-postscript <eikogram-ps-conform>/data/conformance_metrics.json \
 //     --conformance-png <eikopixel-png-ruby>/data/conformance_metrics.json \
 //     --budgets <eikogram-svg-ruby>/bench/budgets.yml \
 //     --corpus <eikogram-svg-ruby>/bench/corpus.yml \

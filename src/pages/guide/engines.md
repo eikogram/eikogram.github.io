@@ -20,7 +20,7 @@ The `cgm-rs` engine carries the ISO/IEC 8632 binary element framing, the 116-ele
 
 ## postscript-rs: the PostScript core
 
-The `postscript-rs` engine carries the PostScript tokenizer, the DSC header parser and the operator vocabulary behind the `eikogram-postscript` gem, gated on byte-for-byte token-stream parity with the Ruby lexer. It is published on crates.io as `eikogram-postscript`.
+The `postscript-rs` engine carries the PostScript tokenizer, the DSC header parser and the operator vocabulary behind the `eikogram-ps` gem, gated on byte-for-byte token-stream parity with the Ruby lexer. It is published on crates.io as `eikogram-ps`.
 
 ## png-rs: the PNG chunk core
 

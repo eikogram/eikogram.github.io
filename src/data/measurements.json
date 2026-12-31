@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "note": "The published measurements are generated data: the benchmark summary is the verbatim tmp/summary.json artifact emitted by the eikogram-svg-ruby Benchmark workflow, and each conformance section is the verbatim data/conformance_metrics.json of its lens repository (eikogram-svg-ruby for SVG, eikogram-pdf-conform, eikogram-cgm-conform, eikogram-emf-conform, eikogram-postscript-conform and eikopixel-png-ruby). The site computes each budget ratio from the measured value and the pinned budget; no figure is written by hand.",
+  "note": "The published measurements are generated data: the benchmark summary is the verbatim tmp/summary.json artifact emitted by the eikogram-svg-ruby Benchmark workflow, and each conformance section is the verbatim data/conformance_metrics.json of its lens repository (eikogram-svg-ruby for SVG, eikogram-pdf-conform, eikogram-cgm-conform, eikogram-emf-conform, eikogram-ps-conform and eikopixel-png-ruby). The site computes each budget ratio from the measured value and the pinned budget; no figure is written by hand.",
   "benchmark": {
     "source": "https://github.com/eikogram/eikogram-svg-ruby",
     "workflow": "https://github.com/eikogram/eikogram-svg-ruby/blob/main/.github/workflows/benchmark.yml",
@@ -513,46 +513,46 @@
       "fixture_pass_percent": "Percentage of the profile's validation fixtures under spec/fixtures/conform/profiles that receive the expected verdict: a valid fixture validates with no errors, an invalid fixture validates with at least one error. Null when the profile ships no fixture corpus.",
       "registered_percent": "Percentage of the profile's declared requirement rules whose language level is recorded in the vocabulary, so the level check can flag the operator when it is above the target level.",
       "restricted_operators": "Vocabulary operators whose recorded language level is above the profile's target language level; the level check reports them when they appear in a program targeting this level.",
-      "rules": "Declared requirement rules of the profile: the operator vocabulary entries in Eikogram::Postscript::Model::Vocabulary, which the vocabulary rule admits as known names and the level rule checks for the target language level."
+      "rules": "Declared requirement rules of the profile: the operator vocabulary entries in Eikogram::Ps::Model::Vocabulary, which the vocabulary rule admits as known names and the level rule checks for the target language level."
     },
     "generated_by": "script/conformance_metrics.rb",
     "profiles": [
       {
-        "available_operators": 161,
+        "available_operators": 229,
         "description": "PostScript language level 1",
         "fixtures": null,
         "profile": "postscript-level-1",
-        "registered": 313,
-        "registered_percent": 100,
+        "registered": 381,
+        "registered_percent": 100.0,
         "restricted_operators": 152,
-        "rules": 313,
+        "rules": 381,
         "specification": "https://www.adobe.com/products/postscript/pdfs/PLRM.pdf"
       },
       {
-        "available_operators": 274,
+        "available_operators": 342,
         "description": "PostScript language level 2",
         "fixtures": null,
         "profile": "postscript-level-2",
-        "registered": 313,
-        "registered_percent": 100,
+        "registered": 381,
+        "registered_percent": 100.0,
         "restricted_operators": 39,
-        "rules": 313,
+        "rules": 381,
         "specification": "https://www.adobe.com/products/postscript/pdfs/PLRM.pdf"
       },
       {
-        "available_operators": 313,
+        "available_operators": 381,
         "description": "PostScript language level 3",
         "fixtures": null,
         "profile": "postscript-level-3",
-        "registered": 313,
-        "registered_percent": 100,
+        "registered": 381,
+        "registered_percent": 100.0,
         "restricted_operators": 0,
-        "rules": 313,
+        "rules": 381,
         "specification": "https://www.adobe.com/products/postscript/pdfs/PLRM.pdf"
       }
     ],
     "schema": 1,
-    "source": "https://github.com/eikogram/eikogram-postscript-conform"
+    "source": "https://github.com/eikogram/eikogram-ps-conform"
   },
   "conformance_png": {
     "definitions": {
