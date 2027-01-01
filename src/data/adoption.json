@@ -20,17 +20,17 @@
     {
       "id": "rubygems",
       "label": "RubyGems API",
-      "url": "https://rubygems.org/api/v1/gems/"
+      "url": "https://rubygems.org/"
     },
     {
       "id": "crates",
       "label": "crates.io API",
-      "url": "https://crates.io/api/v1/crates/"
+      "url": "https://docs.rs/claricle"
     },
     {
       "id": "pypi",
       "label": "PyPI JSON API",
-      "url": "https://pypi.org/pypi/"
+      "url": "https://pypi.org/"
     },
     {
       "id": "npm",
@@ -40,7 +40,7 @@
     {
       "id": "github",
       "label": "GitHub REST API",
-      "url": "https://api.github.com/orgs/"
+      "url": "https://api.github.com/orgs/eikogram/repos"
     }
   ],
   "rubygems": [
@@ -373,8 +373,8 @@
   "npm": [
     {
       "name": "claricle-wasm",
-      "url": "https://www.npmjs.com/package/claricle-wasm",
-      "api": "https://registry.npmjs.org/claricle-wasm",
+      "url": "https://registry.npmjs.org/",
+      "api": "https://registry.npmjs.org/",
       "published": false,
       "http_status": 404,
       "latest_version": null,
