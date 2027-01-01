@@ -70,11 +70,30 @@ describe('site sanity', () => {
         '0.3.14',
         '0.4.12',
         '0.1.7',
+        'Issue transfer and legacy repositories',
+        'eikogram/vectory-rs-legacy',
+        'eikogram/eikogram-emfsvg',
+        'eikogram/eikogram-postsvg',
+        'claricle/vectory',
+        'eikogram/eikogram-svg-ruby',
+        'archived',
+        'closed with evidence',
+        'no open issues',
+        'not a separate repository',
+        '#228',
+        '#229',
+        '#230',
+        '#231',
+        '#232',
+        '#233',
       ]) {
         expect(migration, `vectory guide term ${term}`).toContain(term);
       }
       const roadmap = readFileSync(join(outDir, 'roadmap/index.html'), 'utf8');
       expect(roadmap).toContain('id="vectory-retirement"');
+      for (const term of ['legacy repositories', 'archived', 'migrated', 'eikogram-svg-ruby', 'stays frozen']) {
+        expect(roadmap, `roadmap vectory retirement term ${term}`).toContain(term);
+      }
 
       // The refreshed information architecture: the home page entry points
       // and the new top-level pages build.

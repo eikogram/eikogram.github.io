@@ -161,15 +161,16 @@ export const ROADMAP: RoadmapItem[] = [
     title: 'Vectory parity and retirement',
     status: 'shipped',
     summary:
-      'The vectory 0.13.7 API is mirrored in claricle 0.3.14 and eikogram-svg 0.14.11 so existing users can migrate without losing features; the remaining retirement housekeeping is not claimed done.',
+      'Vectory 0.13.7 parity ships in claricle 0.3.14 and eikogram-svg 0.14.11, the migration guide is published, and the legacy repositories are archived after migrating their issues to claricle/claricle.',
     now: [
       'claricle 0.3.14 adds Vectory 0.13.7 parity: Claricle::Publish (EMF/PS/EPS/SVG inputs; html → SVG, print → EPS and PNG; the Vectory receipt schema with conformance verdicts), the claricle publish CLI, PNG render options on convert (--width/--height/--scale/--background/--font/--fallback-font/--font-manifest, with -f/-o aliases), Claricle.image_resize / Claricle::ImageResize and the claricle/asciidoctor extension with the legacy vectory-conformance attribute and vectory-receipt block attribute.',
       'eikogram-svg 0.14.11 ships the renamed Vectory SVG model as the ruby gem plus ten platform gems, including x86_64-linux-musl, aarch64-linux-musl and arm-linux-musl, with the native hub library rebuilt from claricle 0.4.12.',
       'The migration guide (/guide/migrating-from-vectory/, mirroring claricle docs/migration-from-vectory.adoc) maps every Vectory class, error, conversion call, Publish constant, Asciidoctor attribute, CLI option and exit code to its new home.',
-      'claricle 0.3.14 depends on eikogram-svg ~> 0.14 and installs cleanly on glibc and musl Linux hosts.',
+      'The parity patch releases claricle 0.3.14 and eikogram-svg 0.14.11 are published; claricle 0.3.14 depends on eikogram-svg ~> 0.14 and installs cleanly on glibc and musl Linux hosts.',
+      'The legacy repositories eikogram/vectory-rs-legacy, eikogram/eikogram-emfsvg and eikogram/eikogram-postsvg are archived, and their open issues are migrated to claricle/claricle and closed at the source with evidence (#228–#233).',
     ],
     next: [
-      'Open vectory issues are being transferred to claricle/claricle; the transfer and archiving the retired vectory repositories remain pending the owner’s decision and are not claimed done.',
+      'The vectory gem name stays frozen and its GitHub slug redirects to the active eikogram/eikogram-svg-ruby repository (the renamed eikogram-svg gem); there is no separate repository left to maintain.',
     ],
   },
   {
