@@ -1,0 +1,661 @@
+---
+import BaseLayout from '../components/BaseLayout.astro';
+import { webPageLd, breadcrumbLd } from '../data/seo';
+import {
+  ADOPTION,
+  ADOPTION_SCHEMA,
+  cratesDownloadsTotal,
+  cratesRecentDownloadsTotal,
+  formatCount,
+  formatMetric,
+  githubArchivedStarsTotal,
+  githubNonForkRepoTotal,
+  githubRepoTotal,
+  githubStarsTotal,
+  npmPublishedCount,
+  pypiReleaseTotal,
+  rubyGemsDownloadsTotal,
+} from '../data/adoption';
+
+const DESCRIPTION =
+  'How the eikogram community works: where to file issues and pull requests in each organization, the architecture rulings (claricle/claricle#125 and #202), the Ribose CLA and contributor expectations, the release train, the roadmap update process and a dated adoption snapshot from public registry and GitHub APIs.';
+
+interface OrgLink {
+  org: string;
+  scope: string;
+  url: string;
+  tracker: string;
+  note: string;
+}
+
+const ORGS: OrgLink[] = [
+  {
+    org: 'claricle',
+    scope: 'The suite and hub: the claricle Ruby gem and CLI, the claricle-rs hub crate, lens_core, svgpng, and the cross-package architecture rulings.',
+    url: 'https://github.com/claricle',
+    tracker: 'https://github.com/claricle/claricle/issues',
+    note: 'Architecture and cross-cutting issues belong in claricle/claricle; package-specific bugs belong in the repository that owns the package.',
+  },
+  {
+    org: 'eikogram',
+    scope: 'The vector family: the Eikogram Drawing Model (eikogram crate), the SVG, EMF/WMF, CGM, PDF and PostScript format models, engines, conformance lenses, test suites and this site.',
+    url: 'https://github.com/eikogram',
+    tracker: 'https://github.com/eikogram/eikogram.github.io/issues',
+    note: 'Site corrections go to eikogram/eikogram.github.io; library issues go to the package repository, for example eikogram/eikogram-svg-ruby or eikogram/eikogram-pdf-ruby.',
+  },
+  {
+    org: 'eikopixel',
+    scope: 'The raster family: the Eikopixel Surface super-model, the PNG and DIB models, and the eight pure-Rust raster codec crates.',
+    url: 'https://github.com/eikopixel',
+    tracker: 'https://github.com/eikopixel/eikopixel-png-ruby/issues',
+    note: 'Codec crate issues belong in the eikopixel organization; the Ruby PNG lens lives in eikopixel-png-ruby.',
+  },
+  {
+    org: 'eikomatrix',
+    scope: 'Two-dimensional matrix symbols: the Eikomatrix Matrix super-model, the QR format model (ISO/IEC 18004, ISO/IEC 23941) and its Ruby, Python and TypeScript bindings.',
+    url: 'https://github.com/eikomatrix',
+    tracker: 'https://github.com/eikomatrix/eikomatrix-qr-ruby/issues',
+    note: 'The eikobar organization carries linear bar codes; it is a future family with no repositories yet.',
+  },
+];
+
+const rubygemsDownloads = rubyGemsDownloadsTotal();
+const cratesDownloads = cratesDownloadsTotal();
+const cratesRecent = cratesRecentDownloadsTotal();
+const pypiReleases = pypiReleaseTotal();
+const npmPublished = npmPublishedCount();
+const stars = githubStarsTotal();
+const archivedStars = githubArchivedStarsTotal();
+const nonForkRepos = githubNonForkRepoTotal();
+const allRepos = githubRepoTotal();
+---
+
+<BaseLayout
+  title="Community and roadmap process — eikogram"
+  description={DESCRIPTION}
+  jsonLd={[
+    webPageLd({
+      path: '/community/',
+      name: 'Community and roadmap process',
+      description: DESCRIPTION,
+      type: 'WebPage',
+    }),
+    breadcrumbLd([{ name: 'Community', path: '/community/' }]),
+  ]}
+>
+  <div class="ia-container">
+    <header class="ia-head">
+      <p class="eyebrow">Community</p>
+      <h1>Community, issues and the roadmap process</h1>
+      <p class="ia-lede">
+        Where to file issues and pull requests across the eikogram-family
+        organizations, how architecture rulings are made, what contributors
+        can expect, how releases and the roadmap are updated, and a dated
+        snapshot of adoption metrics from public APIs.
+      </p>
+    </header>
+
+    <nav class="ia-subnav" aria-label="Community sections">
+      <a href="#orgs">Where to file</a>
+      <a href="#architecture">Architecture rulings</a>
+      <a href="#contributing">Contributing</a>
+      <a href="#releases">Release train</a>
+      <a href="#roadmap-process">Roadmap updates</a>
+      <a href="#adoption">Adoption snapshot</a>
+    </nav>
+
+    <section class="ia-section" id="orgs" aria-labelledby="orgs-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">Issue trackers</p>
+        <h2 id="orgs-heading">Where to file issues and pull requests</h2>
+        <p>
+          The project register is organized into four active GitHub
+          organizations — claricle, eikogram, eikopixel and eikomatrix — plus
+          the eikobar organization for the future linear bar-code family. File
+          a bug in the repository that owns the package; file a cross-package
+          or architecture issue in claricle/claricle. Security reports do not
+          go in a public issue — use the
+          <a class="ia-link" href="/trust/security/#disclosure">vulnerability disclosure channel</a>.
+        </p>
+      </header>
+      <div class="ia-grid ia-grid-2">
+        {ORGS.map((org) => (
+          <div class="ia-card">
+            <div class="ia-cap-head">
+              <h3><a class="ia-link" href={org.url} target="_blank" rel="noopener">{org.org}</a></h3>
+              <span class="ia-badge">organization</span>
+            </div>
+            <p>{org.scope}</p>
+            <p>{org.note}</p>
+            <p>
+              <a class="ia-link" href={org.tracker} target="_blank" rel="noopener">Issue tracker</a>
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="ia-section" id="architecture" aria-labelledby="architecture-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">Architecture</p>
+        <h2 id="architecture-heading">Architecture rulings and the RFC process</h2>
+        <p>
+          Architecture decisions are recorded as numbered issues in
+          claricle/claricle and cited by number from the READMEs and site
+          pages they govern. Two rulings underpin the whole stack: the
+          closed package-map ruling and the open 2027 roadmap umbrella.
+        </p>
+      </header>
+      <div class="ia-grid ia-grid-2">
+        <div class="ia-card">
+          <h3>
+            <a class="ia-link" href="https://github.com/claricle/claricle/issues/125" target="_blank" rel="noopener">claricle/claricle#125</a>
+            — the model-driven package map
+          </h3>
+          <p>
+            Closed ruling. Every format is a typed model; every conversion is
+            a projection through a format-neutral super-model — the Eikogram
+            Drawing Model (<code>eikogram</code>) for vector formats, the
+            Eikogram Pixel Model (<code>eikopixel</code>) for raster formats,
+            and the Eikomatrix Matrix Symbol Model (<code>eikomatrix</code>)
+            for QR. The roles are mutually exclusive and collectively
+            exhaustive: super-models own the projection traits and the
+            <code>LossReport</code>; format models own one format's typed
+            model and serializer; the hub composes them; bindings expose them
+            to other runtimes.
+          </p>
+        </div>
+        <div class="ia-card">
+          <h3>
+            <a class="ia-link" href="https://github.com/claricle/claricle/issues/202" target="_blank" rel="noopener">claricle/claricle#202</a>
+            — the SOTA 2027 roadmap
+          </h3>
+          <p>
+            Open umbrella for the 2027 workstreams: existing bidirectional
+            conversions first, raster codec parity, rendering fidelity, PDF
+            engine gaps, the MCP server, verifiable receipts, benchmarks,
+            legacy parity and retirement, bindings and WASM, and trust,
+            community and adoption. The
+            <a class="ia-link" href="/roadmap/">roadmap page</a> mirrors
+            these workstreams with their status labels.
+          </p>
+        </div>
+      </div>
+      <div class="ia-prose community-process">
+        <p>
+          A substantive change to the package map, the projection contract or
+          a public API starts as an issue in claricle/claricle that states
+          the problem, the proposed ruling, the alternatives considered and
+          the affected crates and gems. Once recorded, the ruling is cited by
+          number wherever the behaviour it governs is documented, so a reader
+          can trace a design decision from a README or a site page back to
+          the issue that made it.
+        </p>
+      </div>
+    </section>
+
+    <section class="ia-section" id="contributing" aria-labelledby="contributing-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">Contributing</p>
+        <h2 id="contributing-heading">Contributor expectations</h2>
+        <p>
+          The estate shares one contributor agreement and one development
+          guide across every Ribose organization, and each repository's
+          README adds the conventions specific to its language and suite.
+        </p>
+      </header>
+      <div class="ia-grid ia-grid-2">
+        <div class="ia-card">
+          <h3>Contributor License Agreement</h3>
+          <p>
+            Before a first pull request can be merged in any Ribose GitHub
+            organization, the contributor must be covered by the Ribose
+            Contributor License Agreement (CLA). One signature covers every
+            Ribose organization. Individual contributors sign at
+            <a class="ia-link" href="https://cla.ribose.com/icla" target="_blank" rel="noopener">cla.ribose.com/icla</a>;
+            the <code>cla/ribose</code> check on the pull request reports the
+            state, and a contributor can also comment
+            <code>@ribose-cla agree</code> on the pull request and complete
+            the one-click link the app replies with. Corporate coverage is
+            managed at
+            <a class="ia-link" href="https://cla.ribose.com/organizations" target="_blank" rel="noopener">cla.ribose.com/organizations</a>.
+            The signing flows and agreement text are in the
+            <a class="ia-link" href="https://github.com/riboseinc/cla/blob/main/docs/SIGNING.md" target="_blank" rel="noopener">Ribose CLA signing guide</a>;
+            where branch protection requires <code>cla/ribose</code>, an
+            unsigned pull request cannot merge.
+          </p>
+        </div>
+        <div class="ia-card">
+          <h3>Development conventions</h3>
+          <p>
+            The shared guidelines live in
+            <a class="ia-link" href="https://github.com/riboseinc/oss-guides" target="_blank" rel="noopener">riboseinc/oss-guides</a>,
+            adapted from the thoughtbot guides; a repository's own
+            contributor guide or README takes precedence for that repository.
+            Participation is governed by the Contributor Covenant Code of
+            Conduct in
+            <a class="ia-link" href="https://github.com/claricle/claricle/blob/main/CODE_OF_CONDUCT.md" target="_blank" rel="noopener">claricle/claricle/CODE_OF_CONDUCT.md</a>.
+          </p>
+        </div>
+        <div class="ia-card">
+          <h3>Tests and verification</h3>
+          <p>
+            Every behavioural change carries tests, and a pull request is
+            expected to keep the repository's full suite green: lint, type
+            check, tests and build. For this site, CI runs
+            <code>npm run lint</code>, <code>npm run check</code>,
+            <code>npm test</code>, <code>npm run build</code> and
+            <code>npm run check:conformance</code>.
+          </p>
+          <p>
+            Specs exercise real model instances rather than mocks or test
+            doubles: a double verifies that a method was called, not that the
+            behaviour is correct, and passes even when the real interface has
+            moved on.
+          </p>
+        </div>
+        <div class="ia-card">
+          <h3>Pull request hygiene</h3>
+          <ul class="ia-status-list">
+            <li>Keep the change scoped to the issue it addresses; unrequested refactors and deletions are not part of a review.</li>
+            <li>Stage files by explicit path rather than staging the whole tree; a pull request should contain only the files the change needs.</li>
+            <li>Do not delete source files you did not create; flag them to a maintainer instead.</li>
+            <li>State what changed, how it was verified and the issue or ruling it answers.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="ia-section" id="releases" aria-labelledby="releases-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">Releases</p>
+        <h2 id="releases-heading">Release train and cadence</h2>
+        <p>
+          There is no fixed calendar cadence: releases are dispatched by the
+          maintainer from each repository's release workflow when a batch of
+          changes is ready to publish. The current published versions are
+          listed on the
+          <a class="ia-link" href="/developers/quickstarts/">quickstarts page</a>.
+        </p>
+      </header>
+      <div class="ia-grid ia-grid-2">
+        <div class="ia-card">
+          <h3>Maintainer-dispatched, one at a time</h3>
+          <ul class="ia-status-list">
+            <li>Each release runs from the repository's <code>release.yml</code> workflow on owner <code>workflow_dispatch</code>; versions are bumped in the version file before dispatch.</li>
+            <li>A concurrency group allows one release in flight at a time, so duplicate dispatches queue instead of racing into a half-published gem.</li>
+            <li>An already-pushed gem version is treated as success, so re-dispatching is idempotent.</li>
+          </ul>
+        </div>
+        <div class="ia-card">
+          <h3>RubyGems with provenance</h3>
+          <ul class="ia-status-list">
+            <li>Ruby gems publish through RubyGems Trusted Publishing (OIDC): the workflow exchanges the Actions identity token for a short-lived push credential instead of a long-lived API key.</li>
+            <li>The <a class="ia-link" href="https://github.com/claricle/claricle/blob/main/.github/workflows/release.yml" target="_blank" rel="noopener">claricle release workflow</a> and the <a class="ia-link" href="https://github.com/eikogram/eikogram-svg-ruby/blob/main/.github/workflows/release.yml" target="_blank" rel="noopener">eikogram-svg release workflow</a> generate a <code>SHA256SUMS</code> manifest and a Sigstore SLSA provenance bundle and verify the attestation before publishing, so an unattested build never reaches RubyGems.</li>
+            <li>eikogram-svg publishes the source gem and ten precompiled platform gems from the same workflow, each carrying the native hub library.</li>
+          </ul>
+        </div>
+        <div class="ia-card">
+          <h3>crates.io and other registries</h3>
+          <p>
+            Rust crates publish on crates.io; Python bindings publish on
+            PyPI. Crate-release provenance and SBOM publication are still on
+            the
+            <a class="ia-link" href="/roadmap/#verifiable-receipts">verifiable receipts workstream</a>.
+            The <code>claricle-wasm</code> 0.1.0 npm package is built in the
+            claricle-rs workspace but its npm publication is pending the
+            owner's 2FA step.
+          </p>
+        </div>
+        <div class="ia-card">
+          <h3>After a release</h3>
+          <p>
+            The site's version references, conformance measurements and
+            roadmap status follow the published packages: a roadmap item
+            moves to Shipped only when the packages are published, and a
+            status change lands in a site pull request that links the
+            release or the ruling behind it.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="ia-section" id="roadmap-process" aria-labelledby="roadmap-process-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">Roadmap</p>
+        <h2 id="roadmap-process-heading">How the roadmap is updated</h2>
+        <p>
+          The
+          <a class="ia-link" href="/roadmap/">roadmap page</a> follows the
+          umbrella issue
+          <a class="ia-link" href="https://github.com/claricle/claricle/issues/202" target="_blank" rel="noopener">claricle/claricle#202</a>.
+          Each workstream carries one of three closed status labels —
+          Shipped, In progress or Planned — and two lists: what exists today
+          and what comes next. An item moves to Shipped only when the site
+          can state what is published; status changes are proposed on #202 or
+          in a site pull request that links the issue.
+        </p>
+      </header>
+      <div class="ia-card">
+        <h3>Owner-gated items still open</h3>
+        <ul class="ia-status-list">
+          <li>
+            Publish the retirement announcement
+            (<a class="ia-link" href="https://github.com/claricle/claricle/issues/184" target="_blank" rel="noopener">claricle/claricle#184</a>):
+            the draft text awaits owner review before posting.
+          </li>
+          <li>Publish <code>claricle-wasm</code> 0.1.0 on npm once the owner completes the 2FA publish step.</li>
+          <li>Submit the <code>claricle-mcp</code> server to the MCP registry (owner action; the server is built from the claricle-rs workspace and has no crates.io release).</li>
+          <li>Publish external case studies (owner action).</li>
+        </ul>
+        <p>
+          These are tracked in the
+          <a class="ia-link" href="/roadmap/#trust-community-adoption">trust, community and adoption workstream</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="ia-section" id="adoption" aria-labelledby="adoption-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">Adoption snapshot · {ADOPTION.snapshot_date}</p>
+        <h2 id="adoption-heading">Adoption snapshot</h2>
+        <p>
+          A dated, point-in-time snapshot of registry downloads, published
+          versions, npm publication status and GitHub stars for the
+          eikogram-family packages. Every figure is the value a public API
+          returned on {ADOPTION.snapshot_date} (capture window
+          {' '}{ADOPTION.capture_window_utc.from} to {ADOPTION.capture_window_utc.to} UTC);
+          nothing is estimated, modelled or adjusted. These metrics are a
+          point-in-time snapshot: downloads and stars change continuously,
+          and a later refresh replaces these values rather than adding to
+          them.
+        </p>
+      </header>
+
+      <div class="ia-cap-grid adoption-stats" aria-label="Adoption summary">
+        <div class="ia-cap">
+          <div class="ia-cap-head">
+            <h3>{formatCount(rubygemsDownloads)}</h3>
+            <span class="ia-badge">RubyGems</span>
+          </div>
+          <p>
+            cumulative downloads across {ADOPTION.rubygems.length} published
+            gems, from the RubyGems API.
+          </p>
+        </div>
+        <div class="ia-cap">
+          <div class="ia-cap-head">
+            <h3>{formatCount(cratesDownloads)}</h3>
+            <span class="ia-badge">crates.io</span>
+          </div>
+          <p>
+            cumulative downloads across {ADOPTION.crates.length} crates
+            ({formatCount(cratesRecent)} of them in the API's recent 90-day
+            window).
+          </p>
+        </div>
+        <div class="ia-cap">
+          <div class="ia-cap-head">
+            <h3>{formatCount(stars)}</h3>
+            <span class="ia-badge">GitHub stars</span>
+          </div>
+          <p>
+            across {nonForkRepos} non-fork repositories in
+            {' '}{ADOPTION.github.orgs.length} organizations ({allRepos} repositories
+            including forks); {formatCount(archivedStars)} of the stars are on
+            archived non-fork repositories.
+          </p>
+        </div>
+        <div class="ia-cap">
+          <div class="ia-cap-head">
+            <h3>{ADOPTION.pypi.length} / {npmPublished}</h3>
+            <span class="ia-badge">PyPI / npm</span>
+          </div>
+          <p>
+            PyPI projects ({pypiReleases} releases; PyPI publishes no download
+            counts) and published npm packages; <code>claricle-wasm</code> is
+            not yet on npm.
+          </p>
+        </div>
+      </div>
+
+      <div class="ia-grid ia-grid-2 adoption-method">
+        <div class="ia-card">
+          <h3>Methodology</h3>
+          <ol class="adoption-list">
+            {ADOPTION.methodology.map((line) => <li>{line}</li>)}
+          </ol>
+          <p>
+            Sources:{' '}
+            {ADOPTION.sources.map((source, index) => (
+              <>
+                {index > 0 ? ', ' : ''}
+                <a class="ia-link" href={source.url} target="_blank" rel="noopener">{source.label}</a>
+              </>
+            ))}
+            . The machine-readable snapshot is published at
+            {' '}<a class="ia-link" href="/adoption.json">/adoption.json</a>
+            {' '}(schema <code>{ADOPTION_SCHEMA}</code>).
+          </p>
+        </div>
+        <div class="ia-card">
+          <h3>Caveats</h3>
+          <ul class="ia-status-list">
+            {ADOPTION.caveats.map((line) => <li>{line}</li>)}
+          </ul>
+        </div>
+      </div>
+
+      <h3 id="adoption-rubygems">RubyGems</h3>
+      <div class="ia-table-wrap" role="region" aria-label="RubyGems adoption metrics" tabindex="0">
+        <table class="ia-table">
+          <caption class="sr-only">RubyGems latest versions, downloads and version rows at the snapshot date.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Gem</th>
+              <th scope="col">Latest version</th>
+              <th scope="col">Downloads</th>
+              <th scope="col">Latest-version downloads</th>
+              <th scope="col">Version rows</th>
+              <th scope="col">Source</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ADOPTION.rubygems.map((row) => (
+              <tr>
+                <th scope="row"><a class="ia-link" href={row.url} target="_blank" rel="noopener">{row.name}</a></th>
+                <td>{row.latest_version}</td>
+                <td>{formatCount(row.downloads)}</td>
+                <td>{formatCount(row.version_downloads)}</td>
+                <td>{row.versions}</td>
+                <td>
+                  <a class="ia-link" href={row.api} target="_blank" rel="noopener">API</a>
+                  {' · '}
+                  <a class="ia-link" href={row.versions_api} target="_blank" rel="noopener">versions</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="ia-note adoption-note">
+        RubyGems version rows count each platform build separately, so a gem
+        that ships platform packages (for example eikogram-svg) has more rows
+        than distinct version numbers. Downloads are cumulative; latest-version
+        downloads are the RubyGems figure for the current version only.
+      </p>
+
+      <h3 id="adoption-crates">crates.io</h3>
+      <div class="ia-table-wrap" role="region" aria-label="crates.io adoption metrics" tabindex="0">
+        <table class="ia-table">
+          <caption class="sr-only">crates.io latest versions, downloads and version counts at the snapshot date.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Crate</th>
+              <th scope="col">Latest version</th>
+              <th scope="col">Downloads</th>
+              <th scope="col">Recent (90 days)</th>
+              <th scope="col">Versions</th>
+              <th scope="col">Source</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ADOPTION.crates.map((row) => (
+              <tr>
+                <th scope="row"><a class="ia-link" href={row.url} target="_blank" rel="noopener">{row.name}</a></th>
+                <td>{row.latest_version}</td>
+                <td>{formatCount(row.downloads)}</td>
+                <td>{formatCount(row.recent_downloads)}</td>
+                <td>{row.versions}</td>
+                <td><a class="ia-link" href={row.api} target="_blank" rel="noopener">API</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="ia-note adoption-note">
+        Every crate in this snapshot was first published in December 2026, so
+        its cumulative downloads equal the API's recent-downloads figure.
+      </p>
+
+      <h3 id="adoption-pypi">PyPI</h3>
+      <div class="ia-table-wrap" role="region" aria-label="PyPI adoption metrics" tabindex="0">
+        <table class="ia-table">
+          <caption class="sr-only">PyPI latest versions and release counts at the snapshot date.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Project</th>
+              <th scope="col">Latest version</th>
+              <th scope="col">Releases</th>
+              <th scope="col">Downloads</th>
+              <th scope="col">Source</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ADOPTION.pypi.map((row) => (
+              <tr>
+                <th scope="row"><a class="ia-link" href={row.url} target="_blank" rel="noopener">{row.name}</a></th>
+                <td>{row.latest_version}</td>
+                <td>{row.releases}</td>
+                <td>{formatMetric(row.downloads)}</td>
+                <td><a class="ia-link" href={row.api} target="_blank" rel="noopener">API</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="ia-note adoption-note">
+        PyPI's public JSON API publishes no download counts; the table shows —,
+        not zero. The project count and release counts are the values the API
+        returns.
+      </p>
+
+      <h3 id="adoption-npm">npm</h3>
+      <div class="ia-table-wrap" role="region" aria-label="npm publication status" tabindex="0">
+        <table class="ia-table">
+          <caption class="sr-only">npm publication status at the snapshot date.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Package</th>
+              <th scope="col">Published</th>
+              <th scope="col">Latest version</th>
+              <th scope="col">Downloads</th>
+              <th scope="col">Source</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ADOPTION.npm.map((row) => (
+              <tr>
+                <th scope="row"><a class="ia-link" href={row.url} target="_blank" rel="noopener">{row.name}</a></th>
+                <td>{row.published ? 'Yes' : `No (HTTP ${row.http_status})`}</td>
+                <td>{row.latest_version ?? '—'}</td>
+                <td>{formatMetric(row.downloads)}</td>
+                <td><a class="ia-link" href={row.api} target="_blank" rel="noopener">registry</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {ADOPTION.npm.map((row) => (
+        <p class="ia-note adoption-note">{row.note}</p>
+      ))}
+
+      <h3 id="adoption-github">GitHub</h3>
+      <div class="ia-table-wrap" role="region" aria-label="GitHub organization stars and repository counts" tabindex="0">
+        <table class="ia-table">
+          <caption class="sr-only">GitHub repository counts and stars per organization at the snapshot date.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Organization</th>
+              <th scope="col">Repositories</th>
+              <th scope="col">Non-fork repos</th>
+              <th scope="col">Forks</th>
+              <th scope="col">Archived</th>
+              <th scope="col">Stars (non-fork)</th>
+              <th scope="col">Source</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ADOPTION.github.orgs.map((org) => (
+              <tr>
+                <th scope="row"><a class="ia-link" href={org.url} target="_blank" rel="noopener">{org.org}</a></th>
+                <td>{org.repos}</td>
+                <td>{org.non_fork_repos}</td>
+                <td>{org.forks}</td>
+                <td>{org.archived}</td>
+                <td>{org.stars}</td>
+                <td><a class="ia-link" href={org.api} target="_blank" rel="noopener">API</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="ia-note adoption-note">
+        {ADOPTION.github.method} Of the {formatCount(stars)} non-fork stars,
+        {' '}{formatCount(archivedStars)} are on archived non-fork repositories
+        (eikogram: {ADOPTION.github.orgs.find((org) => org.org === 'eikogram')?.archived_stars ?? 0}).
+        Non-archived repositories with at least one star:
+      </p>
+      <ul class="ia-status-list adoption-starred">
+        {ADOPTION.github.orgs.flatMap((org) =>
+          org.starred_repos.map((repo) => (
+            <li>
+              <a class="ia-link" href={repo.url} target="_blank" rel="noopener">{org.org}/{repo.name}</a>
+              {' '}— {repo.stars} {repo.stars === 1 ? 'star' : 'stars'}
+            </li>
+          )),
+        )}
+      </ul>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .community-process {
+    margin-top: 1.2rem;
+  }
+  .adoption-stats {
+    margin-bottom: 1.2rem;
+  }
+  .adoption-method {
+    margin-bottom: 1.4rem;
+  }
+  .adoption-list {
+    margin: 0;
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 0.45rem;
+    color: var(--color-ink-muted);
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+  .adoption-note {
+    margin: 0.6rem 0 1.4rem;
+  }
+  .adoption-starred {
+    margin-bottom: 1.5rem;
+  }
+  #adoption h3:not([id]) {
+    margin: 1.9rem 0 0.6rem;
+  }
+</style>

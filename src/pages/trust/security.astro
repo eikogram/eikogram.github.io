@@ -1,0 +1,558 @@
+---
+import BaseLayout from '../../components/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { webPageLd, breadcrumbLd } from '../../data/seo';
+
+const DESCRIPTION =
+  'Security and licence FAQ for the eikogram stack: the offline, in-process conversion model and its boundaries, published parser and decompression limits (including the Ruby hub and eikogram-pdf defaults), the SVG DOCTYPE and deterministic repair policy, Ed25519 receipts verified offline, the clean-room no-GPL licence table and the Ribose vulnerability disclosure channel.';
+
+const LICENSES = [
+  { pkg: 'claricle', ruby: '0.3.15 · BSD-2-Clause', crate: '0.4.12 · BSD-2-Clause' },
+  { pkg: 'claricle-ffi', ruby: '—', crate: '0.1.1 · BSD-2-Clause' },
+  { pkg: 'eikogram-svg', ruby: '0.14.12 · BSD-3-Clause', crate: '0.2.3 · BSD-2-Clause' },
+  { pkg: 'eikogram-emf', ruby: '0.2.7 · BSD-3-Clause', crate: '0.1.1 · BSD-2-Clause' },
+  { pkg: 'eikogram-cgm', ruby: '0.1.4 · BSD-3-Clause', crate: '0.1.2 · BSD-3-Clause' },
+  { pkg: 'eikogram-pdf', ruby: '0.8.19 · BSD-2-Clause', crate: '0.1.2 · BSD-3-Clause' },
+  { pkg: 'eikogram-ps', ruby: '0.2.9 · BSD-3-Clause', crate: '0.1.6 · BSD-2-Clause' },
+  { pkg: 'eikogram', ruby: '0.1.4 · BSD-3-Clause', crate: '0.1.7 · BSD-2-Clause' },
+  { pkg: 'eikopixel', ruby: '0.1.2 · BSD-3-Clause', crate: '0.2.0 · BSD-2-Clause' },
+  { pkg: 'eikopixel-png', ruby: '0.2.3 · BSD-3-Clause', crate: '0.2.2 · BSD-2-Clause' },
+  { pkg: 'eikomatrix / eikomatrix-qr', ruby: '0.1.2 · BSD-2-Clause', crate: '0.1.1 / 0.1.2 · BSD-2-Clause' },
+  { pkg: 'eight eikopixel-* codec crates', ruby: '—', crate: '0.1.0 · BSD-2-Clause' },
+];
+
+const PGP_KEY =
+  'https://www.ribose.com/openpgp/23D663C894A197250E9E8A4F0530FAAB6619692940B83980EEED19112E4FF254-DD3A84BC33C9B26CC3AFF27A4F6DE2E5555289DC5140278558B54E1C4424B939.asc';
+---
+
+<BaseLayout
+  title="Security and licence FAQ — eikogram"
+  description={DESCRIPTION}
+  jsonLd={[
+    webPageLd({
+      path: '/trust/security/',
+      name: 'Security and licence FAQ',
+      description: DESCRIPTION,
+      type: 'WebPage',
+    }),
+    breadcrumbLd([
+      { name: 'Trust', path: '/trust/' },
+      { name: 'Security and licence FAQ', path: '/trust/security/' },
+    ]),
+  ]}
+>
+  <div class="ia-container">
+    <Breadcrumbs items={[{ label: 'Trust', href: '/trust/' }, { label: 'Security and licence FAQ' }]} />
+
+    <header class="ia-head">
+      <p class="eyebrow">Trust · Security and licence FAQ</p>
+      <h1>Security and licence FAQ</h1>
+      <p class="ia-lede">
+        The questions a security, licence or procurement reviewer asks about
+        the eikogram stack, answered with the published bounds and links to
+        the code and policy behind each claim. Every answer names its
+        boundary rather than claiming more than the repositories state.
+      </p>
+    </header>
+
+    <nav class="ia-subnav" aria-label="Security and licence FAQ sections">
+      <a href="#model">Security model</a>
+      <a href="#bounds">Bounds and limits</a>
+      <a href="#svg">SVG input and repair</a>
+      <a href="#receipts">Receipts and signatures</a>
+      <a href="#licences">Licences</a>
+      <a href="#disclosure">Vulnerability disclosure</a>
+      <a href="#sources">Sources</a>
+      <a href="/trust/">Trust overview</a>
+    </nav>
+
+    <section class="ia-section" id="model" aria-labelledby="model-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">Security model</p>
+        <h2 id="model-heading">Local, in-process conversion with no interpreter</h2>
+        <p>
+          eikogram converts, inspects and validates drawings on the machine
+          that calls it. The Rust hub crate <code>claricle</code> takes
+          input bytes and returns output bytes plus a <code>LossReport</code>;
+          its direct dependency list at 0.4.12 contains only the
+          eikogram-family model crates, <code>serde</code> and
+          <code>serde_json</code> — no HTTP client, socket library or
+          process-spawning crate — and the hub library neither contacts a
+          network endpoint nor launches an external process. The Ruby hub
+          runs the same models in-process, the <code>claricle-mcp</code>
+          server speaks MCP over stdio only, and the svgpng renderer accepts
+          no filesystem, network or loader input.
+        </p>
+      </header>
+      <div class="ia-grid ia-grid-2">
+        <div class="ia-card">
+          <h3>Offline by default</h3>
+          <p>
+            Conversion, inspection, conformance and repair operate on the
+            bytes the caller supplies; nothing is uploaded to a service.
+            Conversion receipts verify offline, and the MCP server uses the
+            stdio transport instead of a listening socket.
+          </p>
+          <p>
+            <strong>Boundary:</strong> one library feature reaches the
+            network by design. The <code>eikogram-pdf</code> gem includes an
+            RFC 3161 timestamp client for PAdES B-T/LTA signatures that posts
+            a hash over HTTPS to a configurable Time Stamp Authority (TSA);
+            conversion, inspection and conformance do not call it.
+          </p>
+        </div>
+        <div class="ia-card">
+          <h3>No external interpreter</h3>
+          <p>
+            PostScript, EPS and PDF are parsed from their specifications into
+            typed models. Embedded PostScript is never executed, the stack
+            does not invoke Ghostscript or ImageMagick, and unsupported
+            operators are recorded in the <code>LossReport</code> or the
+            diagnostics report instead of being run.
+          </p>
+        </div>
+        <div class="ia-card">
+          <h3>Deterministic output</h3>
+          <p>
+            The same input bytes and options produce byte-identical output.
+            Nothing reads the clock unless the caller supplies
+            <code>--issued-at</code>, so conversion receipts are canonical
+            JSON that can be compared and verified byte for byte.
+          </p>
+          <p>
+            <strong>Boundary:</strong> SVG rasterisation byte identity
+            requires the same SVG bytes, font bytes and order, render
+            profile, and qualified renderer/dependency build.
+          </p>
+        </div>
+        <div class="ia-card">
+          <h3>Fuzz testing</h3>
+          <p>
+            Fuzz targets cover <code>emf-rs</code> record parsing, the
+            <code>eikogram-ps</code> parser, the claricle PostScript
+            transformer, the eikogram-svg conformance lens and
+            <code>eikopixel-png</code> chunk walking. Their hostile-input
+            contract is no panics, typed errors only and bounded memory.
+            Rejected input is reported as a typed error or diagnostic.
+          </p>
+          <p>
+            <strong>Boundary:</strong> fuzzing covers the named parsers, not
+            every code path; the resource limits are listed in the next
+            section, and a library is not a sandbox — run untrusted files in
+            a process you can cap and kill.
+          </p>
+        </div>
+      </div>
+      <p class="ia-note trust-security-note">
+        Release provenance covers the RubyGems releases of eikogram and
+        eikogram-svg: a <code>SHA256SUMS</code> manifest and a Sigstore SLSA
+        provenance bundle are verified before publish, so an unattested build
+        never reaches RubyGems. Crate-release provenance and SBOM publication
+        remain on the <a class="ia-link" href="/roadmap/#verifiable-receipts">verifiable receipts workstream</a>.
+      </p>
+    </section>
+
+    <section class="ia-section" id="bounds" aria-labelledby="bounds-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">Bounds and limits</p>
+        <h2 id="bounds-heading">Resource bounds on hostile input</h2>
+        <p>
+          There is no single universal memory cap in the stack: each parser,
+          lens and renderer carries its own published limits. The table lists
+          the bounds stated in the repositories and published configuration
+          at the versions this site documents; a path not listed should be
+          treated as unverified for untrusted input. The Ruby hub's limits
+          wrap the delegate gems' own defaults, and calling a delegate gem
+          directly applies the delegate's limits without the hub's overrides.
+        </p>
+      </header>
+      <div class="ia-table-wrap" role="region" aria-label="Published parser and renderer bounds" tabindex="0">
+        <table class="ia-table">
+          <caption class="sr-only">Published resource bounds for each parser, lens and renderer in the eikogram stack.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Path</th>
+              <th scope="col">Published bound</th>
+              <th scope="col">Behaviour at the bound</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Rust hub PNG lens (<code>claricle::png_conform</code>)</th>
+              <td>256 MiB input; 1,000,000 chunks; 64 Mi pixels; 10,000 diagnostics</td>
+              <td>Each bound raises a <code>policy</code> diagnostic; the lens never inflates IDAT data.</td>
+            </tr>
+            <tr>
+              <th scope="row">Rust hub EMF lens</th>
+              <td>Parses through <code>eikogram-emf</code> <code>ParseLimits::default()</code></td>
+              <td>A parse failure or exceeded parser budget is a diagnostics-v1 finding, never a panic or <code>Error::Decode</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row">Rust hub SVG lens</th>
+              <td>Secure-static profile; malformed XML, invalid UTF-8, a NUL byte or a non-<code>svg</code> root reject the input</td>
+              <td>Flags <code>script</code>, event handlers, animation, interaction and external references; malformed input answers <code>Error::Decode</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row">Ruby hub PDF inspect and conform</th>
+              <td>5-second deadline; 16 MiB per-stream decompression ceiling (<code>filter.max_decoded_bytes</code>, pinned by <code>claricle</code>)</td>
+              <td>Bound violation is reported as <code>pdf.decompression_bound_exceeded</code>; expiry as <code>pdf.timeout</code>. No total process memory bound: run PDF inspection on trusted input or in a process you can cap and kill.</td>
+            </tr>
+            <tr>
+              <th scope="row">Ruby hub PostScript conversion</th>
+              <td>5-second deadline</td>
+              <td>Deadline expiry fails the conversion; no external interpreter is involved.</td>
+            </tr>
+            <tr>
+              <th scope="row">Ruby hub PNG conform</th>
+              <td>64 MiB of decompressed bytes in total across watched ancillary chunks</td>
+              <td>The guard short-circuits before the delegate opens the file; reported as <code>png.decompression_bound_exceeded</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>eikogram-pdf</code> gem defaults (delegate)</th>
+              <td><code>parser.max_nesting_depth</code> 100; <code>filter.max_decoded_bytes</code> 64 MiB per FlateDecode stage and page <code>/Contents</code>; <code>content.max_form_depth</code> 32 — each configurable per <code>Document</code></td>
+              <td>The hub pins the decompression ceiling to 16 MiB on the documents it opens; direct callers of the gem get these defaults.</td>
+            </tr>
+            <tr>
+              <th scope="row">Rust hub SVG repair</th>
+              <td>16 MiB input limit (<code>REPAIR_MAX_BYTES</code>)</td>
+              <td>Input above the limit is rejected as <code>Error::Decode</code>; a non-SVG format answers <code>Error::NoRepair</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row">eikogram-svg renderer (svgpng)</th>
+              <td>16 MiB SVG; 64 font faces; 32 MiB per font; 128 MiB of fonts total; 32,768 pixels per output axis; 64,000,000 output pixels; 256 MiB output buffer</td>
+              <td>Allocation bounds, not a time budget. For a wall-clock deadline, render in a separate, killable process: the synchronous native call has no safe in-process cancellation.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="ia-note trust-security-note">
+        The Ruby hub's PDF path is the recorded exception to the
+        fuzzers’ “bounded memory” contract: it is time-bounded and
+        decompression-capped but has no total memory bound, so a crafted
+        file can still be expensive outside the decompression path. The
+        <code>eikogram-pdf</code> and <code>eikogram-svg</code> gems have
+        their own bounds and deadlines, listed above, independent of the
+        hub; the Rust hub's PNG and EMF lenses report limits as diagnostics
+        rather than aborting the report.
+      </p>
+    </section>
+
+    <section class="ia-section" id="svg" aria-labelledby="svg-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">SVG</p>
+        <h2 id="svg-heading">SVG input policy and deterministic repair</h2>
+        <p>
+          SVG is the format most often handed to the stack from authoring
+          tools and agents, so its input boundary and its repair rules are
+          stated explicitly.
+        </p>
+      </header>
+      <div class="ia-grid ia-grid-2">
+        <div class="ia-card">
+          <h3>DOCTYPE and external resources</h3>
+          <ul class="ia-status-list">
+            <li>A DOCTYPE with an internal <code>[...]</code> subset is rejected before XML parsing, including subsets whose entities are unused.</li>
+            <li>A plain DOCTYPE, as SVG editors write it, is accepted and its external DTD is never loaded.</li>
+            <li>Only same-document fragments and inline <code>data:</code> resources are allowed; relative or absolute paths, network URLs, other non-inline references and CSS <code>@import</code> are rejected.</li>
+            <li>There is no resource loader and no opt-in for external access.</li>
+          </ul>
+        </div>
+        <div class="ia-card">
+          <h3>Secure-static conformance lens</h3>
+          <p>
+            The Rust hub composes the SVG 2 secure-static profile
+            (<code>svg_2_secure_static</code>, alias
+            <code>svg-secure-static</code>) over the same requirement ids as
+            the Ruby lens. It flags <code>script</code> elements and script
+            event handlers (<code>svg2.secure_static.script</code>),
+            animation elements and CSS animation or transition
+            (<code>svg2.secure_static.animation</code>), <code>cursor</code>
+            and interaction handlers
+            (<code>svg2.secure_static.interaction</code>), and references to
+            another document, a local file, the network or a URN
+            (<code>svg2.secure_static.external_reference</code>).
+            Same-document fragments and self-contained <code>image/png</code>,
+            <code>image/jpeg</code> and <code>image/svg+xml</code> data URLs
+            pass.
+          </p>
+        </div>
+        <div class="ia-card">
+          <h3>Deterministic repair</h3>
+          <p>
+            <code>claricle repair</code> (CLI and Ruby),
+            <code>claricle::repair</code> (Rust), <code>claricle_repair</code>
+            (MCP) and <code>repair</code> (wasm) validate the file, apply only
+            deterministic safe remediations, re-validate, and write the output
+            only when no errors remain. The source file is never modified, and
+            the same input bytes and profile produce byte-identical output and
+            fix details.
+          </p>
+          <p>
+            The safe repairs are the XML well-formedness pre-pass — removing
+            characters forbidden by XML 1.0
+            (<code>svg.illegal_character_removed</code>), moving an XML
+            declaration back to the start
+            (<code>svg.xml_declaration_position</code>), and adding a missing
+            root SVG namespace declaration
+            (<code>svg.namespace_declaration_added</code>) — plus local,
+            deterministic profile remediations such as viewBox generation and
+            malformation repair (<code>viewbox_generation</code>),
+            namespace-attribute stripping (<code>lucid_namespace_fix</code>),
+            style promotion, configured disallowed-attribute removal and
+            external CSS reference removal (<code>remove_external_css</code>).
+            Colours, fonts, embedded resources, invalid ID references and
+            foreign-namespace element removal are never changed, and every
+            removed attribute or content is listed in the applied fix details.
+          </p>
+        </div>
+        <div class="ia-card">
+          <h3>Repair boundaries</h3>
+          <ul class="ia-status-list">
+            <li>Formats other than SVG have no deterministic repair: <code>Claricle::UnsupportedFormat</code> is raised and the CLI exits 3.</li>
+            <li>A no-op leaves the bytes untouched; when a remediation applies the document is re-serialized XML, so lexical formatting (for example <code>&lt;rect/&gt;</code> versus <code>&lt;rect&gt;&lt;/rect&gt;</code>) may change.</li>
+            <li>A repair receipt uses the <code>claricle.receipt</code> v1 schema with <code>svg</code> as both source and target, <code>lossless</code> as the verdict and an empty loss list; the same options and Ed25519 signing rules as a conversion receipt apply.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="ia-section" id="receipts" aria-labelledby="receipts-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">Verifiable receipts</p>
+        <h2 id="receipts-heading">Receipts and Ed25519 signatures</h2>
+        <p>
+          A conversion or repair can leave a deterministic
+          <code>claricle.receipt</code> v1 JSON record that an auditor can
+          check offline without trusting the machine that produced the output.
+        </p>
+      </header>
+      <div class="ia-grid ia-grid-2">
+        <div class="ia-card">
+          <h3>What the receipt records</h3>
+          <ul class="ia-status-list">
+            <li>Schema <code>claricle.receipt</code> version 1, the tool name and version.</li>
+            <li>Source and target format, SHA-256 digest and byte size; the source basename when given.</li>
+            <li>Lossiness verdict and the complete loss entries, each with <code>code</code> and optional <code>detail</code>.</li>
+            <li>Optional <code>issued_at</code>, supplied by the caller as ISO 8601 with a UTC offset; a bare local timestamp is refused. Nothing reads the clock otherwise.</li>
+            <li>Optional <code>signature</code> (<code>alg: ed25519</code>) over the canonical unsigned bytes.</li>
+          </ul>
+        </div>
+        <div class="ia-card">
+          <h3>Canonical and deterministic</h3>
+          <p>
+            The receipt is canonical JSON: keys in a fixed schema order,
+            UTF-8, and no floating-point values. The same input and options
+            produce byte-identical receipts, and signing is deterministic —
+            the same key and receipt produce the same signature bytes.
+          </p>
+        </div>
+        <div class="ia-card">
+          <h3>Signing and verification</h3>
+          <p>
+            Receipts are signed with Ed25519 using the OpenSSL that ships
+            with Ruby — no extra gem dependency is added, and unsigned
+            receipts never load OpenSSL. <code>verify-receipt</code> checks
+            the schema and version, recomputes the output's SHA-256 digest
+            and byte size, confirms that the output bytes detect as the target
+            format, and verifies the signature against the supplied key. The
+            check runs offline: exit <code>0</code> is valid, <code>1</code>
+            any mismatch (including malformed receipt JSON), and
+            <code>2</code> a bad invocation. A signed receipt without a
+            verification key, or a key against an unsigned receipt, fails.
+          </p>
+        </div>
+        <div class="ia-card">
+          <h3>Auditability boundary</h3>
+          <p>
+            A receipt records bytes, lossiness and losses; it does not issue a
+            conformance verdict and does not validate the surrounding
+            document. It is written only after the operation succeeds: a
+            failing conversion, or a repair with remaining errors, leaves
+            neither output nor receipt behind.
+          </p>
+        </div>
+      </div>
+      <div class="ia-actions trust-security-actions">
+        <a class="ia-btn ia-btn-primary" href="/guide/conversion-receipts/">Receipts guide</a>
+        <a class="ia-btn ia-btn-secondary" href="/trust/#verifiable-receipts">Trust: verifiable receipts</a>
+        <a class="ia-btn ia-btn-secondary" href="/developers/cli/">CLI quickstart</a>
+      </div>
+    </section>
+
+    <section class="ia-section" id="licences" aria-labelledby="licences-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">Licences</p>
+        <h2 id="licences-heading">Permissive, clean-room, no GPL</h2>
+        <p>
+          Every published gem and crate in the stack is permissively licensed
+          — BSD-2-Clause or BSD-3-Clause — and the parsers, lenses and
+          transformers are clean-room implementations written from the format
+          specifications. The stack contains no GPL or AGPL component, no
+          Ghostscript and no ImageMagick, and it never executes embedded
+          PostScript.
+        </p>
+      </header>
+      <div class="ia-table-wrap" role="region" aria-label="Licence summary for published packages" tabindex="0">
+        <table class="ia-table">
+          <caption class="sr-only">Licence summary for the published claricle and eikogram packages, by registry.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Package</th>
+              <th scope="col">RubyGems</th>
+              <th scope="col">crates.io</th>
+            </tr>
+          </thead>
+          <tbody>
+            {LICENSES.map((row) => (
+              <tr>
+                <th scope="row"><code>{row.pkg}</code></th>
+                <td>{row.ruby}</td>
+                <td>{row.crate}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="ia-grid ia-grid-2 trust-security-licence-cards">
+        <div class="ia-card">
+          <h3>Codec dependencies are permissive too</h3>
+          <p>
+            The eight <code>eikopixel-*</code> codec crates 0.1.0 declare
+            permissive direct dependencies only: MIT, Apache-2.0,
+            BSD-3-Clause, Zlib and the Independent JPEG Group (IJG) licence
+            for the JPEG encoder. The JPEG XL encoder choice is itself a
+            licence decision: <code>jxl-encoder</code> 0.4.1 declares
+            <code>AGPL-3.0-only OR LicenseRef-Imazen-Commercial</code> and was
+            rejected in favour of <code>jixel</code> 0.6.1
+            (<code>BSD-3-Clause OR Apache-2.0</code>), alongside
+            <code>jxl-oxide</code> for decoding.
+          </p>
+        </div>
+        <div class="ia-card">
+          <h3>The C zlib boundary: libz-sys</h3>
+          <p>
+            <code>eikogram-emf</code> 0.1.1 and
+            <code>eikopixel-png</code> 0.2.2 depend on
+            <code>libz-sys</code> 1.1 for a vendored static build of stock
+            zlib, because byte parity with the Ruby ground truth requires the
+            reference deflate/inflate implementation. <code>libz-sys</code>
+            declares MIT OR Apache-2.0 and bundles zlib, which is not
+            copyleft. The eikogram crate's <code>raster</code> feature pulls
+            in <code>eikopixel-png</code>, so a source build of those crates
+            compiles zlib with a C compiler; building
+            <code>claricle-wasm</code> therefore needs a wasm32-capable C
+            compiler. Consumers of the published Ruby platform gems compile
+            nothing.
+          </p>
+        </div>
+      </div>
+      <p class="ia-note trust-security-note">
+        The summary above matches the package table on the
+        <a class="ia-link" href="/guide/clean-room-no-gpl/">clean-room, no-GPL conversion guide</a>,
+        which lists every package version and the direct codec dependencies
+        of the eight raster codec crates. The licences were read from the
+        registries and the published crate manifests; re-read
+        <code>Cargo.lock</code> and each crate's metadata for the exact
+        resolved dependency set of your own build, because a transitive
+        dependency can change between releases. Site content is licensed
+        <a class="ia-link" href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener" target="_blank">CC BY 4.0</a>.
+      </p>
+    </section>
+
+    <section class="ia-section" id="disclosure" aria-labelledby="disclosure-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">Disclosure</p>
+        <h2 id="disclosure-heading">Reporting a vulnerability</h2>
+        <p>
+          The published disclosure channel for the Ribose organizations,
+          including eikogram and claricle, is Ribose's RFC 9116
+          <code>security.txt</code>. Use it unless a repository publishes its
+          own <code>SECURITY.md</code>, in which case that file takes
+          precedence for that repository.
+        </p>
+      </header>
+      <div class="ia-grid ia-grid-2">
+        <div class="ia-card">
+          <h3>Contact</h3>
+          <ul class="ia-status-list">
+            <li>Email <a class="ia-link" href="mailto:security.reports@ribose.com">security.reports@ribose.com</a>.</li>
+            <li>
+              <a class="ia-link" href="https://www.ribose.com/.well-known/security.txt" target="_blank" rel="noopener">https://www.ribose.com/.well-known/security.txt</a>
+              is the canonical RFC 9116 file (expires 2027-12-31T00:00:00Z; preferred language English).
+            </li>
+            <li>
+              <a class="ia-link" href="https://www.ribose.com/security" target="_blank" rel="noopener">https://www.ribose.com/security</a>
+              is the human-readable policy.
+            </li>
+            <li>
+              OpenPGP-encrypted reports are welcome and preferred: use the
+              published <a class="ia-link" href={PGP_KEY} target="_blank" rel="noopener">Ribose security OpenPGP key</a>.
+            </li>
+          </ul>
+        </div>
+        <div class="ia-card">
+          <h3>What a useful report contains</h3>
+          <ul class="ia-status-list">
+            <li>The repository and package affected, with the version and platform.</li>
+            <li>A minimal proof of concept or reproduction, and the impact as you understand it.</li>
+            <li>Whether the issue is already publicly known, and how to credit you if you want credit.</li>
+            <li>No live third-party data, credentials or secrets in the report itself.</li>
+          </ul>
+        </div>
+        <div class="ia-card">
+          <h3>What happens next</h3>
+          <p>
+            The Ribose security page describes a coordinated disclosure
+            programme: it asks reporters to allow time to investigate and
+            patch before publishing details, says verification and testing
+            can take from several hours to several days, and states that
+            every report gets a response. Ribose operates as a CVE Numbering
+            Authority (CNA) and publishes advisories with CVE records.
+          </p>
+        </div>
+        <div class="ia-card">
+          <h3>Scope boundary</h3>
+          <p>
+            The bug-bounty scope shown on the Ribose security page is stated
+            for Ribose services (<code>*.ribose.com</code>). A report about
+            an eikogram-family open-source repository uses the same contact
+            channel and coordinated disclosure, but reward eligibility is
+            governed by that published scope, not by this page. Do not use
+            automated scanners, denial-of-service or capacity testing against
+            any service.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="ia-section" id="sources" aria-labelledby="sources-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">Verification</p>
+        <h2 id="sources-heading">Where these answers come from</h2>
+      </header>
+      <ul class="ia-status-list">
+        <li><a class="ia-link" href="https://github.com/claricle/claricle" target="_blank" rel="noopener">claricle</a> — the Ruby hub README, CHANGELOG and handler source (PDF deadline and decompression bound, PNG guard, receipts, repair, exit codes).</li>
+        <li><a class="ia-link" href="https://github.com/claricle/claricle-rs" target="_blank" rel="noopener">claricle-rs</a> — the Rust hub README (conformance lens limits, SVG repair, stdio MCP server, wasm build).</li>
+        <li><a class="ia-link" href="https://github.com/eikogram/eikogram-svg-ruby" target="_blank" rel="noopener">eikogram-svg-ruby</a> — the SVG input policy, DOCTYPE rule and renderer allocation bounds.</li>
+        <li><a class="ia-link" href="https://github.com/eikogram/eikogram-pdf-ruby" target="_blank" rel="noopener">eikogram-pdf-ruby</a> — the delegate configuration defaults and the RFC 3161 timestamp client.</li>
+        <li><a class="ia-link" href="https://crates.io/api/v1/crates/claricle/0.4.12/dependencies" target="_blank" rel="noopener">claricle 0.4.12 dependency metadata</a> — the Rust hub's direct dependencies on crates.io.</li>
+        <li><a class="ia-link" href="/guide/clean-room-no-gpl/">Clean-room, no-GPL conversion guide</a> — per-package licences and codec dependency licences.</li>
+        <li><a class="ia-link" href="/guide/conversion-receipts/">Conversion receipts guide</a> — receipt schema, signing and verification.</li>
+        <li><a class="ia-link" href="/trust/">Trust and evidence</a> — conformance measurements, provenance and verifiable receipts.</li>
+        <li><a class="ia-link" href="https://www.ribose.com/.well-known/security.txt" target="_blank" rel="noopener">Ribose security.txt</a> and <a class="ia-link" href="https://www.ribose.com/security" target="_blank" rel="noopener">security policy</a> — the disclosure channel, contact and coordinated disclosure terms.</li>
+      </ul>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .trust-security-note {
+    margin-top: 0.9rem;
+  }
+  .trust-security-actions {
+    margin-top: 1.2rem;
+  }
+  .trust-security-licence-cards {
+    margin-top: 1rem;
+  }
+</style>

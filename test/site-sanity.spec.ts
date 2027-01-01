@@ -100,7 +100,7 @@ describe('site sanity', () => {
       // The refreshed information architecture: the home page entry points
       // and the new top-level pages build.
       const home = readFileSync(join(outDir, 'index.html'), 'utf8');
-      for (const href of ['/formats/', '/solutions/', '/developers/', '/trust/', '/compare/', '/roadmap/']) {
+      for (const href of ['/formats/', '/solutions/', '/developers/', '/trust/', '/compare/', '/roadmap/', '/community/']) {
         expect(home, `home links ${href}`).toContain(`href="${href}"`);
       }
       for (const route of [
@@ -138,11 +138,39 @@ describe('site sanity', () => {
         'guide/clean-room-no-gpl/index.html',
         'guide/metanorma-figure-pipeline/index.html',
         'trust/index.html',
+        'trust/security/index.html',
+        'community/index.html',
         'compare/index.html',
         'roadmap/index.html',
       ]) {
         expect(existsSync(join(outDir, route)), `missing built page ${route}`).toBe(true);
       }
+
+      const trustPage = readFileSync(join(outDir, 'trust/index.html'), 'utf8');
+      expect(trustPage).toContain('href="/trust/security/"');
+      // The adoption snapshot is published as a machine-readable JSON document
+      // beside the pages, byte-for-data with the committed file.
+      const adoptionPath = join(outDir, 'adoption.json');
+      expect(existsSync(adoptionPath), 'missing built adoption.json').toBe(true);
+      const builtAdoption = JSON.parse(readFileSync(adoptionPath, 'utf8'));
+      const sourceAdoption = JSON.parse(
+        readFileSync(new URL('../src/data/adoption.json', import.meta.url), 'utf8')
+      );
+      expect(builtAdoption).toEqual(sourceAdoption);
+      expect(builtAdoption.schema).toBe('eikogram-adoption-snapshot/1');
+      expect(builtAdoption.snapshot_date).toBe('2027-01-01');
+      const communityPage = readFileSync(join(outDir, 'community/index.html'), 'utf8');
+      expect(communityPage).toContain('id="adoption"');
+      expect(communityPage).toContain('href="/adoption.json"');
+      expect(communityPage).toContain('Adoption snapshot');
+      const securityPage = readFileSync(join(outDir, 'trust/security/index.html'), 'utf8');
+      expect(securityPage).toContain('Security and licence FAQ');
+      expect(securityPage).toContain('href="/guide/clean-room-no-gpl/"');
+      expect(securityPage).toContain('security.reports@ribose.com');
+      // The sitemap covers both new pages.
+      const sitemap = readFileSync(join(outDir, 'sitemap-0.xml'), 'utf8');
+      expect(sitemap).toContain('https://www.eikogram.org/community/');
+      expect(sitemap).toContain('https://www.eikogram.org/trust/security/');
 
       // The conformance status matrix is published as a machine-readable
       // JSON document beside the pages, byte-for-data with the committed file.
@@ -163,7 +191,6 @@ describe('site sanity', () => {
       const measurementsPage = readFileSync(join(outDir, 'measurements/index.html'), 'utf8');
       expect(measurementsPage).toContain('id="conformance-matrix"');
       expect(measurementsPage).toContain('href="/conformance-matrix.json"');
-      const trustPage = readFileSync(join(outDir, 'trust/index.html'), 'utf8');
       expect(trustPage).toContain('href="/conformance-matrix.json"');
       expect(trustPage).toContain('href="/measurements/#conformance-matrix"');
     } finally {

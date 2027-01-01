@@ -1,0 +1,477 @@
+{
+  "schema": "eikogram-adoption-snapshot/1",
+  "snapshot_date": "2027-01-01",
+  "snapshot_utc": "2027-01-01T05:04:05Z",
+  "capture_window_utc": {
+    "from": "2027-01-01T05:03:52Z",
+    "to": "2027-01-01T05:04:05Z"
+  },
+  "summary": "A dated, point-in-time snapshot of registry downloads, published versions, npm publication status and GitHub stars for the eikogram, eikopixel, eikomatrix and claricle packages. Every figure is the value a public API returned during the capture window; nothing is estimated.",
+  "methodology": [
+    "Each figure was read from the named public API during the capture window on 2027-01-01 (05:03:52Z to 05:04:05Z). No figure is estimated, modelled or adjusted.",
+    "RubyGems: GET https://rubygems.org/api/v1/gems/<gem>.json supplies the latest version, cumulative downloads and latest-version downloads; GET https://rubygems.org/api/v1/versions/<gem>.json supplies the version row count. A version row is per platform build, so gems that ship platform packages have more rows than distinct version numbers.",
+    "crates.io: GET https://crates.io/api/v1/crates/<crate> supplies cumulative downloads, the API's recent-downloads figure (the last 90 days), the latest version and the version count.",
+    "PyPI: GET https://pypi.org/pypi/<project>/json supplies the latest version and the release count. The public PyPI JSON API publishes no download counts, so downloads is recorded as null rather than replaced with a third-party estimate.",
+    "npm: GET https://registry.npmjs.org/claricle-wasm returned HTTP 404 during the capture window. claricle-wasm 0.1.0 is built in the claricle-rs workspace; its npm publication is pending the owner's 2FA step.",
+    "GitHub: the unauthenticated REST endpoint GET https://api.github.com/orgs/<org>/repos?per_page=100&type=public supplies stars and repository counts for the four eikogram-family organizations. Stars and non-fork repository counts exclude forks; archived repositories stay in the counts, and archived_stars records how many stars sit on archived non-fork repositories.",
+    "The snapshot is a point in time. Registry downloads and GitHub stars change continuously, and a later refresh replaces these values rather than adding to them; read the source links for current figures."
+  ],
+  "sources": [
+    {
+      "id": "rubygems",
+      "label": "RubyGems API",
+      "url": "https://rubygems.org/api/v1/gems/"
+    },
+    {
+      "id": "crates",
+      "label": "crates.io API",
+      "url": "https://crates.io/api/v1/crates/"
+    },
+    {
+      "id": "pypi",
+      "label": "PyPI JSON API",
+      "url": "https://pypi.org/pypi/"
+    },
+    {
+      "id": "npm",
+      "label": "npm registry",
+      "url": "https://registry.npmjs.org/"
+    },
+    {
+      "id": "github",
+      "label": "GitHub REST API",
+      "url": "https://api.github.com/orgs/"
+    }
+  ],
+  "rubygems": [
+    {
+      "name": "claricle",
+      "url": "https://rubygems.org/gems/claricle",
+      "api": "https://rubygems.org/api/v1/gems/claricle.json",
+      "versions_api": "https://rubygems.org/api/v1/versions/claricle.json",
+      "latest_version": "0.3.15",
+      "downloads": 4218,
+      "version_downloads": 118,
+      "versions": 20,
+      "latest_version_created_at": "2027-01-01T04:03:38.723Z"
+    },
+    {
+      "name": "eikogram-svg",
+      "url": "https://rubygems.org/gems/eikogram-svg",
+      "api": "https://rubygems.org/api/v1/gems/eikogram-svg.json",
+      "versions_api": "https://rubygems.org/api/v1/versions/eikogram-svg.json",
+      "latest_version": "0.14.12",
+      "downloads": 11453,
+      "version_downloads": 125,
+      "versions": 99,
+      "latest_version_created_at": "2027-01-01T03:20:30.327Z"
+    },
+    {
+      "name": "eikogram-pdf",
+      "url": "https://rubygems.org/gems/eikogram-pdf",
+      "api": "https://rubygems.org/api/v1/gems/eikogram-pdf.json",
+      "versions_api": "https://rubygems.org/api/v1/versions/eikogram-pdf.json",
+      "latest_version": "0.8.19",
+      "downloads": 6256,
+      "version_downloads": 672,
+      "versions": 7,
+      "latest_version_created_at": "2026-12-31T16:57:49.668Z"
+    },
+    {
+      "name": "eikogram-ps",
+      "url": "https://rubygems.org/gems/eikogram-ps",
+      "api": "https://rubygems.org/api/v1/gems/eikogram-ps.json",
+      "versions_api": "https://rubygems.org/api/v1/versions/eikogram-ps.json",
+      "latest_version": "0.2.9",
+      "downloads": 1652,
+      "version_downloads": 880,
+      "versions": 3,
+      "latest_version_created_at": "2026-12-31T07:12:05.842Z"
+    },
+    {
+      "name": "eikogram-cgm",
+      "url": "https://rubygems.org/gems/eikogram-cgm",
+      "api": "https://rubygems.org/api/v1/gems/eikogram-cgm.json",
+      "versions_api": "https://rubygems.org/api/v1/versions/eikogram-cgm.json",
+      "latest_version": "0.1.4",
+      "downloads": 3126,
+      "version_downloads": 1265,
+      "versions": 5,
+      "latest_version_created_at": "2026-12-30T11:26:26.876Z"
+    },
+    {
+      "name": "eikogram-emf",
+      "url": "https://rubygems.org/gems/eikogram-emf",
+      "api": "https://rubygems.org/api/v1/gems/eikogram-emf.json",
+      "versions_api": "https://rubygems.org/api/v1/versions/eikogram-emf.json",
+      "latest_version": "0.2.7",
+      "downloads": 9012,
+      "version_downloads": 258,
+      "versions": 49,
+      "latest_version_created_at": "2026-12-30T21:42:45.557Z"
+    },
+    {
+      "name": "eikopixel-png",
+      "url": "https://rubygems.org/gems/eikopixel-png",
+      "api": "https://rubygems.org/api/v1/gems/eikopixel-png.json",
+      "versions_api": "https://rubygems.org/api/v1/versions/eikopixel-png.json",
+      "latest_version": "0.2.3",
+      "downloads": 2278,
+      "version_downloads": 1258,
+      "versions": 4,
+      "latest_version_created_at": "2026-12-25T18:23:29.897Z"
+    },
+    {
+      "name": "eikomatrix-qr",
+      "url": "https://rubygems.org/gems/eikomatrix-qr",
+      "api": "https://rubygems.org/api/v1/gems/eikomatrix-qr.json",
+      "versions_api": "https://rubygems.org/api/v1/versions/eikomatrix-qr.json",
+      "latest_version": "0.1.10",
+      "downloads": 10267,
+      "version_downloads": 186,
+      "versions": 78,
+      "latest_version_created_at": "2026-12-29T15:34:19.402Z"
+    }
+  ],
+  "crates": [
+    {
+      "name": "claricle",
+      "url": "https://crates.io/crates/claricle",
+      "api": "https://crates.io/api/v1/crates/claricle",
+      "latest_version": "0.4.13",
+      "downloads": 248,
+      "recent_downloads": 248,
+      "versions": 17,
+      "latest_version_created_at": "2027-01-01T05:00:10.36958Z"
+    },
+    {
+      "name": "eikogram",
+      "url": "https://crates.io/crates/eikogram",
+      "api": "https://crates.io/api/v1/crates/eikogram",
+      "latest_version": "0.1.7",
+      "downloads": 10365,
+      "recent_downloads": 10365,
+      "versions": 8,
+      "latest_version_created_at": "2026-12-31T21:46:41.24406Z"
+    },
+    {
+      "name": "eikogram-pdf",
+      "url": "https://crates.io/crates/eikogram-pdf",
+      "api": "https://crates.io/api/v1/crates/eikogram-pdf",
+      "latest_version": "0.1.2",
+      "downloads": 2143,
+      "recent_downloads": 2143,
+      "versions": 3,
+      "latest_version_created_at": "2026-12-30T08:41:13.711688Z"
+    },
+    {
+      "name": "eikogram-ps",
+      "url": "https://crates.io/crates/eikogram-ps",
+      "api": "https://crates.io/api/v1/crates/eikogram-ps",
+      "latest_version": "0.1.6",
+      "downloads": 357,
+      "recent_downloads": 357,
+      "versions": 3,
+      "latest_version_created_at": "2026-12-31T19:12:27.132658Z"
+    },
+    {
+      "name": "eikogram-cgm",
+      "url": "https://crates.io/crates/eikogram-cgm",
+      "api": "https://crates.io/api/v1/crates/eikogram-cgm",
+      "latest_version": "0.1.2",
+      "downloads": 1163,
+      "recent_downloads": 1163,
+      "versions": 3,
+      "latest_version_created_at": "2026-12-30T08:37:25.521792Z"
+    },
+    {
+      "name": "eikogram-emf",
+      "url": "https://crates.io/crates/eikogram-emf",
+      "api": "https://crates.io/api/v1/crates/eikogram-emf",
+      "latest_version": "0.1.1",
+      "downloads": 1204,
+      "recent_downloads": 1204,
+      "versions": 2,
+      "latest_version_created_at": "2026-12-31T19:09:48.17982Z"
+    },
+    {
+      "name": "eikogram-svg",
+      "url": "https://crates.io/crates/eikogram-svg",
+      "api": "https://crates.io/api/v1/crates/eikogram-svg",
+      "latest_version": "0.2.3",
+      "downloads": 660,
+      "recent_downloads": 660,
+      "versions": 4,
+      "latest_version_created_at": "2026-12-31T23:15:09.82542Z"
+    },
+    {
+      "name": "eikopixel",
+      "url": "https://crates.io/crates/eikopixel",
+      "api": "https://crates.io/api/v1/crates/eikopixel",
+      "latest_version": "0.2.0",
+      "downloads": 2495,
+      "recent_downloads": 2495,
+      "versions": 3,
+      "latest_version_created_at": "2026-12-31T19:41:45.393292Z"
+    },
+    {
+      "name": "eikopixel-png",
+      "url": "https://crates.io/crates/eikopixel-png",
+      "api": "https://crates.io/api/v1/crates/eikopixel-png",
+      "latest_version": "0.2.2",
+      "downloads": 1341,
+      "recent_downloads": 1341,
+      "versions": 4,
+      "latest_version_created_at": "2026-12-31T14:35:36.198211Z"
+    },
+    {
+      "name": "eikopixel-jpeg",
+      "url": "https://crates.io/crates/eikopixel-jpeg",
+      "api": "https://crates.io/api/v1/crates/eikopixel-jpeg",
+      "latest_version": "0.1.0",
+      "downloads": 75,
+      "recent_downloads": 75,
+      "versions": 1,
+      "latest_version_created_at": "2026-12-31T20:11:33.74779Z"
+    },
+    {
+      "name": "eikopixel-webp",
+      "url": "https://crates.io/crates/eikopixel-webp",
+      "api": "https://crates.io/api/v1/crates/eikopixel-webp",
+      "latest_version": "0.1.0",
+      "downloads": 75,
+      "recent_downloads": 75,
+      "versions": 1,
+      "latest_version_created_at": "2026-12-31T19:55:48.233874Z"
+    },
+    {
+      "name": "eikopixel-tiff",
+      "url": "https://crates.io/crates/eikopixel-tiff",
+      "api": "https://crates.io/api/v1/crates/eikopixel-tiff",
+      "latest_version": "0.1.0",
+      "downloads": 76,
+      "recent_downloads": 76,
+      "versions": 1,
+      "latest_version_created_at": "2026-12-31T20:03:06.275255Z"
+    },
+    {
+      "name": "eikopixel-gif",
+      "url": "https://crates.io/crates/eikopixel-gif",
+      "api": "https://crates.io/api/v1/crates/eikopixel-gif",
+      "latest_version": "0.1.0",
+      "downloads": 75,
+      "recent_downloads": 75,
+      "versions": 1,
+      "latest_version_created_at": "2026-12-31T20:05:56.116858Z"
+    },
+    {
+      "name": "eikopixel-bmp",
+      "url": "https://crates.io/crates/eikopixel-bmp",
+      "api": "https://crates.io/api/v1/crates/eikopixel-bmp",
+      "latest_version": "0.1.0",
+      "downloads": 76,
+      "recent_downloads": 76,
+      "versions": 1,
+      "latest_version_created_at": "2026-12-31T20:07:46.410039Z"
+    },
+    {
+      "name": "eikopixel-avif",
+      "url": "https://crates.io/crates/eikopixel-avif",
+      "api": "https://crates.io/api/v1/crates/eikopixel-avif",
+      "latest_version": "0.1.0",
+      "downloads": 64,
+      "recent_downloads": 64,
+      "versions": 1,
+      "latest_version_created_at": "2026-12-31T20:43:11.95173Z"
+    },
+    {
+      "name": "eikopixel-jxl",
+      "url": "https://crates.io/crates/eikopixel-jxl",
+      "api": "https://crates.io/api/v1/crates/eikopixel-jxl",
+      "latest_version": "0.1.0",
+      "downloads": 64,
+      "recent_downloads": 64,
+      "versions": 1,
+      "latest_version_created_at": "2026-12-31T20:47:46.170004Z"
+    },
+    {
+      "name": "eikopixel-heic",
+      "url": "https://crates.io/crates/eikopixel-heic",
+      "api": "https://crates.io/api/v1/crates/eikopixel-heic",
+      "latest_version": "0.1.0",
+      "downloads": 64,
+      "recent_downloads": 64,
+      "versions": 1,
+      "latest_version_created_at": "2026-12-31T20:49:19.909491Z"
+    }
+  ],
+  "pypi": [
+    {
+      "name": "eikogram-ps",
+      "url": "https://pypi.org/project/eikogram-ps/",
+      "api": "https://pypi.org/pypi/eikogram-ps/json",
+      "latest_version": "0.1.2",
+      "releases": 2,
+      "downloads": null,
+      "downloads_note": "PyPI's public JSON API publishes no download counts."
+    },
+    {
+      "name": "eikogram-svg",
+      "url": "https://pypi.org/project/eikogram-svg/",
+      "api": "https://pypi.org/pypi/eikogram-svg/json",
+      "latest_version": "0.1.0",
+      "releases": 1,
+      "downloads": null,
+      "downloads_note": "PyPI's public JSON API publishes no download counts."
+    },
+    {
+      "name": "eikogram-emf",
+      "url": "https://pypi.org/project/eikogram-emf/",
+      "api": "https://pypi.org/pypi/eikogram-emf/json",
+      "latest_version": "0.1.0",
+      "releases": 1,
+      "downloads": null,
+      "downloads_note": "PyPI's public JSON API publishes no download counts."
+    },
+    {
+      "name": "eikogram-cgm",
+      "url": "https://pypi.org/project/eikogram-cgm/",
+      "api": "https://pypi.org/pypi/eikogram-cgm/json",
+      "latest_version": "0.1.2",
+      "releases": 3,
+      "downloads": null,
+      "downloads_note": "PyPI's public JSON API publishes no download counts."
+    },
+    {
+      "name": "eikogram-pdf",
+      "url": "https://pypi.org/project/eikogram-pdf/",
+      "api": "https://pypi.org/pypi/eikogram-pdf/json",
+      "latest_version": "0.1.1",
+      "releases": 2,
+      "downloads": null,
+      "downloads_note": "PyPI's public JSON API publishes no download counts."
+    },
+    {
+      "name": "eikopixel-png",
+      "url": "https://pypi.org/project/eikopixel-png/",
+      "api": "https://pypi.org/pypi/eikopixel-png/json",
+      "latest_version": "0.1.0",
+      "releases": 1,
+      "downloads": null,
+      "downloads_note": "PyPI's public JSON API publishes no download counts."
+    },
+    {
+      "name": "eikomatrix-qr",
+      "url": "https://pypi.org/project/eikomatrix-qr/",
+      "api": "https://pypi.org/pypi/eikomatrix-qr/json",
+      "latest_version": "0.1.0",
+      "releases": 1,
+      "downloads": null,
+      "downloads_note": "PyPI's public JSON API publishes no download counts."
+    }
+  ],
+  "npm": [
+    {
+      "name": "claricle-wasm",
+      "url": "https://www.npmjs.com/package/claricle-wasm",
+      "api": "https://registry.npmjs.org/claricle-wasm",
+      "published": false,
+      "http_status": 404,
+      "latest_version": null,
+      "downloads": null,
+      "note": "Not found on the npm registry at snapshot time (HTTP 404). claricle-wasm 0.1.0 is built in the claricle-rs workspace; its npm publication is pending the owner's 2FA step."
+    }
+  ],
+  "github": {
+    "method": "Unauthenticated GitHub REST GET /orgs/<org>/repos?per_page=100&type=public; stars are stargazers_count at snapshot time. Star and non-fork totals exclude forks; archived repositories stay in the counts.",
+    "orgs": [
+      {
+        "org": "eikogram",
+        "url": "https://github.com/eikogram",
+        "api": "https://api.github.com/orgs/eikogram/repos?per_page=100&type=public",
+        "repos": 32,
+        "non_fork_repos": 32,
+        "forks": 0,
+        "archived": 8,
+        "archived_non_fork_repos": 8,
+        "stars": 9,
+        "archived_stars": 3,
+        "starred_repos": [
+          {
+            "name": "eikogram-pdf-ruby",
+            "url": "https://github.com/eikogram/eikogram-pdf-ruby",
+            "stars": 2
+          },
+          {
+            "name": "eikogram-ps-guide",
+            "url": "https://github.com/eikogram/eikogram-ps-guide",
+            "stars": 2
+          },
+          {
+            "name": "eikogram-svg-ruby",
+            "url": "https://github.com/eikogram/eikogram-svg-ruby",
+            "stars": 2
+          }
+        ]
+      },
+      {
+        "org": "claricle",
+        "url": "https://github.com/claricle",
+        "api": "https://api.github.com/orgs/claricle/repos?per_page=100&type=public",
+        "repos": 13,
+        "non_fork_repos": 11,
+        "forks": 2,
+        "archived": 0,
+        "archived_non_fork_repos": 0,
+        "stars": 4,
+        "archived_stars": 0,
+        "starred_repos": [
+          {
+            "name": "emf2svg-ruby",
+            "url": "https://github.com/claricle/emf2svg-ruby",
+            "stars": 4
+          }
+        ]
+      },
+      {
+        "org": "eikopixel",
+        "url": "https://github.com/eikopixel",
+        "api": "https://api.github.com/orgs/eikopixel/repos?per_page=100&type=public",
+        "repos": 9,
+        "non_fork_repos": 9,
+        "forks": 0,
+        "archived": 0,
+        "archived_non_fork_repos": 0,
+        "stars": 1,
+        "archived_stars": 0,
+        "starred_repos": [
+          {
+            "name": "eikopixel-png-ruby",
+            "url": "https://github.com/eikopixel/eikopixel-png-ruby",
+            "stars": 1
+          }
+        ]
+      },
+      {
+        "org": "eikomatrix",
+        "url": "https://github.com/eikomatrix",
+        "api": "https://api.github.com/orgs/eikomatrix/repos?per_page=100&type=public",
+        "repos": 7,
+        "non_fork_repos": 7,
+        "forks": 0,
+        "archived": 0,
+        "archived_non_fork_repos": 0,
+        "stars": 0,
+        "archived_stars": 0,
+        "starred_repos": []
+      }
+    ]
+  },
+  "caveats": [
+    "Most packages in this snapshot first appeared on their registries in December 2026, so the download counts cover a short history and include CI, mirror and automated traffic rather than a measure of human users.",
+    "Every crate in the snapshot was published in December 2026, so its cumulative downloads equal the API recent-downloads figure for the last 90 days.",
+    "The public PyPI JSON API publishes no download counts; the value is null rather than zero or a third-party estimate.",
+    "claricle-wasm is built but not published on npm (HTTP 404 at snapshot time); its npm row records that absence rather than an install count.",
+    "GitHub stars are a point-in-time stargazer count across the four eikogram-family organizations, excluding forks; they are not a usage or adoption measure."
+  ]
+}

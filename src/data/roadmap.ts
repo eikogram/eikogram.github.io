@@ -190,6 +190,24 @@ export const ROADMAP: RoadmapItem[] = [
       'eikobar (linear bar codes) repository stand-up and bindings.',
     ],
   },
+  {
+    id: 'trust-community-adoption',
+    title: 'Trust, community and adoption',
+    status: 'in-progress',
+    summary:
+      'The evidence a security, licence or procurement reviewer asks for, the process a contributor follows, and a dated adoption snapshot are published; the remaining promotion steps are owner-gated.',
+    now: [
+      'A security and licence FAQ is published at /trust/security/: the offline, in-process security model and its boundaries, the published parser and decompression bounds (including the Ruby hub deadlines and the eikogram-pdf delegate defaults), the SVG DOCTYPE and deterministic repair policy, verifiable Ed25519 receipts, the clean-room no-GPL licence table and the Ribose vulnerability disclosure channel.',
+      'A community page is published at /community/: where issues and pull requests go in each organization, the architecture rulings (claricle/claricle#125 and #202), the Ribose CLA and contributor expectations, the maintainer-dispatched release train and the roadmap update process.',
+      'A dated adoption snapshot is published in src/data/adoption.json, rendered at /community/#adoption and served at /adoption.json: RubyGems downloads and versions for eight gems, crates.io downloads and versions for seventeen crates, PyPI versions for seven projects, GitHub stars for the four organizations and the pending claricle-wasm npm publication, captured from public APIs on 2027-01-01.',
+    ],
+    next: [
+      'Publish the retirement announcement (claricle/claricle#184), which awaits owner review of the draft text.',
+      'Publish claricle-wasm 0.1.0 on npm once the owner completes the 2FA publish step.',
+      'Submit the claricle-mcp listing to the MCP registry (owner action).',
+      'Publish external case studies (owner action).',
+    ],
+  },
 ];
 
 export const getRoadmapItem = (id: string): RoadmapItem => {
