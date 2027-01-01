@@ -708,8 +708,49 @@ Claricle::ImageResize.new.call(svg_node, "logo.png", maxheight, maxwidth)
     <li><strong><code>eikogram-svg</code> CLI scope.</strong> The <code>eikogram-svg</code> executable remains the SVG model CLI: its only outputs are SVG → PNG and SVG → PDF, with no cross-format conversion; conversion between vector formats and the full 17-format matrix belong to <code>claricle</code>.</li>
     <li><strong>Frozen status.</strong> <code>vectory</code> is frozen and receives no new features. The <code>claricle</code> gem is where conversion routing, publishing, the CLI and new formats live; <code>eikogram-svg</code> is where the SVG model and renderer live.</li>
     <li><strong>Musl Linux.</strong> Precompiled platform gems for glibc Linux are <code>-linux-gnu</code> and for musl (Alpine) are <code>-linux-musl</code>. RubyGems picks the matching gem on a musl host; if a Bundler platform pin forces the glibc variant on Alpine, add the <code>x86_64-linux-musl</code> / <code>aarch64-linux-musl</code> (or <code>arm-linux-musl</code>) platform and reinstall so the musl native packages are selected.</li>
-    <li><strong>Issue transfer.</strong> Open <code>vectory</code> issues are being transferred to <code>claricle/claricle</code>; the transfer and archiving the retired repositories are pending the owner’s decision. Until then, reference the originating <code>vectory</code> issue number in any new claricle issue.</li>
+    <li><strong>Issue transfer.</strong> The retired Vectory repositories are archived and their open issues migrated to <code>claricle/claricle</code>; see <a class="ia-link" href="#issue-transfer">Issue transfer and legacy repositories</a>.</li>
   </ul>
+
+  <h2 id="issue-transfer">Issue transfer and legacy repositories</h2>
+  <p>
+    The retired Vectory repositories are archived. Every open issue was
+    migrated to
+    <a class="ia-link" href="https://github.com/claricle/claricle/issues" target="_blank" rel="noopener">claricle/claricle</a>
+    and closed at its source with a link to the migrated issue:
+  </p>
+  <ul>
+    <li>
+      <a class="ia-link" href="https://github.com/eikogram/vectory-rs-legacy" target="_blank" rel="noopener"><code>eikogram/vectory-rs-legacy</code></a>
+      is archived; its open issues migrated to <code>claricle/claricle</code>
+      and are closed at the source:
+      #1 → <a class="ia-link" href="https://github.com/claricle/claricle/issues/228" target="_blank" rel="noopener">#228</a>,
+      #19 → <a class="ia-link" href="https://github.com/claricle/claricle/issues/229" target="_blank" rel="noopener">#229</a>,
+      #25 → <a class="ia-link" href="https://github.com/claricle/claricle/issues/230" target="_blank" rel="noopener">#230</a>,
+      #39 → <a class="ia-link" href="https://github.com/claricle/claricle/issues/231" target="_blank" rel="noopener">#231</a>
+      (migrated issues closed with evidence).
+    </li>
+    <li>
+      <a class="ia-link" href="https://github.com/eikogram/eikogram-emfsvg" target="_blank" rel="noopener"><code>eikogram/eikogram-emfsvg</code></a>
+      is archived; its open issues migrated to <code>claricle/claricle</code>:
+      #39 → <a class="ia-link" href="https://github.com/claricle/claricle/issues/232" target="_blank" rel="noopener">#232</a>,
+      #35 → <a class="ia-link" href="https://github.com/claricle/claricle/issues/233" target="_blank" rel="noopener">#233</a>
+      (closed with evidence).
+    </li>
+    <li>
+      <a class="ia-link" href="https://github.com/eikogram/eikogram-postsvg" target="_blank" rel="noopener"><code>eikogram/eikogram-postsvg</code></a>
+      is archived with no open issues.
+    </li>
+    <li>
+      <code>claricle/vectory</code> is a GitHub redirect to the active
+      <a class="ia-link" href="https://github.com/eikogram/eikogram-svg-ruby" target="_blank" rel="noopener"><code>eikogram/eikogram-svg-ruby</code></a>
+      repository (the renamed <code>eikogram-svg</code> gem); it is not a separate repository and it is not archived.
+    </li>
+  </ul>
+  <p>
+    The upstream record of this mapping is
+    <a class="ia-link" href="https://github.com/claricle/claricle/blob/main/docs/migration-from-vectory.adoc" target="_blank" rel="noopener"><code>docs/migration-from-vectory.adoc</code></a>
+    in the claricle repository.
+  </p>
 
   <h2>References</h2>
   <ul>

@@ -544,9 +544,22 @@ describe('audiences, developers and roadmap data', () => {
     const retirement = ROADMAP.find((item) => item.id === 'vectory-retirement');
     expect(retirement, 'vectory retirement workstream').toBeDefined();
     expect(retirement?.status).toBe('shipped');
-    expect(retirement?.now.join(' ')).toContain('migration guide');
-    expect(retirement?.now.join(' ')).toContain('Claricle::Publish');
-    expect(retirement?.next.join(' ')).toMatch(/pending the owner/);
+    const retirementNow = retirement?.now.join(' ') ?? '';
+    const retirementNext = retirement?.next.join(' ') ?? '';
+    expect(retirementNow).toContain('migration guide');
+    expect(retirementNow).toContain('Claricle::Publish');
+    expect(retirementNow).toContain('claricle 0.3.14');
+    expect(retirementNow).toContain('eikogram-svg 0.14.11');
+    expect(retirementNow).toMatch(/archived/);
+    expect(retirementNow).toMatch(/issues are migrated/);
+    expect(retirementNow).toContain('eikogram/vectory-rs-legacy');
+    expect(retirementNow).toContain('eikogram/eikogram-emfsvg');
+    expect(retirementNow).toContain('eikogram/eikogram-postsvg');
+    expect(retirementNow).not.toMatch(/pending the owner/);
+    expect(retirementNext).toMatch(/stays frozen/);
+    expect(retirementNext).toMatch(/redirects to the active/);
+    expect(retirementNext).toContain('eikogram-svg-ruby');
+    expect(retirementNext).not.toMatch(/pending the owner/);
   });
 });
 
@@ -1245,6 +1258,23 @@ describe('built information architecture', () => {
       '--fallback-font',
       'Exit codes',
       'Behaviour differences and gaps',
+      'Issue transfer and legacy repositories',
+      'eikogram/vectory-rs-legacy',
+      'eikogram/eikogram-emfsvg',
+      'eikogram/eikogram-postsvg',
+      'claricle/vectory',
+      'eikogram/eikogram-svg-ruby',
+      'archived',
+      'closed with evidence',
+      'no open issues',
+      'not a separate repository',
+      'redirect',
+      '#228',
+      '#229',
+      '#230',
+      '#231',
+      '#232',
+      '#233',
       'claricle/claricle#125',
       'eikogram/eikogram-svg-ruby#159',
       'docs/migration-from-vectory.adoc',
@@ -1255,6 +1285,20 @@ describe('built information architecture', () => {
     expect(html).toContain('href="/guide/metanorma-figure-pipeline/"');
     expect(html).toContain('claricle/&lt;basename&gt;/&lt;target&gt;');
     expect(html).toContain('https://github.com/claricle/claricle/blob/main/docs/migration-from-vectory.adoc');
+    for (const href of [
+      'https://github.com/eikogram/vectory-rs-legacy',
+      'https://github.com/eikogram/eikogram-emfsvg',
+      'https://github.com/eikogram/eikogram-postsvg',
+      'https://github.com/eikogram/eikogram-svg-ruby',
+      'https://github.com/claricle/claricle/issues/228',
+      'https://github.com/claricle/claricle/issues/229',
+      'https://github.com/claricle/claricle/issues/230',
+      'https://github.com/claricle/claricle/issues/231',
+      'https://github.com/claricle/claricle/issues/232',
+      'https://github.com/claricle/claricle/issues/233',
+    ]) {
+      expect(html, `vectory guide link ${href}`).toContain(`href="${href}"`);
+    }
   });
 
   it('renders the S1000D/ATA WebCGM guide with the shipped lens and roadmap boundary', () => {
@@ -1566,12 +1610,20 @@ describe('built information architecture', () => {
       'src/data/seo.ts',
     ];
     for (const file of dataFiles) {
+      if (file === 'src/data/roadmap.ts') {
+        // The vectory-retirement workstream (and only it) names the retired
+        // packages and repositories; the roadmap test pins that workstream
+        // separately, and the rendered roadmap page strips that section above.
+        const content = JSON.stringify(
+          ROADMAP.filter((item) => item.id !== 'vectory-retirement')
+        ).toLowerCase();
+        for (const retired of RETIRED_NAMES) {
+          expect(content, `${file} mentions retired name ${retired} outside vectory-retirement`).not.toContain(retired);
+        }
+        continue;
+      }
       const content = readFileSync(file, 'utf8').toLowerCase();
       for (const retired of RETIRED_NAMES) {
-        // The roadmap's vectory-retirement workstream (and only it) names the
-        // retired gem and the pending issue transfer; the roadmap test pins
-        // that workstream separately.
-        if (file === 'src/data/roadmap.ts' && retired === 'vectory') continue;
         expect(content, `${file} mentions retired name ${retired}`).not.toContain(retired);
       }
     }
