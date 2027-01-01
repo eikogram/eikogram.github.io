@@ -1,0 +1,2526 @@
+{
+  "schema": "eikogram-conformance-matrix/1",
+  "note": "The conformance status matrix is assembled from the shipped lens repositories: the per-profile measurement sections of measurements.json (script/conformance_metrics.rb in eikogram-svg-ruby, eikogram-pdf-ruby, eikogram-cgm-ruby, eikogram-emf-ruby, eikogram-ps-ruby and eikopixel-png-ruby), the recorded veraPDF 1.30.2 parity evidence of eikogram-pdf 0.8.19 in conformance.json, and the Rust hub conform entry point of claricle 0.4.12 (src/lib.rs, src/emf_conform.rs, src/png_conform.rs and tests/conform.rs). It is a status record, not a live measurement: counts are the published lens counts, and the parity figure is the recorded veraPDF run in eikogram-pdf-ruby.",
+  "hub": {
+    "repository": "https://github.com/claricle/claricle-rs",
+    "version": "0.4.12",
+    "conform_entry": "claricle::conform (Rust) / Claricle conform (Ruby CLI)"
+  },
+  "definitions": {
+    "engine": "ruby = the embedded Ruby lens profile only; rust = the Rust hub conform lens only; both = the same profile is shipped in the Ruby lens and composed by the Rust hub; none = no conform lens (the hub answers Error::NoConformLens).",
+    "status": "shipped = the named lens profile is published; partial = the lens is published with a narrower scope than the reference profile set (the Rust hub structural core for EMF and the chunk-level hub PNG lens); planned = not shipped; no-lens = no conform lens.",
+    "parity": "veraPDF 1.30.2 180/180 = the recorded eikogram-pdf 0.8.19 parity harness verdict for this flavour; self-reported = counts published by the lens repository's script/conformance_metrics.rb with no external validator comparison; none = no parity evidence recorded.",
+    "rules": "Declared requirement rules of the profile as published in measurements.json; for the Rust hub-only rows, the requirement ids the hub lens can emit (23 for the EMF lens, 80 for the PNG lens).",
+    "registered": "Published count of declared rules backed by a shipped check (Ruby lenses). Null where no published measurement exists."
+  },
+  "formats": [
+    {
+      "format": "svg",
+      "name": "SVG",
+      "long_name": "Scalable Vector Graphics",
+      "kind": "vector",
+      "lens": true,
+      "engine": "both",
+      "status": "shipped",
+      "summary": "Eight Ruby lens profiles and one Rust hub profile (svg_2_secure_static, alias svg-secure-static).",
+      "notes": [
+        "Eight Ruby profiles: base, lucid_fix, metanorma-sample, no_external_css, svg_1_1_full_static, svg_1_2_rfc, svg_1_2_rfc_with_rdf and svg_2_secure_static.",
+        "The Rust hub composes eikogram-svg 0.2.3's conform lens under the single profile svg_2_secure_static; the other seven profiles are Ruby-only.",
+        "Profile fixtures: 14/14 for svg_1_1_full_static and 28/28 for svg_2_secure_static; the other six profiles ship no fixture corpus."
+      ]
+    },
+    {
+      "format": "emf",
+      "name": "EMF",
+      "long_name": "Enhanced Metafile (WMF, EMF, EMF+)",
+      "kind": "vector",
+      "lens": true,
+      "engine": "both",
+      "status": "shipped",
+      "summary": "Two Ruby profiles (strict, tolerant) over the 374-row WMF/EMF/EMF+ requirement manifest; the Rust hub lens emf, emf-strict and emf-tolerant is a 23-id structural core.",
+      "notes": [
+        "Ruby lens: 374 manifest rows across WMF (122), EMF (189) and EMF+ (63); 287 implemented and registered (76.7%), 77 not_checkable, 6 deferred, 4 blocked:model; 16 of 16 fixtures pass under both profiles.",
+        "Ruby tolerant downgrades 106 of the 287 registered rules to warnings; strict reports every rule at its declared severity.",
+        "Rust hub lens (claricle::emf_conform): 23 requirement ids over header fields, record framing, EOF placement, trailing/unframed bytes and parser recovery; it does not decode record payload semantics and is the structural core the Ruby rules rest on.",
+        "WMF has no hub conform lens; the Ruby eikogram-emf lens covers the WMF manifest rows (102 implemented of 122) under the same strict and tolerant profiles."
+      ]
+    },
+    {
+      "format": "cgm",
+      "name": "CGM",
+      "long_name": "Computer Graphics Metafile (ISO/IEC 8632) / WebCGM 2.1",
+      "kind": "vector",
+      "lens": true,
+      "engine": "both",
+      "status": "shipped",
+      "summary": "One profile, WebCGM 2.1 (29 diagnostic codes), shared by the Ruby lens and the Rust hub lens.",
+      "notes": [
+        "The Ruby lens exposes profile webcgm-2.1; the Rust hub accepts webcgm21 and writes report profile id webcgm-2.1.",
+        "No profile fixture corpus is shipped."
+      ]
+    },
+    {
+      "format": "pdf",
+      "name": "PDF",
+      "long_name": "Portable Document Format (ISO 32000-2)",
+      "kind": "vector",
+      "lens": true,
+      "engine": "both",
+      "status": "shipped",
+      "summary": "32 Ruby profile entries across PDF/A (11 flavours), PDF/UA, WTPDF, PDF/X, PDF/VT, PAdES, LTV, PDF 2.0 AF, tagged PDF, structure elements and the deep checks; the Rust hub composes pdfa4, pdfua2, wtpdf and the structural default.",
+      "notes": [
+        "eikogram-pdf 0.8.19 records 180/180 agreeing verdicts with veraPDF 1.30.2 across 12 flavours on 15 fixtures (3 pinned corpus + 12 generated); the parity harness is recorded evidence, not a live measurement.",
+        "The Rust hub PDF lens (eikogram-pdf 0.1.2) defines three profiles - pdfa4 (8 codes PDFA4-001..008), pdfua2 (8 codes PDFUA2-001..008), wtpdf (5 codes WTPDF-001..005) - plus the structural default; these are compact structural subsets of the Ruby lens.",
+        "The lens covers the structural requirements decidable over the typed Eikogram::Pdf model: table-regularity geometry, glyph-level font checks, marked-content/StructParent mapping and the PDF/UA-2 FENote/TOCI details remain outside it.",
+        "The lens checks PAdES and LTV signature profiles; the library does not generate, edit or sign PDFs."
+      ]
+    },
+    {
+      "format": "ps",
+      "name": "PS",
+      "long_name": "PostScript and EPS",
+      "kind": "vector",
+      "lens": true,
+      "engine": "both",
+      "status": "shipped",
+      "summary": "Three profiles, one per target language level (postscript-level-1, postscript-level-2, postscript-level-3), shared by the Ruby lens and the Rust hub.",
+      "notes": [
+        "Each Ruby profile carries 381 declared rules: grammar, operator availability against the target level and unknown-name warnings; 229/342/381 operators are available at levels 1/2/3 with 152/39/0 restricted.",
+        "The Rust hub composes the folded PostScript lens of eikogram-ps 0.1.6 under the same profile ids and requirement ids.",
+        "With no profile named the level comes from the source's %%LanguageLevel header; Level 3 when absent or outside 1..3."
+      ]
+    },
+    {
+      "format": "wmf",
+      "name": "WMF",
+      "long_name": "Windows Metafile",
+      "kind": "vector",
+      "lens": false,
+      "engine": "none",
+      "status": "no-lens",
+      "summary": "No hub conform lens: WMF is inspect and convert only (source-only, no writer); the Ruby eikogram-emf lens covers MS-WMF rules under its strict and tolerant profiles.",
+      "notes": [
+        "The hub conform answers Error::NoConformLens for WMF; the hub has no WMF conform lens.",
+        "The Ruby eikogram-emf lens carries the MS-WMF requirement manifest (122 rows: 102 implemented, 2 blocked:model, 18 not_checkable) alongside the EMF and EMF+ rules."
+      ]
+    },
+    {
+      "format": "png",
+      "name": "PNG",
+      "long_name": "Portable Network Graphics (PNG, APNG, MNG, JNG)",
+      "kind": "raster",
+      "lens": true,
+      "engine": "both",
+      "status": "shipped",
+      "summary": "Six Ruby profiles over the 47 chunk validators of PNG, APNG, MNG and JNG; the Rust hub lens is one chunk-level PNG 1.2 profile (png-1.2).",
+      "notes": [
+        "Ruby lens: six profiles (archive, default, minimal, print, strict, web), 368 declared rules each, 192 fixtures each; 47 chunk validators cover PNG (24), APNG (3), MNG (16), JNG (3) and Apple extensions (1).",
+        "The Rust hub PNG lens is chunk-level only (80 requirement ids), never inflates IDAT, and reports MNG/JNG as unsupported; it does not expose the six Ruby profiles."
+      ]
+    },
+    {
+      "format": "dib",
+      "name": "DIB",
+      "long_name": "Device-Independent Bitmap (BMP/DIB)",
+      "kind": "raster",
+      "lens": false,
+      "engine": "none",
+      "status": "no-lens",
+      "summary": "No conform lens: conversion only through the Eikopixel Surface; conform answers Error::NoConformLens.",
+      "notes": [
+        "No conform lens for DIB."
+      ]
+    },
+    {
+      "format": "jpeg",
+      "name": "JPEG",
+      "long_name": "JPEG image (ISO/IEC 10918)",
+      "kind": "raster",
+      "lens": false,
+      "engine": "none",
+      "status": "no-lens",
+      "summary": "No conform lens: conversion only through the Eikopixel Surface codec lane; conform answers Error::NoConformLens.",
+      "notes": [
+        "No conform lens for JPEG; conversion only."
+      ]
+    },
+    {
+      "format": "webp",
+      "name": "WebP",
+      "long_name": "WebP image",
+      "kind": "raster",
+      "lens": false,
+      "engine": "none",
+      "status": "no-lens",
+      "summary": "No conform lens: conversion only through the Eikopixel Surface codec lane; conform answers Error::NoConformLens.",
+      "notes": [
+        "No conform lens for WebP; conversion only."
+      ]
+    },
+    {
+      "format": "tiff",
+      "name": "TIFF",
+      "long_name": "Tagged Image File Format (TIFF)",
+      "kind": "raster",
+      "lens": false,
+      "engine": "none",
+      "status": "no-lens",
+      "summary": "No conform lens: conversion only through the Eikopixel Surface codec lane; conform answers Error::NoConformLens.",
+      "notes": [
+        "No conform lens for TIFF; conversion only."
+      ]
+    },
+    {
+      "format": "gif",
+      "name": "GIF",
+      "long_name": "Graphics Interchange Format (GIF)",
+      "kind": "raster",
+      "lens": false,
+      "engine": "none",
+      "status": "no-lens",
+      "summary": "No conform lens: conversion only through the Eikopixel Surface codec lane; conform answers Error::NoConformLens.",
+      "notes": [
+        "No conform lens for GIF; conversion only."
+      ]
+    },
+    {
+      "format": "bmp",
+      "name": "BMP",
+      "long_name": "Bitmap image (BMP)",
+      "kind": "raster",
+      "lens": false,
+      "engine": "none",
+      "status": "no-lens",
+      "summary": "No conform lens: conversion only through the Eikopixel Surface codec lane; conform answers Error::NoConformLens.",
+      "notes": [
+        "No conform lens for BMP; conversion only."
+      ]
+    },
+    {
+      "format": "avif",
+      "name": "AVIF",
+      "long_name": "AV1 Image File Format (AVIF)",
+      "kind": "raster",
+      "lens": false,
+      "engine": "none",
+      "status": "no-lens",
+      "summary": "No conform lens: conversion only through the Eikopixel Surface codec lane; conform answers Error::NoConformLens.",
+      "notes": [
+        "No conform lens for AVIF; conversion only."
+      ]
+    },
+    {
+      "format": "jxl",
+      "name": "JPEG XL",
+      "long_name": "JPEG XL (ISO/IEC 18181)",
+      "kind": "raster",
+      "lens": false,
+      "engine": "none",
+      "status": "no-lens",
+      "summary": "No conform lens: conversion only through the Eikopixel Surface codec lane; conform answers Error::NoConformLens.",
+      "notes": [
+        "No conform lens for JPEG XL; conversion only."
+      ]
+    },
+    {
+      "format": "heic",
+      "name": "HEIC",
+      "long_name": "High Efficiency Image Container (HEIC/HEIF)",
+      "kind": "raster",
+      "lens": false,
+      "engine": "none",
+      "status": "no-lens",
+      "summary": "No conform lens: conversion only through the Eikopixel Surface codec lane; conform answers Error::NoConformLens.",
+      "notes": [
+        "No conform lens for HEIC; conversion only."
+      ]
+    },
+    {
+      "format": "qr",
+      "name": "QR",
+      "long_name": "QR Code, Micro QR and rMQR",
+      "kind": "matrix",
+      "lens": false,
+      "engine": "none",
+      "status": "no-lens",
+      "summary": "No conform lens: QR is the Eikomatrix Matrix lane, conversion only; conform answers Error::NoConformLens.",
+      "notes": [
+        "No conform lens for QR; conversion only."
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "format": "svg",
+      "profile": "base",
+      "aliases": [],
+      "label": "Base",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "Base SVG validation profile: XML namespace declaration, viewBox requirement (non-strict), and attribute namespaces limited to SVG, XLink and XML per RFC 7996 section 2.1.",
+      "rules": 3,
+      "registered": 3,
+      "parity": "self-reported",
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-svg-ruby; no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Profile YAML (config/profiles/base.yml)",
+          "url": "https://github.com/eikogram/eikogram-svg-ruby/blob/main/config/profiles/base.yml"
+        },
+        {
+          "label": "eikogram-svg README",
+          "url": "https://github.com/eikogram/eikogram-svg-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-svg-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "No profile fixture corpus is shipped for this profile.",
+        "Ruby lens only: the Rust hub conform composes the svg_2_secure_static profile only."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "svg",
+      "profile": "lucid_fix",
+      "aliases": [],
+      "label": "Lucid fix",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "Lucid SVG Fix profile: valid use-element and other ID references, no lucid namespace attributes, viewBox required on the root.",
+      "rules": 3,
+      "registered": 3,
+      "parity": "self-reported",
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-svg-ruby; no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Profile YAML (config/profiles/lucid_fix.yml)",
+          "url": "https://github.com/eikogram/eikogram-svg-ruby/blob/main/config/profiles/lucid_fix.yml"
+        },
+        {
+          "label": "eikogram-svg README",
+          "url": "https://github.com/eikogram/eikogram-svg-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-svg-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "No profile fixture corpus is shipped for this profile.",
+        "Ruby lens only: the Rust hub conform composes the svg_2_secure_static profile only."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "svg",
+      "profile": "metanorma-sample",
+      "aliases": [],
+      "label": "Metanorma sample",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "Metanorma SVG profile: allowed elements, attributes and content for Metanorma technical documents with embedded resources, built on the RFC 7996 element set.",
+      "rules": 12,
+      "registered": 12,
+      "parity": "self-reported",
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-svg-ruby; no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Profile YAML (config/profiles/metanorma-sample.yml)",
+          "url": "https://github.com/eikogram/eikogram-svg-ruby/blob/main/config/profiles/metanorma-sample.yml"
+        },
+        {
+          "label": "eikogram-svg README",
+          "url": "https://github.com/eikogram/eikogram-svg-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-svg-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "No profile fixture corpus is shipped for this profile.",
+        "Ruby lens only: the Rust hub conform composes the svg_2_secure_static profile only."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "svg",
+      "profile": "no_external_css",
+      "aliases": [],
+      "label": "No external CSS",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "Security-focused profile: no external CSS references in style elements, style attributes or link elements; allowed protocols empty.",
+      "rules": 1,
+      "registered": 1,
+      "parity": "self-reported",
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-svg-ruby; no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Profile YAML (config/profiles/no_external_css.yml)",
+          "url": "https://github.com/eikogram/eikogram-svg-ruby/blob/main/config/profiles/no_external_css.yml"
+        },
+        {
+          "label": "eikogram-svg README",
+          "url": "https://github.com/eikogram/eikogram-svg-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-svg-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "No profile fixture corpus is shipped for this profile.",
+        "Ruby lens only: the Rust hub conform composes the svg_2_secure_static profile only."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "svg",
+      "profile": "svg_1_1_full_static",
+      "aliases": [],
+      "label": "SVG 1.1 Full static",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "SVG 1.1 Full (Second Edition) document grammar under static processing: XML well-formedness, svg root, version, the pinned SVG 1.1 Full flat DTD grammar after the Appendix G.2 foreign-namespace transform, CSS 2 core grammar, xml-stylesheet syntax, and static processing (script, animation, interaction).",
+      "rules": 9,
+      "registered": 9,
+      "parity": "self-reported",
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-svg-ruby; no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Profile YAML (config/profiles/svg_1_1_full_static.yml)",
+          "url": "https://github.com/eikogram/eikogram-svg-ruby/blob/main/config/profiles/svg_1_1_full_static.yml"
+        },
+        {
+          "label": "eikogram-svg README",
+          "url": "https://github.com/eikogram/eikogram-svg-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-svg-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "14 of 14 profile fixtures pass (100%).",
+        "Ruby lens only: the Rust hub conform composes the svg_2_secure_static profile only."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "svg",
+      "profile": "svg_1_2_rfc",
+      "aliases": [],
+      "label": "SVG 1.2 RFC",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "SVG 1.2 RFC profile (RFC 7996): allowed elements, attributes and content for black-and-white technical diagrams (version 1.2, baseProfile tiny).",
+      "rules": 11,
+      "registered": 11,
+      "parity": "self-reported",
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-svg-ruby; no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Profile YAML (config/profiles/svg_1_2_rfc.yml)",
+          "url": "https://github.com/eikogram/eikogram-svg-ruby/blob/main/config/profiles/svg_1_2_rfc.yml"
+        },
+        {
+          "label": "eikogram-svg README",
+          "url": "https://github.com/eikogram/eikogram-svg-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-svg-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "No profile fixture corpus is shipped for this profile.",
+        "Ruby lens only: the Rust hub conform composes the svg_2_secure_static profile only."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "svg",
+      "profile": "svg_1_2_rfc_with_rdf",
+      "aliases": [],
+      "label": "SVG 1.2 RFC with RDF",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "SVG 1.2 RFC profile with RDF/Dublin Core metadata allowed (allow_rdf_metadata).",
+      "rules": 7,
+      "registered": 7,
+      "parity": "self-reported",
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-svg-ruby; no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Profile YAML (config/profiles/svg_1_2_rfc_with_rdf.yml)",
+          "url": "https://github.com/eikogram/eikogram-svg-ruby/blob/main/config/profiles/svg_1_2_rfc_with_rdf.yml"
+        },
+        {
+          "label": "eikogram-svg README",
+          "url": "https://github.com/eikogram/eikogram-svg-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-svg-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "No profile fixture corpus is shipped for this profile.",
+        "Ruby lens only: the Rust hub conform composes the svg_2_secure_static profile only."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "svg",
+      "profile": "svg_2_secure_static",
+      "aliases": [
+        "svg-secure-static"
+      ],
+      "label": "SVG 2 secure-static (opt-in)",
+      "engine": "both",
+      "status": "shipped",
+      "scope": "Opt-in SVG 2 secure-static processing mode: rejects script elements and handler attributes, animation elements/attributes and CSS animation/transition, interaction (cursor and other on* attributes) and external references; the scope is secure-static resource behaviour, not complete SVG 2 document, rendering or CSS conformance.",
+      "rules": 4,
+      "registered": 4,
+      "parity": "self-reported",
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-svg-ruby; no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Profile YAML (config/profiles/svg_2_secure_static.yml)",
+          "url": "https://github.com/eikogram/eikogram-svg-ruby/blob/main/config/profiles/svg_2_secure_static.yml"
+        },
+        {
+          "label": "eikogram-svg README",
+          "url": "https://github.com/eikogram/eikogram-svg-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-svg-ruby/blob/main/data/conformance_metrics.json"
+        },
+        {
+          "label": "Rust hub conform entry (claricle-rs src/lib.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
+        },
+        {
+          "label": "Hub conform tests (claricle-rs tests/conform.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
+        }
+      ],
+      "notes": [
+        "28 of 28 profile fixtures pass (100%).",
+        "The Rust hub composes only this profile (primary id svg_2_secure_static, alias svg-secure-static), mirroring the processing (script/animation/interaction) and external-reference requirements over the same requirement ids; the other seven Ruby profiles are Ruby-only.",
+        "The profile is opt-in; base remains the default profile."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "emf",
+      "profile": "strict",
+      "aliases": [
+        "emf-strict"
+      ],
+      "label": "Strict (Ruby lens)",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "Every registered rule at its declared severity over the MS-WMF, MS-EMF and MS-EMFPLUS requirement manifest: 374 manifest rows across WMF (122), EMF (189) and EMF+ (63); 287 rules implemented and registered, 77 not_checkable, 6 deferred, 4 blocked:model.",
+      "rules": 374,
+      "registered": 287,
+      "parity": "self-reported",
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-emf-ruby; no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Ruby lens validator (lib/eikogram/emf/conform/validator.rb)",
+          "url": "https://github.com/eikogram/eikogram-emf-ruby/blob/main/lib/eikogram/emf/conform/validator.rb"
+        },
+        {
+          "label": "Requirement manifest (lib/eikogram/emf/conformance/manifest)",
+          "url": "https://github.com/eikogram/eikogram-emf-ruby/tree/main/lib/eikogram/emf/conformance/manifest"
+        },
+        {
+          "label": "eikogram-emf README",
+          "url": "https://github.com/eikogram/eikogram-emf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-emf-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "Report profile id emf-strict.",
+        "16 of 16 fixture files pass under strict.",
+        "Ruby lens only: the Rust hub EMF lens is a 23-id structural core, not this 374-row manifest.",
+        "The lens covers the WMF, EMF and EMF+ rules; the hub has no WMF conform lens.",
+        "The manifest is the scope statement: a deferred or blocked:model row is a check the lens does not make."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "emf",
+      "profile": "tolerant",
+      "aliases": [
+        "emf-tolerant"
+      ],
+      "label": "Tolerant (Ruby lens)",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "Rules carrying a tolerant reason are downgraded from error to warning over the same 374-row WMF/EMF/EMF+ manifest; 287 rules implemented and registered, 106 of them downgraded to warnings, with the reason carried in the waiver context.",
+      "rules": 374,
+      "registered": 287,
+      "parity": "self-reported",
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-emf-ruby; no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Ruby lens validator (lib/eikogram/emf/conform/validator.rb)",
+          "url": "https://github.com/eikogram/eikogram-emf-ruby/blob/main/lib/eikogram/emf/conform/validator.rb"
+        },
+        {
+          "label": "Requirement manifest (lib/eikogram/emf/conformance/manifest)",
+          "url": "https://github.com/eikogram/eikogram-emf-ruby/tree/main/lib/eikogram/emf/conformance/manifest"
+        },
+        {
+          "label": "eikogram-emf README",
+          "url": "https://github.com/eikogram/eikogram-emf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-emf-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "Report profile id emf-tolerant.",
+        "16 of 16 fixture files pass under tolerant.",
+        "Ruby lens only: the Rust hub EMF lens is a 23-id structural core, not this 374-row manifest.",
+        "The lens covers the WMF, EMF and EMF+ rules; the hub has no WMF conform lens.",
+        "The manifest is the scope statement: a deferred or blocked:model row is a check the lens does not make."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "emf",
+      "profile": "emf",
+      "aliases": [],
+      "label": "Structural profile (hub lens, default)",
+      "engine": "rust",
+      "status": "partial",
+      "scope": "Rust structural core over MS-EMF: 23 requirement ids covering the header (signature, size, version, bytes, record count, reserved, bounds, frame, device, millimeters, description, pixel format), record framing, EOF placement, trailing/unframed bytes and parser recovery.",
+      "rules": 23,
+      "registered": null,
+      "parity": "none",
+      "parity_detail": "No external validator comparison; the hub lens is exercised by claricle-rs tests/conform.rs.",
+      "evidence": [
+        {
+          "label": "Rust hub EMF lens (claricle-rs src/emf_conform.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/src/emf_conform.rs"
+        },
+        {
+          "label": "Hub conform tests (claricle-rs tests/conform.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
+        },
+        {
+          "label": "Hub conform entry (claricle-rs src/lib.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
+        }
+      ],
+      "notes": [
+        "Default hub profile; every byte input yields a report and parse failures are findings, never Error::Decode.",
+        "Report profile id emf.",
+        "Rust EMF lens is structural core only: record payload semantics (geometry, bitmap buffers, text runs, EMF+ comments, WMF containers) are not decoded, unlike the Ruby lens's 374-row manifest."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "emf",
+      "profile": "emf-strict",
+      "aliases": [],
+      "label": "Strict profile (hub lens)",
+      "engine": "rust",
+      "status": "partial",
+      "scope": "The same 23 structural-core requirement ids at their declared severity.",
+      "rules": 23,
+      "registered": null,
+      "parity": "none",
+      "parity_detail": "No external validator comparison; the hub lens is exercised by claricle-rs tests/conform.rs.",
+      "evidence": [
+        {
+          "label": "Rust hub EMF lens (claricle-rs src/emf_conform.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/src/emf_conform.rs"
+        },
+        {
+          "label": "Hub conform tests (claricle-rs tests/conform.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
+        },
+        {
+          "label": "Hub conform entry (claricle-rs src/lib.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
+        }
+      ],
+      "notes": [
+        "The report profile id emf-strict is shared with the Ruby strict profile, but this lens is the structural core, not the Ruby 374-row manifest.",
+        "Report profile id emf-strict.",
+        "Rust EMF lens is structural core only: record payload semantics (geometry, bitmap buffers, text runs, EMF+ comments, WMF containers) are not decoded, unlike the Ruby lens's 374-row manifest."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "emf",
+      "profile": "emf-tolerant",
+      "aliases": [],
+      "label": "Tolerant profile (hub lens)",
+      "engine": "rust",
+      "status": "partial",
+      "scope": "The same 23 structural-core requirement ids with the 13 rules carrying a tolerant reason downgraded from error to warning with the reason in the waiver context; the hard structural rules stay errors.",
+      "rules": 23,
+      "registered": null,
+      "parity": "none",
+      "parity_detail": "No external validator comparison; the hub lens is exercised by claricle-rs tests/conform.rs.",
+      "evidence": [
+        {
+          "label": "Rust hub EMF lens (claricle-rs src/emf_conform.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/src/emf_conform.rs"
+        },
+        {
+          "label": "Hub conform tests (claricle-rs tests/conform.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
+        },
+        {
+          "label": "Hub conform entry (claricle-rs src/lib.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
+        }
+      ],
+      "notes": [
+        "Report profile id emf-tolerant.",
+        "Rust EMF lens is structural core only: record payload semantics (geometry, bitmap buffers, text runs, EMF+ comments, WMF containers) are not decoded, unlike the Ruby lens's 374-row manifest."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "cgm",
+      "profile": "webcgm-2.1",
+      "aliases": [
+        "webcgm21"
+      ],
+      "label": "WebCGM 2.1",
+      "engine": "both",
+      "status": "shipped",
+      "scope": "WebCGM 2.1 profile (W3C Recommendation 17 December 2008) over the typed CGM model: binary encoding, permitted element set, required delimiters and descriptors, single picture, metafile versions 1-4, metric scaling mode, 8-bit character coding announcer, ProfileId/ProfileEd/ColourClass, non-zero VDC extents and clip rectangles, permitted precision values, and font/character-set lists for graphical text.",
+      "rules": 29,
+      "registered": 29,
+      "parity": "self-reported",
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-cgm-ruby; no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Ruby lens validator (lib/eikogram/cgm/conform/validator.rb)",
+          "url": "https://github.com/eikogram/eikogram-cgm-ruby/blob/main/lib/eikogram/cgm/conform/validator.rb"
+        },
+        {
+          "label": "eikogram-cgm README",
+          "url": "https://github.com/eikogram/eikogram-cgm-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-cgm-ruby/blob/main/data/conformance_metrics.json"
+        },
+        {
+          "label": "Rust hub CGM lens (crates/cgm/src/conform.rs)",
+          "url": "https://github.com/eikogram/eikogram-cgm/blob/main/crates/cgm/src/conform.rs"
+        },
+        {
+          "label": "Rust hub CGM codes (crates/cgm/src/webcgm.rs)",
+          "url": "https://github.com/eikogram/eikogram-cgm/blob/main/crates/cgm/src/webcgm.rs"
+        },
+        {
+          "label": "Hub conform tests (claricle-rs tests/conform.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
+        }
+      ],
+      "notes": [
+        "The Rust hub accepts the profile argument name webcgm21 and writes report profile id webcgm-2.1; it composes the folded eikogram-cgm lens over the same 29 WebCGM 2.1 diagnostic codes (requirement ids webcgm.<code>).",
+        "Both binary CGM and ISO/IEC 8632-4 clear-text CGM are decoded by the lens.",
+        "One profile only: no profile fixture corpus is shipped."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "pdf",
+      "profile": "pdf_a/a1a",
+      "aliases": [],
+      "label": "PDF/A-1 (a1a)",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "PDF/A-1 level A (ISO 19005-1) archival rules over the typed Eikogram::Pdf model.",
+      "rules": 15,
+      "registered": 15,
+      "parity": "self-reported",
+      "parity_flavour": null,
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-pdf-ruby; this profile is outside the 12-flavour veraPDF parity harness and has no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Ruby profile source (pdf_a.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/pdf_a.rb"
+        },
+        {
+          "label": "eikogram-pdf README",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "Ruby lens only: the Rust hub PDF lens defines the pdfa4, pdfua2 and wtpdf profiles plus the structural default."
+      ]
+    },
+    {
+      "format": "pdf",
+      "profile": "pdf_a/a1b",
+      "aliases": [],
+      "label": "PDF/A-1 (a1b)",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "PDF/A-1 level B (ISO 19005-1) archival rules over the typed Eikogram::Pdf model.",
+      "rules": 15,
+      "registered": 15,
+      "parity": "veraPDF 1.30.2 180/180",
+      "parity_flavour": "1b",
+      "parity_detail": "Flavour 1b of the recorded veraPDF 1.30.2 parity harness (15 fixtures, 180/180 agreeing verdicts across 12 flavours).",
+      "evidence": [
+        {
+          "label": "Ruby profile source (pdf_a.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/pdf_a.rb"
+        },
+        {
+          "label": "eikogram-pdf README",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/data/conformance_metrics.json"
+        },
+        {
+          "label": "veraPDF parity harness (verapdf_parity_spec.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/spec/eikogram/pdf/conformance/verapdf_parity_spec.rb"
+        }
+      ],
+      "notes": [
+        "Ruby lens only: the Rust hub PDF lens defines the pdfa4, pdfua2 and wtpdf profiles plus the structural default."
+      ]
+    },
+    {
+      "format": "pdf",
+      "profile": "pdf_a/a2a",
+      "aliases": [],
+      "label": "PDF/A-2 (a2a)",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "PDF/A-2 level A (ISO 19005-2) archival rules over the typed Eikogram::Pdf model.",
+      "rules": 14,
+      "registered": 14,
+      "parity": "self-reported",
+      "parity_flavour": null,
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-pdf-ruby; this profile is outside the 12-flavour veraPDF parity harness and has no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Ruby profile source (pdf_a.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/pdf_a.rb"
+        },
+        {
+          "label": "eikogram-pdf README",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "Ruby lens only: the Rust hub PDF lens defines the pdfa4, pdfua2 and wtpdf profiles plus the structural default."
+      ]
+    },
+    {
+      "format": "pdf",
+      "profile": "pdf_a/a2b",
+      "aliases": [],
+      "label": "PDF/A-2 (a2b)",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "PDF/A-2 level B (ISO 19005-2) archival rules over the typed Eikogram::Pdf model.",
+      "rules": 14,
+      "registered": 14,
+      "parity": "veraPDF 1.30.2 180/180",
+      "parity_flavour": "2b",
+      "parity_detail": "Flavour 2b of the recorded veraPDF 1.30.2 parity harness (15 fixtures, 180/180 agreeing verdicts across 12 flavours).",
+      "evidence": [
+        {
+          "label": "Ruby profile source (pdf_a.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/pdf_a.rb"
+        },
+        {
+          "label": "eikogram-pdf README",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/data/conformance_metrics.json"
+        },
+        {
+          "label": "veraPDF parity harness (verapdf_parity_spec.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/spec/eikogram/pdf/conformance/verapdf_parity_spec.rb"
+        }
+      ],
+      "notes": [
+        "Ruby lens only: the Rust hub PDF lens defines the pdfa4, pdfua2 and wtpdf profiles plus the structural default."
+      ]
+    },
+    {
+      "format": "pdf",
+      "profile": "pdf_a/a2u",
+      "aliases": [],
+      "label": "PDF/A-2u (a2u)",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "PDF/A-2u (ISO 19005-2) archival rules adding the Unicode mapping requirements.",
+      "rules": 16,
+      "registered": 16,
+      "parity": "veraPDF 1.30.2 180/180",
+      "parity_flavour": "2u",
+      "parity_detail": "Flavour 2u of the recorded veraPDF 1.30.2 parity harness (15 fixtures, 180/180 agreeing verdicts across 12 flavours).",
+      "evidence": [
+        {
+          "label": "Ruby profile source (pdf_a.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/pdf_a.rb"
+        },
+        {
+          "label": "eikogram-pdf README",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/data/conformance_metrics.json"
+        },
+        {
+          "label": "veraPDF parity harness (verapdf_parity_spec.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/spec/eikogram/pdf/conformance/verapdf_parity_spec.rb"
+        }
+      ],
+      "notes": [
+        "Ruby lens only: the Rust hub PDF lens defines the pdfa4, pdfua2 and wtpdf profiles plus the structural default."
+      ]
+    },
+    {
+      "format": "pdf",
+      "profile": "pdf_a/a3a",
+      "aliases": [],
+      "label": "PDF/A-3 (a3a)",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "PDF/A-3 level A (ISO 19005-3) archival rules over the typed Eikogram::Pdf model.",
+      "rules": 11,
+      "registered": 11,
+      "parity": "self-reported",
+      "parity_flavour": null,
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-pdf-ruby; this profile is outside the 12-flavour veraPDF parity harness and has no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Ruby profile source (pdf_a.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/pdf_a.rb"
+        },
+        {
+          "label": "eikogram-pdf README",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "Ruby lens only: the Rust hub PDF lens defines the pdfa4, pdfua2 and wtpdf profiles plus the structural default."
+      ]
+    },
+    {
+      "format": "pdf",
+      "profile": "pdf_a/a3b",
+      "aliases": [],
+      "label": "PDF/A-3 (a3b)",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "PDF/A-3 level B (ISO 19005-3) archival rules over the typed Eikogram::Pdf model.",
+      "rules": 11,
+      "registered": 11,
+      "parity": "veraPDF 1.30.2 180/180",
+      "parity_flavour": "3b",
+      "parity_detail": "Flavour 3b of the recorded veraPDF 1.30.2 parity harness (15 fixtures, 180/180 agreeing verdicts across 12 flavours).",
+      "evidence": [
+        {
+          "label": "Ruby profile source (pdf_a.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/pdf_a.rb"
+        },
+        {
+          "label": "eikogram-pdf README",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/data/conformance_metrics.json"
+        },
+        {
+          "label": "veraPDF parity harness (verapdf_parity_spec.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/spec/eikogram/pdf/conformance/verapdf_parity_spec.rb"
+        }
+      ],
+      "notes": [
+        "Ruby lens only: the Rust hub PDF lens defines the pdfa4, pdfua2 and wtpdf profiles plus the structural default."
+      ]
+    },
+    {
+      "format": "pdf",
+      "profile": "pdf_a/a3u",
+      "aliases": [],
+      "label": "PDF/A-3u (a3u)",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "PDF/A-3u (ISO 19005-3) archival rules adding the Unicode mapping requirements.",
+      "rules": 13,
+      "registered": 13,
+      "parity": "veraPDF 1.30.2 180/180",
+      "parity_flavour": "3u",
+      "parity_detail": "Flavour 3u of the recorded veraPDF 1.30.2 parity harness (15 fixtures, 180/180 agreeing verdicts across 12 flavours).",
+      "evidence": [
+        {
+          "label": "Ruby profile source (pdf_a.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/pdf_a.rb"
+        },
+        {
+          "label": "eikogram-pdf README",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/data/conformance_metrics.json"
+        },
+        {
+          "label": "veraPDF parity harness (verapdf_parity_spec.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/spec/eikogram/pdf/conformance/verapdf_parity_spec.rb"
+        }
+      ],
+      "notes": [
+        "Ruby lens only: the Rust hub PDF lens defines the pdfa4, pdfua2 and wtpdf profiles plus the structural default."
+      ]
+    },
+    {
+      "format": "pdf",
+      "profile": "pdf_a/a4",
+      "aliases": [],
+      "label": "PDF/A-4 (a4)",
+      "engine": "both",
+      "status": "shipped",
+      "scope": "PDF/A-4 (ISO 19005-4:2020) rules over the typed Eikogram::Pdf model.",
+      "rules": 16,
+      "registered": 16,
+      "parity": "veraPDF 1.30.2 180/180",
+      "parity_flavour": "4",
+      "parity_detail": "Flavour 4 of the recorded veraPDF 1.30.2 parity harness (15 fixtures, 180/180 agreeing verdicts across 12 flavours).",
+      "evidence": [
+        {
+          "label": "Ruby profile source (pdf_a.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/pdf_a.rb"
+        },
+        {
+          "label": "eikogram-pdf README",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/data/conformance_metrics.json"
+        },
+        {
+          "label": "veraPDF parity harness (verapdf_parity_spec.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/spec/eikogram/pdf/conformance/verapdf_parity_spec.rb"
+        },
+        {
+          "label": "Rust hub PDF lens (crates/pdf/src/conform.rs)",
+          "url": "https://github.com/eikogram/eikogram-pdf/blob/main/crates/pdf/src/conform.rs"
+        }
+      ],
+      "notes": [
+        "The Rust hub profile pdfa4 (report id pdf-a-4) runs 8 structural checks (PDFA4-001..008) over the typed PDF model: a subset of the Ruby PDF/A-4 profile's 16 declared rules."
+      ]
+    },
+    {
+      "format": "pdf",
+      "profile": "pdf_a/a4e",
+      "aliases": [],
+      "label": "PDF/A-4e (a4e)",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "PDF/A-4e engineering level (ISO 19005-4) rules permitting embedded files.",
+      "rules": 18,
+      "registered": 18,
+      "parity": "veraPDF 1.30.2 180/180",
+      "parity_flavour": "4e",
+      "parity_detail": "Flavour 4e of the recorded veraPDF 1.30.2 parity harness (15 fixtures, 180/180 agreeing verdicts across 12 flavours).",
+      "evidence": [
+        {
+          "label": "Ruby profile source (pdf_a.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/pdf_a.rb"
+        },
+        {
+          "label": "eikogram-pdf README",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/data/conformance_metrics.json"
+        },
+        {
+          "label": "veraPDF parity harness (verapdf_parity_spec.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/spec/eikogram/pdf/conformance/verapdf_parity_spec.rb"
+        }
+      ],
+      "notes": [
+        "Ruby lens only: the Rust hub PDF lens defines the pdfa4, pdfua2 and wtpdf profiles plus the structural default."
+      ]
+    },
+    {
+      "format": "pdf",
+      "profile": "pdf_a/a4f",
+      "aliases": [],
+      "label": "PDF/A-4f (a4f)",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "PDF/A-4f file-attachment level (ISO 19005-4) rules; requires the EmbeddedFiles name tree.",
+      "rules": 18,
+      "registered": 18,
+      "parity": "veraPDF 1.30.2 180/180",
+      "parity_flavour": "4f",
+      "parity_detail": "Flavour 4f of the recorded veraPDF 1.30.2 parity harness (15 fixtures, 180/180 agreeing verdicts across 12 flavours).",
+      "evidence": [
+        {
+          "label": "Ruby profile source (pdf_a.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/pdf_a.rb"
+        },
+        {
+          "label": "eikogram-pdf README",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/data/conformance_metrics.json"
+        },
+        {
+          "label": "veraPDF parity harness (verapdf_parity_spec.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/spec/eikogram/pdf/conformance/verapdf_parity_spec.rb"
+        }
+      ],
+      "notes": [
+        "Ruby lens only: the Rust hub PDF lens defines the pdfa4, pdfua2 and wtpdf profiles plus the structural default."
+      ]
+    },
+    {
+      "format": "pdf",
+      "profile": "pdf_a4_deep",
+      "aliases": [],
+      "label": "PDF/A-4-deep",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "Deep PDF/A-4 rule set behind the PDF/A-4 profile.",
+      "rules": 3,
+      "registered": 3,
+      "parity": "self-reported",
+      "parity_flavour": null,
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-pdf-ruby; this profile is outside the 12-flavour veraPDF parity harness and has no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Ruby profile source (pdf_a4_deep.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/pdf_a4_deep.rb"
+        },
+        {
+          "label": "eikogram-pdf README",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "Ruby lens only: the Rust hub PDF lens defines the pdfa4, pdfua2 and wtpdf profiles plus the structural default."
+      ]
+    },
+    {
+      "format": "pdf",
+      "profile": "pdf_ua/ua1",
+      "aliases": [],
+      "label": "PDF/UA-1 (ua1)",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "PDF/UA-1 (ISO 14289) accessibility rules over the typed Eikogram::Pdf model.",
+      "rules": 17,
+      "registered": 17,
+      "parity": "veraPDF 1.30.2 180/180",
+      "parity_flavour": "ua1",
+      "parity_detail": "Flavour ua1 of the recorded veraPDF 1.30.2 parity harness (15 fixtures, 180/180 agreeing verdicts across 12 flavours).",
+      "evidence": [
+        {
+          "label": "Ruby profile source (pdf_ua.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/pdf_ua.rb"
+        },
+        {
+          "label": "eikogram-pdf README",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/data/conformance_metrics.json"
+        },
+        {
+          "label": "veraPDF parity harness (verapdf_parity_spec.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/spec/eikogram/pdf/conformance/verapdf_parity_spec.rb"
+        }
+      ],
+      "notes": [
+        "Ruby lens only: the Rust hub PDF lens defines the pdfa4, pdfua2 and wtpdf profiles plus the structural default."
+      ]
+    },
+    {
+      "format": "pdf",
+      "profile": "pdf_ua/ua2",
+      "aliases": [],
+      "label": "PDF/UA-2 (ua2)",
+      "engine": "both",
+      "status": "shipped",
+      "scope": "PDF/UA-2 (ISO 14289-2:2024) accessibility rules over the typed Eikogram::Pdf model.",
+      "rules": 42,
+      "registered": 42,
+      "parity": "veraPDF 1.30.2 180/180",
+      "parity_flavour": "ua2",
+      "parity_detail": "Flavour ua2 of the recorded veraPDF 1.30.2 parity harness (15 fixtures, 180/180 agreeing verdicts across 12 flavours).",
+      "evidence": [
+        {
+          "label": "Ruby profile source (pdf_ua2.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/pdf_ua2.rb"
+        },
+        {
+          "label": "eikogram-pdf README",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/data/conformance_metrics.json"
+        },
+        {
+          "label": "veraPDF parity harness (verapdf_parity_spec.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/spec/eikogram/pdf/conformance/verapdf_parity_spec.rb"
+        },
+        {
+          "label": "Rust hub PDF lens (crates/pdf/src/conform.rs)",
+          "url": "https://github.com/eikogram/eikogram-pdf/blob/main/crates/pdf/src/conform.rs"
+        }
+      ],
+      "notes": [
+        "The Rust hub profile pdfua2 (report id pdf-ua-2) runs 8 structural checks (PDFUA2-001..008) over the typed PDF model: a subset of the Ruby PDF/UA-2 profile's 42 declared rules."
+      ]
+    },
+    {
+      "format": "pdf",
+      "profile": "pdf_ua2_deep",
+      "aliases": [],
+      "label": "PDF/UA-2-deep",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "Deep PDF/UA-2 rule set behind the PDF/UA-2 profile.",
+      "rules": 3,
+      "registered": 3,
+      "parity": "self-reported",
+      "parity_flavour": null,
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-pdf-ruby; this profile is outside the 12-flavour veraPDF parity harness and has no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Ruby profile source (pdf_ua2_deep.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/pdf_ua2_deep.rb"
+        },
+        {
+          "label": "eikogram-pdf README",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "Ruby lens only: the Rust hub PDF lens defines the pdfa4, pdfua2 and wtpdf profiles plus the structural default."
+      ]
+    },
+    {
+      "format": "pdf",
+      "profile": "pdf_ua_tagging_deep",
+      "aliases": [],
+      "label": "PDF/UA-tagging-deep",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "PDF/UA tagging deep checks behind the PDF/UA-2 profile.",
+      "rules": 4,
+      "registered": 4,
+      "parity": "self-reported",
+      "parity_flavour": null,
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-pdf-ruby; this profile is outside the 12-flavour veraPDF parity harness and has no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Ruby profile source (pdf_ua_tagging_deep.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/pdf_ua_tagging_deep.rb"
+        },
+        {
+          "label": "eikogram-pdf README",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "Ruby lens only: the Rust hub PDF lens defines the pdfa4, pdfua2 and wtpdf profiles plus the structural default."
+      ]
+    },
+    {
+      "format": "pdf",
+      "profile": "wtpdf/wt1a",
+      "aliases": [],
+      "label": "WTPDF 1.0 Accessibility (wt1a)",
+      "engine": "both",
+      "status": "shipped",
+      "scope": "WTPDF 1.0 Accessibility (wt1a) rules over the typed Eikogram::Pdf model.",
+      "rules": 42,
+      "registered": 42,
+      "parity": "veraPDF 1.30.2 180/180",
+      "parity_flavour": "wt1a",
+      "parity_detail": "Flavour wt1a of the recorded veraPDF 1.30.2 parity harness (15 fixtures, 180/180 agreeing verdicts across 12 flavours).",
+      "evidence": [
+        {
+          "label": "Ruby profile source (wtpdf.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/wtpdf.rb"
+        },
+        {
+          "label": "eikogram-pdf README",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/data/conformance_metrics.json"
+        },
+        {
+          "label": "veraPDF parity harness (verapdf_parity_spec.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/spec/eikogram/pdf/conformance/verapdf_parity_spec.rb"
+        },
+        {
+          "label": "Rust hub PDF lens (crates/pdf/src/conform.rs)",
+          "url": "https://github.com/eikogram/eikogram-pdf/blob/main/crates/pdf/src/conform.rs"
+        }
+      ],
+      "notes": [
+        "The Rust hub profile wtpdf (report id wtpdf-1-0) runs 5 structural checks (WTPDF-001..005: WTPDF XMP declaration, StructTreeRoot, MarkInfo/Marked); it is a single WTPDF 1.0 profile that does not separate the Accessibility (wt1a) and Reuse (wt1r) levels."
+      ]
+    },
+    {
+      "format": "pdf",
+      "profile": "wtpdf/wt1r",
+      "aliases": [],
+      "label": "WTPDF 1.0 Reuse (wt1r)",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "WTPDF 1.0 Reuse (wt1r) rules, relaxing the accessibility-only rules.",
+      "rules": 33,
+      "registered": 33,
+      "parity": "veraPDF 1.30.2 180/180",
+      "parity_flavour": "wt1r",
+      "parity_detail": "Flavour wt1r of the recorded veraPDF 1.30.2 parity harness (15 fixtures, 180/180 agreeing verdicts across 12 flavours).",
+      "evidence": [
+        {
+          "label": "Ruby profile source (wtpdf.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/wtpdf.rb"
+        },
+        {
+          "label": "eikogram-pdf README",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/data/conformance_metrics.json"
+        },
+        {
+          "label": "veraPDF parity harness (verapdf_parity_spec.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/spec/eikogram/pdf/conformance/verapdf_parity_spec.rb"
+        }
+      ],
+      "notes": [
+        "Ruby lens only for the Reuse level: the hub's single wtpdf profile is listed with wt1a and does not select wt1r."
+      ]
+    },
+    {
+      "format": "pdf",
+      "profile": "pdf_x/x1a",
+      "aliases": [],
+      "label": "PDF/X-1a (x1a)",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "PDF/X-1a (ISO 15930) print-exchange rules over the typed Eikogram::Pdf model.",
+      "rules": 7,
+      "registered": 7,
+      "parity": "self-reported",
+      "parity_flavour": null,
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-pdf-ruby; this profile is outside the 12-flavour veraPDF parity harness and has no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Ruby profile source (pdf_x.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/pdf_x.rb"
+        },
+        {
+          "label": "eikogram-pdf README",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "Ruby lens only: the Rust hub PDF lens defines the pdfa4, pdfua2 and wtpdf profiles plus the structural default."
+      ]
+    },
+    {
+      "format": "pdf",
+      "profile": "pdf_x/x3",
+      "aliases": [],
+      "label": "PDF/X-3 (x3)",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "PDF/X-3 (ISO 15930) print-exchange rules over the typed Eikogram::Pdf model.",
+      "rules": 6,
+      "registered": 6,
+      "parity": "self-reported",
+      "parity_flavour": null,
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-pdf-ruby; this profile is outside the 12-flavour veraPDF parity harness and has no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Ruby profile source (pdf_x.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/pdf_x.rb"
+        },
+        {
+          "label": "eikogram-pdf README",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "Ruby lens only: the Rust hub PDF lens defines the pdfa4, pdfua2 and wtpdf profiles plus the structural default."
+      ]
+    },
+    {
+      "format": "pdf",
+      "profile": "pdf_x/x4",
+      "aliases": [],
+      "label": "PDF/X-4 (x4)",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "PDF/X-4 (ISO 15930) print-exchange rules over the typed Eikogram::Pdf model.",
+      "rules": 6,
+      "registered": 6,
+      "parity": "self-reported",
+      "parity_flavour": null,
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-pdf-ruby; this profile is outside the 12-flavour veraPDF parity harness and has no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Ruby profile source (pdf_x.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/pdf_x.rb"
+        },
+        {
+          "label": "eikogram-pdf README",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "Ruby lens only: the Rust hub PDF lens defines the pdfa4, pdfua2 and wtpdf profiles plus the structural default."
+      ]
+    },
+    {
+      "format": "pdf",
+      "profile": "pdf_x/x6",
+      "aliases": [],
+      "label": "PDF/X-6 (x6)",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "PDF/X-6 (ISO 15930) print-exchange rules over the typed Eikogram::Pdf model.",
+      "rules": 8,
+      "registered": 8,
+      "parity": "self-reported",
+      "parity_flavour": null,
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-pdf-ruby; this profile is outside the 12-flavour veraPDF parity harness and has no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Ruby profile source (pdf_x.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/pdf_x.rb"
+        },
+        {
+          "label": "eikogram-pdf README",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "Ruby lens only: the Rust hub PDF lens defines the pdfa4, pdfua2 and wtpdf profiles plus the structural default."
+      ]
+    },
+    {
+      "format": "pdf",
+      "profile": "pdf_vt/vt1",
+      "aliases": [],
+      "label": "PDF/VT-1 (vt1)",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "PDF/VT-1 (ISO 16612) variable-data print rules over the typed Eikogram::Pdf model.",
+      "rules": 4,
+      "registered": 4,
+      "parity": "self-reported",
+      "parity_flavour": null,
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-pdf-ruby; this profile is outside the 12-flavour veraPDF parity harness and has no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Ruby profile source (pdf_vt.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/pdf_vt.rb"
+        },
+        {
+          "label": "eikogram-pdf README",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "Ruby lens only: the Rust hub PDF lens defines the pdfa4, pdfua2 and wtpdf profiles plus the structural default."
+      ]
+    },
+    {
+      "format": "pdf",
+      "profile": "pdf_vt/vt2",
+      "aliases": [],
+      "label": "PDF/VT-2 (vt2)",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "PDF/VT-2 (ISO 16612) variable-data print rules over the typed Eikogram::Pdf model.",
+      "rules": 5,
+      "registered": 5,
+      "parity": "self-reported",
+      "parity_flavour": null,
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-pdf-ruby; this profile is outside the 12-flavour veraPDF parity harness and has no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Ruby profile source (pdf_vt.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/pdf_vt.rb"
+        },
+        {
+          "label": "eikogram-pdf README",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "Ruby lens only: the Rust hub PDF lens defines the pdfa4, pdfua2 and wtpdf profiles plus the structural default."
+      ]
+    },
+    {
+      "format": "pdf",
+      "profile": "pades/B-B",
+      "aliases": [],
+      "label": "PAdES-B-B (B-B)",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "PAdES-B-B (ETSI EN 319 142-1) signature profile rules.",
+      "rules": 2,
+      "registered": 2,
+      "parity": "self-reported",
+      "parity_flavour": null,
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-pdf-ruby; this profile is outside the 12-flavour veraPDF parity harness and has no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Ruby profile source (pades.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/pades.rb"
+        },
+        {
+          "label": "eikogram-pdf README",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "Ruby lens only: the Rust hub PDF lens defines the pdfa4, pdfua2 and wtpdf profiles plus the structural default.",
+        "The lens checks the signature profile; the library does not generate, edit or sign PDFs."
+      ]
+    },
+    {
+      "format": "pdf",
+      "profile": "pades/B-T",
+      "aliases": [],
+      "label": "PAdES-B-T (B-T)",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "PAdES-B-T (ETSI EN 319 142-1) signature profile rules.",
+      "rules": 3,
+      "registered": 3,
+      "parity": "self-reported",
+      "parity_flavour": null,
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-pdf-ruby; this profile is outside the 12-flavour veraPDF parity harness and has no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Ruby profile source (pades.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/pades.rb"
+        },
+        {
+          "label": "eikogram-pdf README",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "Ruby lens only: the Rust hub PDF lens defines the pdfa4, pdfua2 and wtpdf profiles plus the structural default.",
+        "The lens checks the signature profile; the library does not generate, edit or sign PDFs."
+      ]
+    },
+    {
+      "format": "pdf",
+      "profile": "pades/B-LT",
+      "aliases": [],
+      "label": "PAdES-B-LT (B-LT)",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "PAdES-B-LT (ETSI EN 319 142-1) signature profile rules.",
+      "rules": 4,
+      "registered": 4,
+      "parity": "self-reported",
+      "parity_flavour": null,
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-pdf-ruby; this profile is outside the 12-flavour veraPDF parity harness and has no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Ruby profile source (pades.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/pades.rb"
+        },
+        {
+          "label": "eikogram-pdf README",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "Ruby lens only: the Rust hub PDF lens defines the pdfa4, pdfua2 and wtpdf profiles plus the structural default.",
+        "The lens checks the signature profile; the library does not generate, edit or sign PDFs."
+      ]
+    },
+    {
+      "format": "pdf",
+      "profile": "pades/B-LTA",
+      "aliases": [],
+      "label": "PAdES-B-LTA (B-LTA)",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "PAdES-B-LTA (ETSI EN 319 142-1) signature profile rules.",
+      "rules": 5,
+      "registered": 5,
+      "parity": "self-reported",
+      "parity_flavour": null,
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-pdf-ruby; this profile is outside the 12-flavour veraPDF parity harness and has no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Ruby profile source (pades.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/pades.rb"
+        },
+        {
+          "label": "eikogram-pdf README",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "Ruby lens only: the Rust hub PDF lens defines the pdfa4, pdfua2 and wtpdf profiles plus the structural default.",
+        "The lens checks the signature profile; the library does not generate, edit or sign PDFs."
+      ]
+    },
+    {
+      "format": "pdf",
+      "profile": "ltv",
+      "aliases": [],
+      "label": "LTV",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "LTV long-term validation rules (ETSI EN 319 102-1 per the lens README).",
+      "rules": 4,
+      "registered": 4,
+      "parity": "self-reported",
+      "parity_flavour": null,
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-pdf-ruby; this profile is outside the 12-flavour veraPDF parity harness and has no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Ruby profile source (ltv.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/ltv.rb"
+        },
+        {
+          "label": "eikogram-pdf README",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "Ruby lens only: the Rust hub PDF lens defines the pdfa4, pdfua2 and wtpdf profiles plus the structural default.",
+        "The lens checks the signature profile; the library does not generate, edit or sign PDFs."
+      ]
+    },
+    {
+      "format": "pdf",
+      "profile": "pdf_2_af",
+      "aliases": [],
+      "label": "PDF 2.0 AF",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "PDF 2.0 Associated Files (PDF 2.0 App Note 002) rules over the typed Eikogram::Pdf model.",
+      "rules": 4,
+      "registered": 4,
+      "parity": "self-reported",
+      "parity_flavour": null,
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-pdf-ruby; this profile is outside the 12-flavour veraPDF parity harness and has no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Ruby profile source (pdf_2_af.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/pdf_2_af.rb"
+        },
+        {
+          "label": "eikogram-pdf README",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "Ruby lens only: the Rust hub PDF lens defines the pdfa4, pdfua2 and wtpdf profiles plus the structural default."
+      ]
+    },
+    {
+      "format": "pdf",
+      "profile": "tagged_pdf",
+      "aliases": [],
+      "label": "TaggedPDF",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "Tagged PDF (ISO 32000-2) rules over the typed Eikogram::Pdf model.",
+      "rules": 5,
+      "registered": 5,
+      "parity": "self-reported",
+      "parity_flavour": null,
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-pdf-ruby; this profile is outside the 12-flavour veraPDF parity harness and has no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Ruby profile source (tagged_pdf.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/tagged_pdf.rb"
+        },
+        {
+          "label": "eikogram-pdf README",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "Ruby lens only: the Rust hub PDF lens defines the pdfa4, pdfua2 and wtpdf profiles plus the structural default."
+      ]
+    },
+    {
+      "format": "pdf",
+      "profile": "structure_elements",
+      "aliases": [],
+      "label": "Structure elements",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "Structure-element rules over the typed Eikogram::Pdf model (ISO 32000-2).",
+      "rules": 3,
+      "registered": 3,
+      "parity": "self-reported",
+      "parity_flavour": null,
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-pdf-ruby; this profile is outside the 12-flavour veraPDF parity harness and has no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Ruby profile source (structure_elements.rb)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/structure_elements.rb"
+        },
+        {
+          "label": "eikogram-pdf README",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-pdf-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "Ruby lens only: the Rust hub PDF lens defines the pdfa4, pdfua2 and wtpdf profiles plus the structural default."
+      ]
+    },
+    {
+      "format": "pdf",
+      "profile": "structural",
+      "aliases": [],
+      "label": "Structural default (hub lens)",
+      "engine": "rust",
+      "status": "shipped",
+      "scope": "Well-formedness only: the bytes must parse as a PDF document; no conformance profile is claimed and the report carries the structural profile id with no diagnostics.",
+      "rules": null,
+      "registered": null,
+      "parity": "none",
+      "parity_detail": "Default hub lens only; no external validator comparison and no published profile measurement.",
+      "evidence": [
+        {
+          "label": "Rust hub PDF lens (crates/pdf/src/conform.rs)",
+          "url": "https://github.com/eikogram/eikogram-pdf/blob/main/crates/pdf/src/conform.rs"
+        },
+        {
+          "label": "Hub conform tests (claricle-rs tests/conform.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
+        },
+        {
+          "label": "Hub conform entry (claricle-rs src/lib.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
+        }
+      ],
+      "notes": [
+        "Default when no profile is named; the hub also accepts the name structural explicitly.",
+        "known_profiles() lists pdfa4, pdfua2 and wtpdf only; the structural default is not a conformance profile and fails no check beyond parsing."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "ps",
+      "profile": "postscript-level-1",
+      "aliases": [],
+      "label": "Language level 1",
+      "engine": "both",
+      "status": "shipped",
+      "scope": "PostScript language level 1: grammar (postscript.grammar.syntax), operator availability against the level-1 vocabulary (postscript.level.operator-available: 229 operators available, 152 restricted) and unknown-name warnings (postscript.vocabulary.known-name).",
+      "rules": 381,
+      "registered": 381,
+      "parity": "self-reported",
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-ps-ruby; no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Ruby lens (lib/eikogram/ps/conform.rb)",
+          "url": "https://github.com/eikogram/eikogram-ps-ruby/blob/main/lib/eikogram/ps/conform.rb"
+        },
+        {
+          "label": "eikogram-ps README",
+          "url": "https://github.com/eikogram/eikogram-ps-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-ps-ruby/blob/main/data/conformance_metrics.json"
+        },
+        {
+          "label": "Rust hub PS lens (crates/eikogram-ps/src/conform.rs)",
+          "url": "https://github.com/eikogram/eikogram-ps-rs/blob/main/crates/eikogram-ps/src/conform.rs"
+        },
+        {
+          "label": "Hub conform tests (claricle-rs tests/conform.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
+        }
+      ],
+      "notes": [
+        "The Rust hub composes the folded PostScript lens (eikogram-ps 0.1.6) under the same profile ids; both lenses emit the three requirement ids postscript.grammar.syntax, postscript.level.operator-available and postscript.vocabulary.known-name.",
+        "With no profile named the level comes from the source's %%LanguageLevel header; Level 3 when absent or outside 1..3.",
+        "Grammar errors stop validation before the model checks; unknown-name findings are warnings and do not make a report invalid.",
+        "No profile fixture corpus is shipped for this profile."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "ps",
+      "profile": "postscript-level-2",
+      "aliases": [],
+      "label": "Language level 2",
+      "engine": "both",
+      "status": "shipped",
+      "scope": "PostScript language level 2: grammar (postscript.grammar.syntax), operator availability against the level-2 vocabulary (postscript.level.operator-available: 342 operators available, 39 restricted) and unknown-name warnings (postscript.vocabulary.known-name).",
+      "rules": 381,
+      "registered": 381,
+      "parity": "self-reported",
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-ps-ruby; no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Ruby lens (lib/eikogram/ps/conform.rb)",
+          "url": "https://github.com/eikogram/eikogram-ps-ruby/blob/main/lib/eikogram/ps/conform.rb"
+        },
+        {
+          "label": "eikogram-ps README",
+          "url": "https://github.com/eikogram/eikogram-ps-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-ps-ruby/blob/main/data/conformance_metrics.json"
+        },
+        {
+          "label": "Rust hub PS lens (crates/eikogram-ps/src/conform.rs)",
+          "url": "https://github.com/eikogram/eikogram-ps-rs/blob/main/crates/eikogram-ps/src/conform.rs"
+        },
+        {
+          "label": "Hub conform tests (claricle-rs tests/conform.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
+        }
+      ],
+      "notes": [
+        "The Rust hub composes the folded PostScript lens (eikogram-ps 0.1.6) under the same profile ids; both lenses emit the three requirement ids postscript.grammar.syntax, postscript.level.operator-available and postscript.vocabulary.known-name.",
+        "With no profile named the level comes from the source's %%LanguageLevel header; Level 3 when absent or outside 1..3.",
+        "Grammar errors stop validation before the model checks; unknown-name findings are warnings and do not make a report invalid.",
+        "No profile fixture corpus is shipped for this profile."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "ps",
+      "profile": "postscript-level-3",
+      "aliases": [],
+      "label": "Language level 3",
+      "engine": "both",
+      "status": "shipped",
+      "scope": "PostScript language level 3: grammar (postscript.grammar.syntax), operator availability against the level-3 vocabulary (postscript.level.operator-available: 381 operators available, 0 restricted) and unknown-name warnings (postscript.vocabulary.known-name).",
+      "rules": 381,
+      "registered": 381,
+      "parity": "self-reported",
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-ps-ruby; no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Ruby lens (lib/eikogram/ps/conform.rb)",
+          "url": "https://github.com/eikogram/eikogram-ps-ruby/blob/main/lib/eikogram/ps/conform.rb"
+        },
+        {
+          "label": "eikogram-ps README",
+          "url": "https://github.com/eikogram/eikogram-ps-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikogram/eikogram-ps-ruby/blob/main/data/conformance_metrics.json"
+        },
+        {
+          "label": "Rust hub PS lens (crates/eikogram-ps/src/conform.rs)",
+          "url": "https://github.com/eikogram/eikogram-ps-rs/blob/main/crates/eikogram-ps/src/conform.rs"
+        },
+        {
+          "label": "Hub conform tests (claricle-rs tests/conform.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
+        }
+      ],
+      "notes": [
+        "The Rust hub composes the folded PostScript lens (eikogram-ps 0.1.6) under the same profile ids; both lenses emit the three requirement ids postscript.grammar.syntax, postscript.level.operator-available and postscript.vocabulary.known-name.",
+        "With no profile named the level comes from the source's %%LanguageLevel header; Level 3 when absent or outside 1..3.",
+        "Grammar errors stop validation before the model checks; unknown-name findings are warnings and do not make a report invalid.",
+        "No profile fixture corpus is shipped for this profile."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "wmf",
+      "profile": null,
+      "aliases": [],
+      "label": "No conform lens",
+      "engine": "none",
+      "status": "no-lens",
+      "scope": "No WMF conform lens: the hub conform answers Error::NoConformLens; WMF is inspect and convert only in the hub (source-only, no writer). The Ruby eikogram-emf lens carries the MS-WMF rule manifest (122 rows: 102 implemented, 2 blocked:model, 18 not_checkable) under its strict and tolerant profiles alongside EMF and EMF+.",
+      "rules": null,
+      "registered": null,
+      "parity": "none",
+      "parity_detail": "No conform lens, so no conformance verdict or parity evidence.",
+      "evidence": [
+        {
+          "label": "Hub conform entry: NoConformLens for the formats without a lens (claricle-rs src/lib.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
+        },
+        {
+          "label": "Hub conform tests: NoConformLens asserted for the 11 no-lens formats (claricle-rs tests/conform.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
+        },
+        {
+          "label": "eikogram-emf README (WMF/EMF/EMF+ lens)",
+          "url": "https://github.com/eikogram/eikogram-emf-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "WMF requirement manifest (lib/eikogram/emf/conformance/manifest/wmf.yml)",
+          "url": "https://github.com/eikogram/eikogram-emf-ruby/blob/main/lib/eikogram/emf/conformance/manifest/wmf.yml"
+        }
+      ],
+      "notes": [
+        "No hub conform lens: the claricle Ruby handler registers WMF for inspect and conversion only; conform answers Error::NoConformLens.",
+        "The Ruby eikogram-emf lens validates WMF records (MS-WMF manifest, 122 rows) under its strict and tolerant profiles; see the EMF rows."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "png",
+      "profile": "archive",
+      "aliases": [],
+      "label": "Archive",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "Archive: Long-term preservation with full metadata. Chunk-level validation over PNG, APNG, MNG and JNG (47 chunk validators); chunk policy 4 required, 18 optional, 0 prohibited.",
+      "rules": 368,
+      "registered": 368,
+      "parity": "self-reported",
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikopixel-png-ruby; no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Validation profiles (config/validation_profiles.yml)",
+          "url": "https://github.com/eikopixel/eikopixel-png-ruby/blob/main/config/validation_profiles.yml"
+        },
+        {
+          "label": "Diagnostics catalog (config/diagnostics.yml)",
+          "url": "https://github.com/eikopixel/eikopixel-png-ruby/blob/main/config/diagnostics.yml"
+        },
+        {
+          "label": "eikopixel-png README",
+          "url": "https://github.com/eikopixel/eikopixel-png-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikopixel/eikopixel-png-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "192 of 192 profile fixtures pass (100%).",
+        "Ruby lens only: the Rust hub PNG lens exposes one chunk-level profile (png-1.2), not the six Ruby profiles."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "png",
+      "profile": "default",
+      "aliases": [],
+      "label": "Default",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "Default: Permissive validation (all standard chunks allowed). Chunk-level validation over PNG, APNG, MNG and JNG (47 chunk validators); chunk policy 3 required, 21 optional, 0 prohibited.",
+      "rules": 368,
+      "registered": 368,
+      "parity": "self-reported",
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikopixel-png-ruby; no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Validation profiles (config/validation_profiles.yml)",
+          "url": "https://github.com/eikopixel/eikopixel-png-ruby/blob/main/config/validation_profiles.yml"
+        },
+        {
+          "label": "Diagnostics catalog (config/diagnostics.yml)",
+          "url": "https://github.com/eikopixel/eikopixel-png-ruby/blob/main/config/diagnostics.yml"
+        },
+        {
+          "label": "eikopixel-png README",
+          "url": "https://github.com/eikopixel/eikopixel-png-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikopixel/eikopixel-png-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "192 of 192 profile fixtures pass (100%).",
+        "Ruby lens only: the Rust hub PNG lens exposes one chunk-level profile (png-1.2), not the six Ruby profiles."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "png",
+      "profile": "minimal",
+      "aliases": [],
+      "label": "Minimal",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "Minimal: Minimal valid PNG with only critical chunks. Chunk-level validation over PNG, APNG, MNG and JNG (47 chunk validators); chunk policy 3 required, 0 optional, 0 prohibited.",
+      "rules": 368,
+      "registered": 368,
+      "parity": "self-reported",
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikopixel-png-ruby; no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Validation profiles (config/validation_profiles.yml)",
+          "url": "https://github.com/eikopixel/eikopixel-png-ruby/blob/main/config/validation_profiles.yml"
+        },
+        {
+          "label": "Diagnostics catalog (config/diagnostics.yml)",
+          "url": "https://github.com/eikopixel/eikopixel-png-ruby/blob/main/config/diagnostics.yml"
+        },
+        {
+          "label": "eikopixel-png README",
+          "url": "https://github.com/eikopixel/eikopixel-png-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikopixel/eikopixel-png-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "192 of 192 profile fixtures pass (100%).",
+        "Ruby lens only: the Rust hub PNG lens exposes one chunk-level profile (png-1.2), not the six Ruby profiles."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "png",
+      "profile": "print",
+      "aliases": [],
+      "label": "Print",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "Print: High quality for printing. Chunk-level validation over PNG, APNG, MNG and JNG (47 chunk validators); chunk policy 4 required, 12 optional, 0 prohibited.",
+      "rules": 368,
+      "registered": 368,
+      "parity": "self-reported",
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikopixel-png-ruby; no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Validation profiles (config/validation_profiles.yml)",
+          "url": "https://github.com/eikopixel/eikopixel-png-ruby/blob/main/config/validation_profiles.yml"
+        },
+        {
+          "label": "Diagnostics catalog (config/diagnostics.yml)",
+          "url": "https://github.com/eikopixel/eikopixel-png-ruby/blob/main/config/diagnostics.yml"
+        },
+        {
+          "label": "eikopixel-png README",
+          "url": "https://github.com/eikopixel/eikopixel-png-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikopixel/eikopixel-png-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "192 of 192 profile fixtures pass (100%).",
+        "Ruby lens only: the Rust hub PNG lens exposes one chunk-level profile (png-1.2), not the six Ruby profiles."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "png",
+      "profile": "strict",
+      "aliases": [],
+      "label": "Strict",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "Strict: Full PNG specification compliance. Chunk-level validation over PNG, APNG, MNG and JNG (47 chunk validators); chunk policy 3 required, 21 optional, 0 prohibited.",
+      "rules": 368,
+      "registered": 368,
+      "parity": "self-reported",
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikopixel-png-ruby; no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Validation profiles (config/validation_profiles.yml)",
+          "url": "https://github.com/eikopixel/eikopixel-png-ruby/blob/main/config/validation_profiles.yml"
+        },
+        {
+          "label": "Diagnostics catalog (config/diagnostics.yml)",
+          "url": "https://github.com/eikopixel/eikopixel-png-ruby/blob/main/config/diagnostics.yml"
+        },
+        {
+          "label": "eikopixel-png README",
+          "url": "https://github.com/eikopixel/eikopixel-png-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikopixel/eikopixel-png-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "192 of 192 profile fixtures pass (100%).",
+        "Ruby lens only: the Rust hub PNG lens exposes one chunk-level profile (png-1.2), not the six Ruby profiles."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "png",
+      "profile": "web",
+      "aliases": [],
+      "label": "Web",
+      "engine": "ruby",
+      "status": "shipped",
+      "scope": "Web: Optimized for web browsers. Chunk-level validation over PNG, APNG, MNG and JNG (47 chunk validators); chunk policy 3 required, 10 optional, 3 prohibited.",
+      "rules": 368,
+      "registered": 368,
+      "parity": "self-reported",
+      "parity_detail": "Self-reported by script/conformance_metrics.rb in eikopixel-png-ruby; no external validator comparison recorded.",
+      "evidence": [
+        {
+          "label": "Validation profiles (config/validation_profiles.yml)",
+          "url": "https://github.com/eikopixel/eikopixel-png-ruby/blob/main/config/validation_profiles.yml"
+        },
+        {
+          "label": "Diagnostics catalog (config/diagnostics.yml)",
+          "url": "https://github.com/eikopixel/eikopixel-png-ruby/blob/main/config/diagnostics.yml"
+        },
+        {
+          "label": "eikopixel-png README",
+          "url": "https://github.com/eikopixel/eikopixel-png-ruby/blob/main/README.adoc"
+        },
+        {
+          "label": "Conformance metrics (data/conformance_metrics.json)",
+          "url": "https://github.com/eikopixel/eikopixel-png-ruby/blob/main/data/conformance_metrics.json"
+        }
+      ],
+      "notes": [
+        "192 of 192 profile fixtures pass (100%).",
+        "Ruby lens only: the Rust hub PNG lens exposes one chunk-level profile (png-1.2), not the six Ruby profiles."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "png",
+      "profile": "png-1.2",
+      "aliases": [
+        "png",
+        "png1"
+      ],
+      "label": "PNG 1.2 datastream (hub lens)",
+      "engine": "rust",
+      "status": "partial",
+      "scope": "One chunk-level PNG 1.2 (ISO/IEC 15948:2004, technically identical to W3C REC-PNG-20031110) profile with 80 requirement ids: 8-byte signature, chunk framing length/type/data/CRC-32, chunk-type characters and reserved bit, unknown critical chunks, IHDR fields, PLTE and tRNS rules, IDAT/IEND ordering and multiplicity, APNG acTL/fcTL/fdAT basic rules, and bounded-input policy limits.",
+      "rules": 80,
+      "registered": null,
+      "parity": "none",
+      "parity_detail": "No external validator comparison; the hub lens is exercised by claricle-rs tests/conform.rs.",
+      "evidence": [
+        {
+          "label": "Rust hub PNG lens (claricle-rs src/png_conform.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/src/png_conform.rs"
+        },
+        {
+          "label": "Hub conform tests (claricle-rs tests/conform.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
+        },
+        {
+          "label": "Hub conform entry (claricle-rs src/lib.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
+        },
+        {
+          "label": "Shared requirement catalog (eikopixel-png-ruby config/diagnostics.yml)",
+          "url": "https://github.com/eikopixel/eikopixel-png-ruby/blob/main/config/diagnostics.yml"
+        }
+      ],
+      "notes": [
+        "Rust PNG lens is chunk-level and never inflates IDAT: a well-formed chunk tree with valid CRCs conforms even when its zlib stream is corrupt; ancillary chunk payloads are checked for framing, chunk-type legality and CRC only.",
+        "MNG and JNG datastreams are detected and reported as unsupported (png.signature.unsupported); this profile validates PNG datastreams only.",
+        "The hub lens defines one profile (argument names png, png-1.2 and png1; report profile id png-1.2, producer claricle); the six Ruby profiles (archive, default, minimal, print, strict, web) are not exposed by the hub.",
+        "Every byte input yields a report: a non-PNG signature is a finding (all.signature.unknown or png.signature.unsupported), never Error::Decode."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "dib",
+      "profile": null,
+      "aliases": [],
+      "label": "No conform lens",
+      "engine": "none",
+      "status": "no-lens",
+      "scope": "No conform lens: DIB is conversion only through the Eikopixel Surface; the hub conform answers Error::NoConformLens (never a fake pass).",
+      "rules": null,
+      "registered": null,
+      "parity": "none",
+      "parity_detail": "No conform lens, so no conformance verdict or parity evidence.",
+      "evidence": [
+        {
+          "label": "Hub conform entry: NoConformLens for the formats without a lens (claricle-rs src/lib.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
+        },
+        {
+          "label": "Hub conform tests: NoConformLens asserted for the 11 no-lens formats (claricle-rs tests/conform.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
+        }
+      ],
+      "notes": [
+        "No conform lens for DIB; conversions compose through the Eikopixel Surface and conform answers Error::NoConformLens."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "jpeg",
+      "profile": null,
+      "aliases": [],
+      "label": "No conform lens",
+      "engine": "none",
+      "status": "no-lens",
+      "scope": "No conform lens: JPEG is conversion only through the Eikopixel Surface codec lane; the hub conform answers Error::NoConformLens (never a fake pass).",
+      "rules": null,
+      "registered": null,
+      "parity": "none",
+      "parity_detail": "No conform lens, so no conformance verdict or parity evidence.",
+      "evidence": [
+        {
+          "label": "Hub conform entry: NoConformLens for the formats without a lens (claricle-rs src/lib.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
+        },
+        {
+          "label": "Hub conform tests: NoConformLens asserted for the 11 no-lens formats (claricle-rs tests/conform.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
+        }
+      ],
+      "notes": [
+        "No conform lens for JPEG; the format is covered by conversion and receipts, not by a conformance lens, and conform answers Error::NoConformLens."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "webp",
+      "profile": null,
+      "aliases": [],
+      "label": "No conform lens",
+      "engine": "none",
+      "status": "no-lens",
+      "scope": "No conform lens: WEBP is conversion only through the Eikopixel Surface codec lane; the hub conform answers Error::NoConformLens (never a fake pass).",
+      "rules": null,
+      "registered": null,
+      "parity": "none",
+      "parity_detail": "No conform lens, so no conformance verdict or parity evidence.",
+      "evidence": [
+        {
+          "label": "Hub conform entry: NoConformLens for the formats without a lens (claricle-rs src/lib.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
+        },
+        {
+          "label": "Hub conform tests: NoConformLens asserted for the 11 no-lens formats (claricle-rs tests/conform.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
+        }
+      ],
+      "notes": [
+        "No conform lens for WEBP; the format is covered by conversion and receipts, not by a conformance lens, and conform answers Error::NoConformLens."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "tiff",
+      "profile": null,
+      "aliases": [],
+      "label": "No conform lens",
+      "engine": "none",
+      "status": "no-lens",
+      "scope": "No conform lens: TIFF is conversion only through the Eikopixel Surface codec lane; the hub conform answers Error::NoConformLens (never a fake pass).",
+      "rules": null,
+      "registered": null,
+      "parity": "none",
+      "parity_detail": "No conform lens, so no conformance verdict or parity evidence.",
+      "evidence": [
+        {
+          "label": "Hub conform entry: NoConformLens for the formats without a lens (claricle-rs src/lib.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
+        },
+        {
+          "label": "Hub conform tests: NoConformLens asserted for the 11 no-lens formats (claricle-rs tests/conform.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
+        }
+      ],
+      "notes": [
+        "No conform lens for TIFF; the format is covered by conversion and receipts, not by a conformance lens, and conform answers Error::NoConformLens."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "gif",
+      "profile": null,
+      "aliases": [],
+      "label": "No conform lens",
+      "engine": "none",
+      "status": "no-lens",
+      "scope": "No conform lens: GIF is conversion only through the Eikopixel Surface codec lane; the hub conform answers Error::NoConformLens (never a fake pass).",
+      "rules": null,
+      "registered": null,
+      "parity": "none",
+      "parity_detail": "No conform lens, so no conformance verdict or parity evidence.",
+      "evidence": [
+        {
+          "label": "Hub conform entry: NoConformLens for the formats without a lens (claricle-rs src/lib.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
+        },
+        {
+          "label": "Hub conform tests: NoConformLens asserted for the 11 no-lens formats (claricle-rs tests/conform.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
+        }
+      ],
+      "notes": [
+        "No conform lens for GIF; the format is covered by conversion and receipts, not by a conformance lens, and conform answers Error::NoConformLens."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "bmp",
+      "profile": null,
+      "aliases": [],
+      "label": "No conform lens",
+      "engine": "none",
+      "status": "no-lens",
+      "scope": "No conform lens: BMP is conversion only through the Eikopixel Surface codec lane; the hub conform answers Error::NoConformLens (never a fake pass).",
+      "rules": null,
+      "registered": null,
+      "parity": "none",
+      "parity_detail": "No conform lens, so no conformance verdict or parity evidence.",
+      "evidence": [
+        {
+          "label": "Hub conform entry: NoConformLens for the formats without a lens (claricle-rs src/lib.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
+        },
+        {
+          "label": "Hub conform tests: NoConformLens asserted for the 11 no-lens formats (claricle-rs tests/conform.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
+        }
+      ],
+      "notes": [
+        "No conform lens for BMP; the format is covered by conversion and receipts, not by a conformance lens, and conform answers Error::NoConformLens."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "avif",
+      "profile": null,
+      "aliases": [],
+      "label": "No conform lens",
+      "engine": "none",
+      "status": "no-lens",
+      "scope": "No conform lens: AVIF is conversion only through the Eikopixel Surface codec lane; the hub conform answers Error::NoConformLens (never a fake pass).",
+      "rules": null,
+      "registered": null,
+      "parity": "none",
+      "parity_detail": "No conform lens, so no conformance verdict or parity evidence.",
+      "evidence": [
+        {
+          "label": "Hub conform entry: NoConformLens for the formats without a lens (claricle-rs src/lib.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
+        },
+        {
+          "label": "Hub conform tests: NoConformLens asserted for the 11 no-lens formats (claricle-rs tests/conform.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
+        }
+      ],
+      "notes": [
+        "No conform lens for AVIF; the format is covered by conversion and receipts, not by a conformance lens, and conform answers Error::NoConformLens."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "jxl",
+      "profile": null,
+      "aliases": [],
+      "label": "No conform lens",
+      "engine": "none",
+      "status": "no-lens",
+      "scope": "No conform lens: JXL is conversion only through the Eikopixel Surface codec lane; the hub conform answers Error::NoConformLens (never a fake pass).",
+      "rules": null,
+      "registered": null,
+      "parity": "none",
+      "parity_detail": "No conform lens, so no conformance verdict or parity evidence.",
+      "evidence": [
+        {
+          "label": "Hub conform entry: NoConformLens for the formats without a lens (claricle-rs src/lib.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
+        },
+        {
+          "label": "Hub conform tests: NoConformLens asserted for the 11 no-lens formats (claricle-rs tests/conform.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
+        }
+      ],
+      "notes": [
+        "No conform lens for JXL; the format is covered by conversion and receipts, not by a conformance lens, and conform answers Error::NoConformLens."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "heic",
+      "profile": null,
+      "aliases": [],
+      "label": "No conform lens",
+      "engine": "none",
+      "status": "no-lens",
+      "scope": "No conform lens: HEIC is conversion only through the Eikopixel Surface codec lane; the hub conform answers Error::NoConformLens (never a fake pass).",
+      "rules": null,
+      "registered": null,
+      "parity": "none",
+      "parity_detail": "No conform lens, so no conformance verdict or parity evidence.",
+      "evidence": [
+        {
+          "label": "Hub conform entry: NoConformLens for the formats without a lens (claricle-rs src/lib.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
+        },
+        {
+          "label": "Hub conform tests: NoConformLens asserted for the 11 no-lens formats (claricle-rs tests/conform.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
+        }
+      ],
+      "notes": [
+        "No conform lens for HEIC; the format is covered by conversion and receipts, not by a conformance lens, and conform answers Error::NoConformLens."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "qr",
+      "profile": null,
+      "aliases": [],
+      "label": "No conform lens",
+      "engine": "none",
+      "status": "no-lens",
+      "scope": "No conform lens: QR is the Eikomatrix Matrix lane, conversion only; the hub conform answers Error::NoConformLens (never a fake pass).",
+      "rules": null,
+      "registered": null,
+      "parity": "none",
+      "parity_detail": "No conform lens, so no conformance verdict or parity evidence.",
+      "evidence": [
+        {
+          "label": "Hub conform entry: NoConformLens for the formats without a lens (claricle-rs src/lib.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
+        },
+        {
+          "label": "Hub conform tests: NoConformLens asserted for the 11 no-lens formats (claricle-rs tests/conform.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
+        }
+      ],
+      "notes": [
+        "No conform lens for QR; conversions compose through the Eikomatrix Matrix and conform answers Error::NoConformLens."
+      ],
+      "parity_flavour": null
+    }
+  ]
+}

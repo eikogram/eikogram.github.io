@@ -13,11 +13,23 @@ import {
   sourceRepoName,
 } from '../data/measurements';
 import { MATRIX_SOURCE, MATRIX_STATS, conversionPairCount } from '../data/formats';
+import {
+  CONFORMANCE_MATRIX,
+  CONFORMANCE_MATRIX_SCHEMA,
+  ENGINE_LABELS,
+  STATUS_LABELS,
+  conformanceMatrixFormats,
+  conformanceMatrixStats,
+  conformanceRowsForFormat,
+  isVeraPdfParityRow,
+} from '../data/conformance-matrix';
 
 const { benchmark } = MEASUREMENTS;
 const matrix = MATRIX_STATS;
 const pairCount = conversionPairCount();
 const summary = benchmark.summary;
+const statusMatrix = conformanceMatrixStats();
+const statusMatrixFormats = conformanceMatrixFormats();
 ---
 
 <BaseLayout
@@ -70,6 +82,143 @@ const summary = benchmark.summary;
       <code>bit_depth_reduced</code> and <code>colorspace_converted</code> where
       it applies.
     </p>
+  </section>
+
+  <section class="container" id="conformance-matrix" aria-labelledby="conformance-matrix-heading">
+    <h2 class="group-title" id="conformance-matrix-heading">Conformance status matrix</h2>
+    <p class="group-note">
+      One row per format and profile or lens: the engine that ships the lens
+      profile (Ruby, Rust, both, or none), the requirement scope with the
+      published counts where they exist, the parity evidence recorded for it,
+      the status, and links to the lens repository paths. The matrix is
+      assembled from the per-profile measurement sections below, the recorded
+      veraPDF parity evidence of eikogram-pdf 0.8.19, and the Rust hub conform
+      entry point of claricle 0.4.12. The same data is published as
+      <a href="/conformance-matrix.json">conformance-matrix.json</a>
+      (<code>{CONFORMANCE_MATRIX_SCHEMA}</code>).
+    </p>
+    <dl class="environment">
+      <div><dt>Formats</dt><dd>{statusMatrix.formats}</dd></div>
+      <div><dt>Formats with a lens</dt><dd>{statusMatrix.lensFormats}</dd></div>
+      <div><dt>Formats without a lens</dt><dd>{statusMatrix.noLensFormats}</dd></div>
+      <div><dt>Rows</dt><dd>{statusMatrix.rows}</dd></div>
+      <div><dt>Profiles</dt><dd>{statusMatrix.profiles}</dd></div>
+      <div><dt>Engine</dt><dd>Ruby {statusMatrix.ruby} · Rust {statusMatrix.rust} · Both {statusMatrix.both} · None {statusMatrix.none}</dd></div>
+      <div><dt>Status</dt><dd>{statusMatrix.shipped} shipped · {statusMatrix.partial} partial · {statusMatrix.noLens} no lens</dd></div>
+      <div><dt>veraPDF parity rows</dt><dd>{statusMatrix.verapdfParity}</dd></div>
+    </dl>
+
+    {statusMatrixFormats.map((entry) => {
+      const rows = conformanceRowsForFormat(entry.format);
+      return (
+        <div class="format-block">
+          <h3 class="format-head">
+            <a href={`/formats/${entry.format}/`}>{entry.name}</a>
+            <span class="format-long">{entry.long_name}</span>
+            <span class:list={['badge', `engine-${entry.engine}`]}>{ENGINE_LABELS[entry.engine]}</span>
+            <span class:list={['status', entry.status]}>{STATUS_LABELS[entry.status]}</span>
+          </h3>
+          <p class="format-summary">{entry.summary}</p>
+          <div class="ia-table-wrap" role="region" aria-label={`Conformance status for ${entry.name}`} tabindex="0">
+            <table class="ia-table conformance-matrix-table">
+              <caption class="sr-only">
+                Conformance status matrix for {entry.name}: profile or lens,
+                engine availability, requirement scope and rule counts, parity
+                evidence, status and evidence links.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Profile / lens</th>
+                  <th scope="col">Engine</th>
+                  <th scope="col">Scope and rules</th>
+                  <th scope="col">Parity evidence</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Evidence</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr>
+                    <th scope="row">
+                      {row.profile ? <code>{row.profile}</code> : <span class="no-lens-label">No conform lens</span>}
+                      <p class="cell-detail">{row.label}</p>
+                      {row.aliases.length > 0 ? (
+                        <p class="cell-detail">
+                          aliases: {row.aliases.map((alias, index) => (
+                            <Fragment>{index > 0 ? ', ' : ''}<code>{alias}</code></Fragment>
+                          ))}
+                        </p>
+                      ) : null}
+                    </th>
+                    <td>
+                      <span class:list={['badge', `engine-${row.engine}`]}>{ENGINE_LABELS[row.engine]}</span>
+                    </td>
+                    <td class="scope-cell">
+                      <p class="scope-text">{row.scope}</p>
+                      {row.rules !== null ? (
+                        <p class="cell-detail">
+                          {row.rules} declared rules{row.registered !== null ? ` · ${row.registered} registered checks` : ''}
+                        </p>
+                      ) : null}
+                      {row.notes.length > 0 ? (
+                        <ul class="row-notes">
+                          {row.notes.map((note) => <li>{note}</li>)}
+                        </ul>
+                      ) : null}
+                    </td>
+                    <td>
+                      <span
+                        class:list={[
+                          'badge',
+                          isVeraPdfParityRow(row)
+                            ? 'parity-verapdf'
+                            : row.parity === 'none'
+                              ? 'parity-none'
+                              : 'parity-self',
+                        ]}
+                      >
+                        {row.parity}
+                      </span>
+                      {row.parity_flavour ? <p class="cell-detail">flavour <code>{row.parity_flavour}</code></p> : null}
+                      {row.parity_detail ? <p class="cell-detail">{row.parity_detail}</p> : null}
+                    </td>
+                    <td>
+                      <span class:list={['status', row.status]}>{STATUS_LABELS[row.status]}</span>
+                    </td>
+                    <td>
+                      <ul class="evidence-links">
+                        {row.evidence.map((evidence) => (
+                          <li>
+                            <a href={evidence.url} target="_blank" rel="noopener">{evidence.label}</a>
+                          </li>
+                        ))}
+                      </ul>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {entry.notes.length > 0 ? (
+            <ul class="format-notes">
+              {entry.notes.map((note) => <li>{note}</li>)}
+            </ul>
+          ) : null}
+        </div>
+      );
+    })}
+
+    <p class="group-source">
+      Engine availability: <strong>Ruby</strong> is the embedded Ruby lens
+      profile only; <strong>Rust</strong> is the Rust hub conform lens only;
+      <strong>Ruby + Rust</strong> is the same profile shipped in the Ruby
+      lens and composed by the hub; <strong>None</strong> is a format with no
+      conform lens, where conform answers <code>Error::NoConformLens</code>
+      rather than a fake pass. Counts are the published lens counts, and the
+      parity figure is the recorded veraPDF 1.30.2 harness where the flavour
+      is covered and self-reported lens counts otherwise.
+    </p>
+    <p class="group-source">{CONFORMANCE_MATRIX.note}</p>
   </section>
 
   <section class="container">
@@ -357,5 +506,118 @@ const summary = benchmark.summary;
   .matrix-more {
     margin-top: 1rem;
     font-size: 0.92rem;
+  }
+  .format-block {
+    margin: 2rem 0 0;
+  }
+  .format-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.65rem;
+    margin: 0 0 0.4rem;
+    font-size: 1.1rem;
+  }
+  .format-head a {
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+  .format-head a:hover {
+    color: var(--color-ink-brand);
+  }
+  .format-long {
+    font-size: 0.82rem;
+    font-weight: 400;
+    color: var(--color-ink-muted);
+  }
+  .format-summary {
+    margin: 0 0 0.75rem;
+    line-height: 1.6;
+    max-width: 78ch;
+    font-size: 0.93rem;
+  }
+  .conformance-matrix-table {
+    min-width: 960px;
+    font-size: 0.82rem;
+  }
+  .conformance-matrix-table tbody th {
+    vertical-align: top;
+  }
+  .scope-cell {
+    max-width: 46ch;
+  }
+  .scope-text {
+    margin: 0;
+    line-height: 1.5;
+  }
+  .row-notes,
+  .format-notes {
+    margin: 0.35rem 0 0;
+    padding-left: 1rem;
+    font-size: 0.78rem;
+    color: var(--color-ink-muted);
+    line-height: 1.5;
+  }
+  .format-notes {
+    max-width: 78ch;
+    font-size: 0.85rem;
+  }
+  .evidence-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.78rem;
+    line-height: 1.5;
+  }
+  .evidence-links li {
+    margin: 0 0 0.25rem;
+  }
+  .evidence-links a {
+    color: var(--color-ink-brand);
+  }
+  .badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 0.12rem 0.45rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-line);
+    white-space: nowrap;
+  }
+  .badge.engine-ruby {
+    color: var(--color-ink);
+    border-color: var(--color-ink);
+  }
+  .badge.engine-rust {
+    color: var(--color-fmt-raster);
+    border-color: var(--color-fmt-raster);
+  }
+  .badge.engine-both {
+    color: var(--color-ink-brand);
+    border-color: var(--color-ink-brand);
+  }
+  .badge.engine-none,
+  .badge.parity-self,
+  .badge.parity-none {
+    color: var(--color-ink-muted);
+  }
+  .badge.parity-verapdf {
+    color: var(--color-ink-brand);
+    border-color: var(--color-ink-brand);
+  }
+  .status.shipped {
+    color: var(--color-ink-brand);
+    border-color: var(--color-ink-brand);
+  }
+  .status.partial {
+    color: var(--color-fmt-png);
+    border-color: var(--color-fmt-png);
+  }
+  .status.no-lens {
+    color: var(--color-ink-muted);
+  }
+  .no-lens-label {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
   }
 </style>

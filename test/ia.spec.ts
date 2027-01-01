@@ -71,6 +71,14 @@ import {
   parityAgreeText,
   parityFlavours,
 } from '../src/data/conformance';
+import {
+  CONFORMANCE_MATRIX,
+  ENGINE_LABELS,
+  STATUS_LABELS,
+  conformanceMatrixFormats,
+  conformanceMatrixRows,
+  conformanceMatrixStats,
+} from '../src/data/conformance-matrix';
 
 const RETIRED_NAMES = [
   'eikogram-postsvg',
@@ -737,6 +745,109 @@ describe('built information architecture', () => {
     expect(text).toContain('33 (17 same-format, 16 target-WMF)');
   });
 
+  it('renders the conformance status matrix on the measurements page with every format, profile and the JSON endpoint', () => {
+    const html = readBuilt(outDir, '/measurements/');
+    expect(html).toContain('id="conformance-matrix"');
+    expect(html).toContain('Conformance status matrix');
+    expect(html).toContain('href="/conformance-matrix.json"');
+    const section = html.match(/<section\b[^>]*id="conformance-matrix"[\s\S]*?<\/section>/)?.[0];
+    expect(section, 'conformance matrix section').toBeDefined();
+    const decodeEntities = (value: string): string =>
+      value
+        .replace(/&#39;|&#x27;|&apos;/g, "'")
+        .replace(/&quot;/g, '"')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&amp;/g, '&');
+    const text = decodeEntities(stripTags(section!));
+    const stats = conformanceMatrixStats();
+    expect(stats.rows).toBe(68);
+    expect(stats.formats).toBe(17);
+    for (const term of [
+      'Formats with a lens',
+      'Formats without a lens',
+      'Rows',
+      'Profiles',
+      'veraPDF parity rows',
+      'Ruby 44',
+      'Rust 5',
+      'Both 8',
+      'None 11',
+      '53 shipped',
+      '4 partial',
+      '11 no lens',
+      '68',
+      '57',
+    ]) {
+      expect(text, `matrix summary ${term}`).toContain(term);
+    }
+    expect(text).toContain('eikogram-conformance-matrix/1');
+    expect(section).toContain(CONFORMANCE_MATRIX.note);
+    expect((section!.match(/class="format-block"/g) ?? []).length).toBe(17);
+    expect((section!.match(/class="ia-table conformance-matrix-table"/g) ?? []).length).toBe(17);
+    expect((section!.match(/class="badge engine-ruby"/g) ?? []).length).toBe(44);
+    expect((section!.match(/class="badge engine-rust"/g) ?? []).length).toBe(5);
+    expect((section!.match(/class="badge engine-both"/g) ?? []).length).toBe(8 + 6);
+    expect((section!.match(/class="badge engine-none"/g) ?? []).length).toBe(11 + 11);
+    expect((section!.match(/class="status shipped"/g) ?? []).length).toBe(53 + 6);
+    expect((section!.match(/class="status partial"/g) ?? []).length).toBe(4);
+    expect((section!.match(/class="status no-lens"/g) ?? []).length).toBe(11 + 11);
+    expect((section!.match(/class="badge parity-verapdf"/g) ?? []).length).toBe(12);
+    for (const entry of conformanceMatrixFormats()) {
+      expect(text, `matrix format ${entry.format}`).toContain(entry.name);
+      expect(section, `matrix format link ${entry.format}`).toContain(`href="/formats/${entry.format}/"`);
+      expect(text, `matrix format summary ${entry.format}`).toContain(entry.summary);
+      for (const note of entry.notes) {
+        expect(text, `matrix format note ${entry.format}`).toContain(note);
+      }
+      expect(text, `matrix engine label ${entry.format}`).toContain(ENGINE_LABELS[entry.engine]);
+      expect(text, `matrix status label ${entry.format}`).toContain(STATUS_LABELS[entry.status]);
+    }
+    for (const row of conformanceMatrixRows()) {
+      const key = `${row.format}:${row.profile ?? 'no-lens'}`;
+      expect(text, key).toContain(row.scope);
+      expect(text, key).toContain(row.label);
+      expect(text, key).toContain(row.parity);
+      expect(text, key).toContain(STATUS_LABELS[row.status]);
+      if (row.profile) expect(text, key).toContain(row.profile);
+      if (row.rules !== null) expect(text, key).toContain(`${row.rules} declared rules`);
+      if (row.registered !== null) expect(text, key).toContain(`${row.registered} registered checks`);
+      for (const note of row.notes) expect(text, key).toContain(note);
+      for (const link of row.evidence) {
+        expect(section, `matrix evidence ${key} ${link.url}`).toContain(`href="${link.url}"`);
+      }
+    }
+    for (const term of [
+      'Ruby + Rust',
+      'No lens',
+      'No conform lens',
+      'Error::NoConformLens',
+      'veraPDF 1.30.2 180/180',
+      'Flavour 1b',
+      'SVG 2 secure-static (opt-in)',
+      'svg-secure-static',
+      'structural core',
+      'never inflates IDAT',
+      '102 implemented',
+      'MS-WMF',
+      'Eikomatrix Matrix',
+    ]) {
+      expect(text, `matrix term ${term}`).toContain(term);
+    }
+    expect(section).toContain(
+      `https://github.com/eikogram/eikogram-pdf-ruby/blob/main/lib/eikogram/pdf/conformance/pdf_a.rb`
+    );
+    expect(section).toContain(
+      'https://github.com/claricle/claricle-rs/blob/main/src/emf_conform.rs'
+    );
+    // The machine-readable matrix is served statically and matches the module.
+    const published = JSON.parse(readFileSync(join(outDir, 'conformance-matrix.json'), 'utf8'));
+    expect(published).toEqual(CONFORMANCE_MATRIX);
+    expect(published.schema).toBe('eikogram-conformance-matrix/1');
+    expect(published.formats).toHaveLength(17);
+    expect(published.rows).toHaveLength(68);
+  });
+
   it('renders every format page with capabilities, profiles, targets and status', () => {
     for (const slug of ALL_FORMATS) {
       const html = readBuilt(outDir, formatHref(slug));
@@ -924,10 +1035,19 @@ describe('built information architecture', () => {
     expect(html).toContain('href="/measurements/"');
     expect(html).toContain('href="/receipts/"');
     expect(html).toContain('id="conformance"');
+    expect(html).toContain('id="conformance-matrix"');
+    expect(html).toContain('href="/measurements/#conformance-matrix"');
+    expect(html).toContain('href="/conformance-matrix.json"');
     expect(html).toContain('id="security"');
     expect(html).toContain('id="license"');
     expect(html).toContain('id="provenance"');
     expect(html).toContain('id="verifiable-receipts"');
+    expect(text).toContain('Conformance status matrix');
+    expect(text).toContain('68 rows across');
+    expect(text).toContain('17 formats');
+    expect(text).toContain('11 formats with no conform lens');
+    expect(text).toContain('Error::NoConformLens');
+    expect(text).toContain('conformance-matrix.json');
     expect(text).toContain('fuzz');
     expect(text).toContain('emf-rs');
     expect(text).toContain('eikogram-ps');
@@ -989,6 +1109,11 @@ describe('built information architecture', () => {
     expect(text).toContain('pull request #209');
     expect(html).toContain('href="/benchmarks/#conformance"');
     expect(html).toContain('href="/benchmarks/#fidelity"');
+    expect(html).toContain('href="/measurements/#conformance-matrix"');
+    expect(html).toContain('href="/conformance-matrix.json"');
+    expect(text).toContain('conformance status matrix');
+    expect(text).toContain('68 format-and-profile rows across 17 formats');
+    expect(text).toContain('11 formats with no conform lens');
     for (const flavour of parityFlavours()) {
       expect(text, `compare conformance flavour ${flavour}`).toContain(flavour);
     }

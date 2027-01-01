@@ -19,6 +19,7 @@ import {
   measuredRowCount,
   measuredToolCount,
 } from '../data/benchmarks';
+import { conformanceMatrixStats } from '../data/conformance-matrix';
 
 const DESCRIPTION =
   'An honest comparison of eikogram with ImageMagick, Ghostscript, fig2dev-rs, resvg, hayro/krilla, veraPDF and Arlington, and cloud converters: different scope, different guarantees, recorded veraPDF parity evidence and dated, reproducible benchmark results published for the cases that were measured.';
@@ -35,6 +36,7 @@ const parityText = parityAgreeText();
 const parityFlavoursList = parityFlavours();
 const embeddedFamilies = embeddedProfiles();
 const embeddedCount = embeddedProfileCount();
+const matrixStats = conformanceMatrixStats();
 
 interface Comparison {
   name: string;
@@ -271,7 +273,13 @@ const DIFFERENTIATORS = [
           does not present them as a live measurement. The
           {' '}<a class="ia-link" href="/benchmarks/#conformance">benchmarks page</a>
           carries the full comparison, the flavour and embedded-profile tables
-          and the reproduction pointer.
+          and the reproduction pointer. The
+          {' '}<a class="ia-link" href="/measurements/#conformance-matrix">conformance status matrix</a>
+          lists all {matrixStats.rows} format-and-profile rows across
+          {matrixStats.formats} formats — engine availability, scope, parity
+          evidence, status and evidence links — including the
+          {' '}{matrixStats.noLensFormats} formats with no conform lens, and is
+          published as <a class="ia-link" href="/conformance-matrix.json">conformance-matrix.json</a>.
         </p>
       </header>
       <div
