@@ -28,7 +28,7 @@ The `eikogram-pdf` library is a pure-Ruby PDF library: a byte-level reader, a ty
 
 ## The eikopixel raster models
 
-The Eikopixel Surface (`eikopixel` 0.2.0) is the raster super-model. PNG and DIB project through `eikopixel-png` 0.2.2 and `eikopixel-dib` 0.1.1, the eight pure-Rust codec crates (`eikopixel-jpeg`, `eikopixel-webp`, `eikopixel-tiff`, `eikopixel-gif`, `eikopixel-bmp`, `eikopixel-avif`, `eikopixel-jxl` and `eikopixel-heic`, all 0.1.0) implement the codec decode/encode contract over the Surface with a loss report, and the hub bridges the 0.1 and 0.2 surface layouts.
+The Eikopixel Surface (`eikopixel` 0.2.1) is the raster super-model, with straight-alpha blend modes, source-over compositing, high-quality separable resampling, capability metadata (`eikopixel-caps` 0.1.0) and ICC v2/v4 colour management through `eikopixel-cms` 0.1.0. PNG and DIB project through `eikopixel-png` 0.2.2 and `eikopixel-dib` 0.1.1; the Photoshop PSD/PSB model is `eikopixel-psd` 0.1.0, projecting the stored merged composite; and the twelve pure-Rust codec crates (`eikopixel-jpeg`, `eikopixel-webp`, `eikopixel-tiff`, `eikopixel-gif`, `eikopixel-bmp`, `eikopixel-avif`, `eikopixel-jxl`, `eikopixel-heic`, `eikopixel-pnm`, `eikopixel-tga`, `eikopixel-qoi` and `eikopixel-dds`, all 0.1.0) implement the codec decode/encode contract over the Surface with a loss report; the hub bridges the 0.1 and 0.2 surface layouts. The Eikobar Bar Symbol Model (`eikobar` 0.1.0) is the linear bar-code sibling super-model: the `Bars` symbol, `ToBars`/`FromBars` and the Code 128, EAN-13, UPC-A, Code 39 and PDF417 encoders and decoders.
 
 ## What a model provides
 

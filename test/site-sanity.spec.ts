@@ -182,9 +182,9 @@ describe('site sanity', () => {
       );
       expect(builtMatrix).toEqual(sourceMatrix);
       expect(builtMatrix.schema).toBe('eikogram-conformance-matrix/1');
-      expect(builtMatrix.formats).toHaveLength(17);
-      expect(builtMatrix.rows).toHaveLength(68);
-      expect(builtMatrix.rows.filter((row: { engine: string }) => row.engine === 'none')).toHaveLength(11);
+      expect(builtMatrix.formats).toHaveLength(22);
+      expect(builtMatrix.rows).toHaveLength(73);
+      expect(builtMatrix.rows.filter((row: { engine: string }) => row.engine === 'none')).toHaveLength(16);
       expect(
         builtMatrix.rows.filter((row: { parity: string }) => row.parity.startsWith('veraPDF'))
       ).toHaveLength(12);
@@ -302,6 +302,7 @@ describe('site sanity', () => {
   it('every project declares syntaxes from the format vocabulary and a valid packaging', () => {
     const vocabulary = new Set([
       'WMF', 'EMF', 'EMF+', 'PostScript', 'EPS', 'SVG', 'PNG', 'APNG', 'MNG', 'JNG', 'VIM', 'PDF', 'CGM', 'QR',
+      'Code 128', 'EAN-13', 'UPC-A', 'Code 39', 'PDF417',
     ]);
     for (const p of PROJECTS) {
       for (const f of p.syntaxes) {

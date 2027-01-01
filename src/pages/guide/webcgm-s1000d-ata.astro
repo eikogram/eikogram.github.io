@@ -65,7 +65,8 @@ claricle conform illustration.cgmtext --profile webcgm-2.1 --json`;
     (ISO/IEC 8632-4), models the metafile's elements and projects them through
     the Eikogram Drawing Model, embeds the WebCGM 2.1 conformance lens, and
     lets the claricle hub convert CGM to and from SVG, PDF, EMF, PostScript,
-    PNG, the eight raster codec formats and QR.
+    WMF, PNG, the twelve raster codec formats, PSD and QR (22 hub formats on
+    claricle-rs main after 0.4.13).
   </p>
 
   <h2>What is shipped</h2>
@@ -97,12 +98,12 @@ claricle conform illustration.cgmtext --profile webcgm-2.1 --json`;
         </tr>
         <tr>
           <th scope="row">CGM to SVG, PDF, EMF, PostScript, raster and QR</th>
-          <td>Claricle 0.4.12 hub matrix; CGM → PDF also runs in pure Ruby in claricle 0.3.15</td>
+          <td>claricle-rs main hub matrix after 0.4.13 (22 formats, 484 pairs); CGM → PDF also runs in pure Ruby in claricle 0.3.15</td>
           <td><code>claricle convert illustration.cgm --to svg</code></td>
         </tr>
         <tr>
           <th scope="row">Vector and raster sources to CGM</th>
-          <td>Claricle 0.4.12 hub matrix: SVG, EMF, PDF, PostScript and WMF to CGM, and every raster format by tracing</td>
+          <td>claricle-rs main hub matrix after 0.4.13 (22 formats): SVG, EMF, PDF, PostScript and WMF to CGM, and every raster format by tracing</td>
           <td><code>claricle convert illustration.svg --to cgm</code></td>
         </tr>
         <tr>
@@ -246,7 +247,7 @@ claricle conform illustration.cgmtext --profile webcgm-2.1 --json`;
         </tr>
         <tr>
           <th scope="row">CGM ↔ SVG, PDF, EMF, PostScript and raster conversions</th>
-          <td><strong>Shipped</strong> in the claricle 0.4.12 hub matrix; CGM → PDF also in pure Ruby</td>
+          <td><strong>Shipped</strong> in the claricle-rs main hub matrix after 0.4.13; CGM → PDF also in pure Ruby</td>
         </tr>
         <tr>
           <th scope="row">S1000D/ATA-specific WebCGM profile refresh</th>

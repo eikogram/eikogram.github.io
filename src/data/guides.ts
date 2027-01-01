@@ -64,7 +64,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
         group: 'migration',
         title: 'Migrating from ImageMagick to claricle',
         description:
-          'How to move ImageMagick’s vector, document and raster conversion jobs to claricle’s 17-format, 289-pair model-native matrix, deterministic LossReports, conformance lenses and receipts — while keeping ImageMagick for pixel editing.',
+          'How to move ImageMagick’s vector, document and raster conversion jobs to claricle’s 22-format, 484-pair model-native matrix, deterministic LossReports, conformance lenses and receipts — while keeping ImageMagick for pixel editing.',
       },
       {
         path: '/guide/migrating-from-vectory/',

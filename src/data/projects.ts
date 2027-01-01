@@ -5,11 +5,12 @@
  * own organizations — eikogram (vector drawings, the Eikogram Drawing Model
  * and its format models), eikopixel (the raster super-model, the Eikogram
  * Pixel Model, and its format models), eikomatrix (two-dimensional matrix
- * symbols) and eikobar (linear bar codes) — and claricle is the suite and hub.
+ * symbols) and eikobar (linear bar codes: the Eikobar Bar Symbol Model,
+ * eikobar.org and the org profile) — and claricle is the suite and hub.
  *
  * Every entry here describes a real repository in the eikogram, eikomatrix,
- * eikopixel, or claricle organization. Registry links are only present for
- * packages that are actually published.
+ * eikopixel, eikobar or claricle organization. Registry links are only present
+ * for packages that are actually published.
  */
 
 export type Role =
@@ -37,7 +38,12 @@ export type Format =
   | 'VIM'
   | 'PDF'
   | 'CGM'
-  | 'QR';
+  | 'QR'
+  | 'Code 128'
+  | 'EAN-13'
+  | 'UPC-A'
+  | 'Code 39'
+  | 'PDF417';
 
 /**
  * How the project ships its executable code: `pure` runs anywhere its language
@@ -68,7 +74,7 @@ export const ROLE_META: Record<Role, RoleMeta> = {
     label: 'Super-models',
     token: 'violet',
     description:
-      'Format-free projection models — eikogram, the Eikogram Drawing Model (EKM), for vector drawings, and eikopixel, the Eikogram Pixel Model, for pixel surfaces. Every conversion composes through them.',
+      'Format-free projection models — eikogram, the Eikogram Drawing Model (EKM), for vector drawings; eikopixel, the Eikogram Pixel Model (EPM), for pixel surfaces; eikomatrix, the Eikomatrix Matrix Symbol Model, for two-dimensional matrix symbols; and eikobar, the Eikobar Bar Symbol Model, for linear (1-D) bar codes. Every conversion composes through them.',
   },
   hub: {
     label: 'Hub',
@@ -192,6 +198,24 @@ export const PROJECTS: Project[] = [
     language: 'ruby',
     featured: true,
     order: 3,
+  },
+  {
+    id: 'eikobar',
+    name: 'eikobar',
+    title: 'eikobar',
+    tagline: 'The linear bar-code super-model: the Eikobar Bar Symbol Model.',
+    description:
+      'The format-free linear (1-D) bar-code super-model — the Eikobar Bar Symbol Model: one Bars symbol (symbology, data, module and element structure, quiet zones, checksum) with the ToBars and FromBars projection traits and the shared LossReport, plus the Code 128, EAN-13, UPC-A, Code 39 and PDF417 (ISO/IEC 15438) encoders and decoders and an SVG projection. The optional eikogram feature projects Bars into an eikogram::Drawing. The crate eikobar 0.1.0 lives in eikobar/eikobar; the public site is www.eikobar.org and the organization profile is eikobar/.github.',
+    role: 'super-model',
+    syntaxes: ['Code 128', 'EAN-13', 'UPC-A', 'Code 39', 'PDF417'],
+    packaging: 'pure',
+    github: 'https://github.com/eikobar/eikobar',
+    site: 'https://www.eikobar.org/',
+    crate: 'eikobar',
+    status: 'in-build',
+    language: 'rust',
+    featured: false,
+    order: 25,
   },
   {
     id: 'eikogram-emf',

@@ -3,11 +3,12 @@
  * vocabulary.
  *
  * Every snippet here is taken from a published package's own documentation:
- * the Rust hub crate claricle 0.4.12, the claricle 0.3.15 Ruby gem and its
- * CLI, eikogram-svg 0.14.12, the Python bindings (claricle 0.1.0 and
- * eikomatrix 0.1.0 on PyPI; eikogram and eikopixel 0.1.0 with wheels built)
- * and the TypeScript bindings (the claricle 0.1.0 npm package, renamed from
- * claricle-wasm, plus eikogram, eikopixel and eikomatrix 0.1.0). Published
+ * the Rust hub crate claricle 0.4.13 (main after that release wires 22
+ * formats), the claricle 0.3.15 Ruby gem and its CLI, eikogram-svg 0.14.12,
+ * the Python bindings (claricle 0.1.0 and eikomatrix 0.1.0 on PyPI; eikogram
+ * and eikopixel 0.1.0 with wheels built) and the TypeScript bindings (the
+ * claricle 0.1.0 npm package, renamed from claricle-wasm, plus eikogram,
+ * eikopixel and eikomatrix 0.1.0). Published
  * packages carry their install snippet; packages that are not on a registry
  * yet say so in their own entry and their status note.
  */
@@ -50,7 +51,7 @@ export const QUICKSTARTS: Quickstart[] = [
     runtime: 'Rust crate',
     status: 'published',
     packageName: 'claricle',
-    version: '0.4.12',
+    version: '0.4.13',
     install: 'cargo add claricle',
     language: 'rust',
     code: `use claricle::Format;
@@ -71,7 +72,7 @@ let (traced, report) = claricle::convert(&png, Format::Png, Format::Svg)?;
 let pdf = std::fs::read("archival.pdf")?;
 let report = claricle::conform(&pdf, Format::Pdf, Some("pdfa4"))?;
 println!("{} valid: {}", report.profile.id, report.is_valid());`,
-    note: 'claricle 0.4.12 is the Rust hub crate: the 17-format, 289-ordered-pair matrix of the 0.4.7 ledger (256 wired) carried through the raster codec releases, WMF as a source-only format, deterministic SVG repair through claricle::repair, and the hub SVG/PNG/EMF conform lenses. eikogram 0.1.7 is the underlying drawing super-model: the tracing feature added in 0.1.4 wires every raster format to SVG/EMF/CGM/PDF/PS, the 0.1.5 raster feature adds clip-from-path, pattern and hatch fills and embedded PNG/JPEG image compositing, 0.1.6 adds gradient fills, and 0.1.7 rasterizes text runs when fonts are supplied. eikogram-svg 0.2.3, eikogram-emf, eikogram-cgm, eikogram-pdf and eikogram-ps are the format models it composes, and the eikopixel 0.2 Surface lane carries PNG, DIB and the eight raster codec crates.',
+    note: 'claricle 0.4.13 is the published Rust hub crate (17 formats, 289 ordered pairs, 256 wired, plus multi-page PDF page selection); claricle-rs main after 0.4.13 carries the 22-format, 484-pair matrix (462 wired: 299 faithful, 136 lossy, 27 refused; only the 22 same-format pairs unsupported), the WMF writer (eikogram-emf 0.1.2), additive ConvertOptions (resize, colour management through eikopixel-cms, tracing presets, raster background) and the C2PA-compatible manifest lane (embed_c2pa/validate_c2pa for PNG, JPEG and PDF). eikogram 0.1.8 is the drawing super-model: the 0.1.4 tracing lane, 0.1.5 raster fills and image compositing, 0.1.6 gradients, 0.1.7 text runs with supplied fonts, and 0.1.8 enhanced tracing, text layout and pathops features. eikogram-svg 0.2.4, eikogram-emf 0.1.2, eikogram-cgm 0.1.2, eikogram-pdf 0.1.5 and eikogram-ps 0.1.7 are the format models it composes; the eikopixel 0.2.1 Surface lane carries PNG, DIB and the twelve published raster codec crates, with blend modes, resampling and ICC colour management through eikopixel-cms.',
     links: [
       { label: 'Rust quickstart', href: '/developers/rust/' },
       { label: 'crates.io', href: 'https://crates.io/crates/claricle', external: true },
@@ -111,7 +112,7 @@ receipt = Claricle::Publish.call("diagram.emf", out_dir: "build/print", targets:
 Claricle.convert("diagram.svg", to: :png, output: "diagram.png",
                  png_options: { width: 1200, background: "#ffffff" })
 Claricle.image_resize(svg_node, "logo.png", max_height, max_width)`,
-    note: 'The claricle 0.3.15 gem carries the format handlers, the embedded-lens adapters and the native hub lane; verifiable conversion receipts and verify-receipt arrived in 0.3.10, deterministic SVG repair with remediation hints in 0.3.11, the WMF handler in 0.3.12, repair receipts in 0.3.13, the legacy 0.13.7 parity surface — Claricle::Publish, claricle publish, PNG render options on convert, Claricle.image_resize / Claricle::ImageResize and claricle/asciidoctor — in 0.3.14, and the eight raster codec hub formats (JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL and HEIC) as hub-only handlers with pure-Ruby magic detection and the 17-format wire table in 0.3.15. The format models are separate gems: eikogram-svg 0.14.12 (native hub rebuilt from claricle 0.4.12 through claricle-ffi 0.1.1 with the full 17-format wire table), eikogram-emf 0.2.7, eikogram-cgm 0.1.4, eikogram-pdf 0.8.19 and eikogram-ps 0.2.9.',
+    note: 'The claricle 0.3.15 gem carries the format handlers, the embedded-lens adapters and the native hub lane; verifiable conversion receipts and verify-receipt arrived in 0.3.10, deterministic SVG repair with remediation hints in 0.3.11, the WMF handler in 0.3.12, repair receipts in 0.3.13, the legacy 0.13.7 parity surface — Claricle::Publish, claricle publish, PNG render options on convert, Claricle.image_resize / Claricle::ImageResize and claricle/asciidoctor — in 0.3.14, and the eight raster codec hub formats (JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL and HEIC) as hub-only handlers with pure-Ruby magic detection and the 17-format wire table in 0.3.15. The 22-format matrix (PSD, PNM, TGA, QOI and DDS, the WMF writer and ConvertOptions) is on claricle-rs main after 0.4.13 and not yet in the published gem or claricle-ffi. The format models are separate gems: eikogram-svg 0.14.12 (native hub rebuilt from claricle 0.4.12 through claricle-ffi 0.1.1 with the 17-format wire table), eikogram-emf 0.2.7, eikogram-cgm 0.1.4, eikogram-pdf 0.8.19 and eikogram-ps 0.2.9.',
     links: [
       { label: 'Ruby quickstart', href: '/developers/ruby/' },
       { label: 'RubyGems', href: 'https://rubygems.org/gems/claricle', external: true },
@@ -136,7 +137,7 @@ $ claricle convert diagram.emf --to svg --output diagram.svg --receipt diagram.r
 $ claricle convert diagram.svg --to png --output diagram.png --width 1200 --background '#ffffff'
 $ claricle publish diagram.emf --targets html,print --out build/diagram
 $ claricle verify-receipt diagram.receipt.json --output diagram.svg`,
-    note: 'Every command accepts --json for a machine-readable result, and the exit codes distinguish a nonconformant file (1), a bad invocation (2), an unsupported operation (3) and an operation failure (4). Repair is deterministic and SVG-only (non-SVG exits 3); verify-receipt checks the receipt schema, SHA-256 and byte size offline, with exit 1 on any mismatch and 2 for a bad invocation. Since 0.3.14, convert takes the legacy PNG render options (--width/--height/--scale/--background/--font/--fallback-font/--font-manifest) and -f/-o aliases, and publish writes html (SVG) and print (EPS, PNG) targets plus receipt.json, exiting 4 when any output fails conformance. Since 0.3.15, the Ruby detector recognises the eight raster codec formats (JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL and HEIC) by their signatures and converts them through the native hub lane.',
+    note: 'Every command accepts --json for a machine-readable result, and the exit codes distinguish a nonconformant file (1), a bad invocation (2), an unsupported operation (3) and an operation failure (4). Repair is deterministic and SVG-only (non-SVG exits 3); verify-receipt checks the receipt schema, SHA-256 and byte size offline, with exit 1 on any mismatch and 2 for a bad invocation. Since 0.3.14, convert takes the legacy PNG render options (--width/--height/--scale/--background/--font/--fallback-font/--font-manifest) and -f/-o aliases, and publish writes html (SVG) and print (EPS, PNG) targets plus receipt.json, exiting 4 when any output fails conformance. Since 0.3.15, the Ruby detector recognises the eight raster codec formats (JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL and HEIC) by their signatures and converts them through the native hub lane. The 22-format ledger, the WMF writer and ConvertOptions are on claricle-rs main after 0.4.13; the published 0.3.15 gem carries the 17-format wire table.',
     links: [
       { label: 'CLI quickstart', href: '/developers/cli/' },
       { label: 'RubyGems', href: 'https://rubygems.org/gems/claricle', external: true },
@@ -217,7 +218,7 @@ report["valid"]  # True
 repaired = claricle.repair(svg, "svg")
 repaired.changed # True when a deterministic fix applied`,
     note:
-      'The hub binding claricle 0.1.0 covers formats, supports and the 17-format matrix, convert and convert_page for multi-page PDF selection, conform over the Rust lenses, deterministic SVG repair, loss reports and the ClaricleError exception hierarchy (152 tests). eikogram 0.1.0 wraps the full Drawing Model including gradients (104 tests), eikopixel 0.1.0 the Surface, palette, ICC profile and animation (104 tests), and eikomatrix 0.1.0 the Matrix and LossReport (23 tests). All four ship PEP 561 type information (py.typed and __init__.pyi) checked with mypy --strict, and each repository carries CI, wheels and release workflows.',
+      'The hub binding claricle 0.1.0 covers formats, supports and the 17-format matrix of its build, convert and convert_page for multi-page PDF selection, conform over the Rust lenses, deterministic SVG repair, loss reports and the ClaricleError exception hierarchy (152 tests). eikogram 0.1.0 wraps the full Drawing Model including gradients (104 tests), eikopixel 0.1.0 the Surface, palette, ICC profile and animation (104 tests), and eikomatrix 0.1.0 the Matrix and LossReport (23 tests). All four ship PEP 561 type information (py.typed and __init__.pyi) checked with mypy --strict, and each repository carries CI, wheels and release workflows.',
     packages: [
       {
         name: 'claricle',
@@ -227,7 +228,7 @@ repaired.changed # True when a deterministic fix applied`,
         url: 'https://pypi.org/project/claricle/',
         repo: 'https://github.com/claricle/claricle-py',
         statusNote: 'Published on PyPI',
-        note: 'Hub binding: formats, supports, matrix over 17 formats, convert, convert_page, conform, repair, loss reports and exceptions; 152 tests',
+        note: 'Hub binding: formats, supports, the 17-format matrix of its build, convert, convert_page, conform, repair, loss reports and exceptions; 152 tests',
       },
       {
         name: 'eikomatrix',
@@ -294,7 +295,7 @@ const second = convertPage(pdfBytes, "pdf", "svg", 1);
 const report = conform(pdfBytes, "pdf", "pdfa4"); // diagnostics-v1 report
 const fixed = repair(svgBytes, "svg");            // { bytes, fixes, changed }`,
     note:
-      'The npm package claricle 0.1.0 (renamed from claricle-wasm) is the wasm-bindgen hub binding built from the claricle-rs workspace: the full 17-format matrix, convert, convertPage, supports, formats, conform and repair; its Node smoke test passes 335 checks and the built npm pack tarball is about 4.5 MiB. eikogram 0.1.0 wraps the full Drawing Model (41 model classes plus the EikogramError and LossError hierarchy; 77 tests), eikopixel 0.1.0 the Surface, palette, ICC and animation (103 tests), and eikomatrix 0.1.0 the Matrix and LossReport (35 tests); each vendors its wasm build and compiles from TypeScript under strict settings.',
+      'The npm package claricle 0.1.0 (renamed from claricle-wasm) is the wasm-bindgen hub binding built from the claricle-rs workspace: the 17-format matrix of its build, convert, convertPage, supports, formats, conform and repair; its Node smoke test passes 335 checks and the built npm pack tarball is about 4.5 MiB. The claricle-rs main workspace after 0.4.13 adds convertWithOptions/convertPageWithOptions (resize, colour, tracing presets and background) over the 22-format matrix. eikogram 0.1.0 wraps the full Drawing Model (41 model classes plus the EikogramError and LossError hierarchy; 77 tests), eikopixel 0.1.0 the Surface, palette, ICC and animation (103 tests), and eikomatrix 0.1.0 the Matrix and LossReport (35 tests); each vendors its wasm build and compiles from TypeScript under strict settings.',
     packages: [
       {
         name: 'claricle',
@@ -304,7 +305,7 @@ const fixed = repair(svgBytes, "svg");            // { bytes, fixes, changed }`,
         url: 'https://github.com/claricle/claricle-rs/tree/main/claricle-wasm',
         repo: 'https://github.com/claricle/claricle-rs',
         statusNote: 'Built and packed; npm publication pending the owner’s 2FA',
-        note: 'Hub WASM binding (renamed from claricle-wasm): full 17-format matrix, convert, convertPage, supports, formats, conform and repair; smoke 335 passed; built tarball about 4.5 MiB',
+        note: 'Hub WASM binding (renamed from claricle-wasm): the 17-format matrix of its build, convert, convertPage, supports, formats, conform and repair; smoke 335 passed; built tarball about 4.5 MiB',
       },
       {
         name: 'eikogram',
@@ -504,5 +505,41 @@ export const LOSS_EXAMPLES: LossExample[] = [
   {
     code: 'color-space',
     when: 'Raster → vector tracing records a non-sRGB colour space.',
+  },
+  {
+    code: 'layers_flattened',
+    when: 'PSD/PSB input projects its stored merged composite rather than a composited layer stack; every PSD source pair records it.',
+  },
+  {
+    code: 'no_real_merged_data',
+    when: 'A PSD/PSB document carries a placeholder merged composite; layer effects dropped on projection record layer_effects_dropped.',
+  },
+  {
+    code: 'wmf-lower-canvas',
+    when: 'The WMF writer records what WMF cannot express under the stable wmf-lower-* codes (canvas, coordinate, transform, clip, state, paint, fill, pattern, opacity, stroke, dash, text, image, path, objects).',
+  },
+  {
+    code: 'wmf-write-bounds',
+    when: 'A WMF target drawing has a non-finite or non-positive canvas and the writer refuses with Error::Projection.',
+  },
+  {
+    code: 'precision_reduced',
+    when: 'A resampled or composited surface is rounded to its output integer levels; layout_converted and range_clamped record an indexed-surface expansion and clamped overshoot.',
+  },
+  {
+    code: 'profile_missing',
+    when: 'Colour management through ConvertOptions::color records a missing, invalid or unsupported ICC profile (profile_missing, profile_invalid, profile_unsupported) or palette_expanded.',
+  },
+  {
+    code: 'mip_levels_dropped',
+    when: 'A DDS source carries mip levels the surface projection does not carry.',
+  },
+  {
+    code: 'unsupported_colorspace',
+    when: 'A PSD colour mode has no surface representation, or eikopixel-psd cannot encode the surface.',
+  },
+  {
+    code: 'interp-warning',
+    when: 'The eikogram-ps EPS interpreter skips an operator or feature; each skipped item is reported in Converted::warnings and as an interp-warning loss entry.',
   },
 ];

@@ -32,7 +32,6 @@ const rows = matrixRowsFor(slug);
 const profiles = profilesFor(slug);
 const packages = entry.packages.map(packageRef);
 const gemVersion = packageRef('claricle-gem').version;
-const hubVersion = MATRIX_SOURCE.hubVersion;
 const outcomeLabels: Record<string, string> = {
   faithful: 'Faithful (empty LossReport)',
   lossy: 'Lossy (recorded loss codes)',
@@ -157,7 +156,7 @@ const description = `${entry.summary} Detect, inspect, conform and convert ${ent
           <p>
             {entry.name} converts to {targets.length}
             {targets.length === 1 ? ' target' : ' targets'} in the hub matrix
-            (claricle {hubVersion}):
+            ({MATRIX_SOURCE.hubStatus}):
           </p>
         ) : (
           <p>
@@ -225,16 +224,17 @@ const description = `${entry.summary} Detect, inspect, conform and convert ${ent
       {targets.length > 0 && entry.withoutNativeHub.length === 0 && (
         <p class="ia-note conversion-note">
           {slug === 'wmf'
-            ? `WMF conversion runs through the native hub library built from claricle 0.4.5 or later (eikogram-svg 0.14.12 ships claricle-ffi 0.1.1 rebuilt from claricle 0.4.12, carrying the full 17-format wire table); the claricle ${gemVersion} Ruby handler inspects WMF and converts it through that lane.`
-            : `Conversions for ${entry.name} run through the native hub library (claricle-ffi 0.1.1 built from claricle 0.4.12, shipped in the eikogram-svg 0.14.12 platform gems with the full 17-format wire table).`}
+            ? `WMF converts both ways through the native hub lane: playback into the Drawing Model and the eikogram-emf 0.1.2 WMF writer (placeable WMF output). The published claricle-ffi 0.1.1 (rebuilt from claricle 0.4.12 in the eikogram-svg 0.14.12 platform gems) carries the 17-format wire table; the claricle-rs main hub after 0.4.13 wires all 22 formats, and the claricle ${gemVersion} Ruby handler inspects WMF and converts it through that lane.`
+            : `Conversions for ${entry.name} run through the native hub library: the published claricle-ffi 0.1.1 (eikogram-svg 0.14.12 platform gems) carries the 17-format claricle 0.4.12 wire table, and the claricle-rs main hub after 0.4.13 wires all 22 formats.`}
         </p>
       )}
       {isRaster(slug) && (
         <p class="ia-note conversion-note">
-          Raster → vector tracing: {entry.name} traces to SVG, EMF, CGM, PDF
-          and PostScript through the eikogram tracing lane (feature added in
-          0.1.4; current eikogram 0.1.7, which also rasterizes text runs with
-          supplied fonts). The trace is polygonal and lossy,
+          Raster → vector tracing: {entry.name} traces to SVG, EMF, CGM, PDF,
+          PostScript and WMF through the eikogram tracing lane (enhanced
+          tracing pipeline in eikogram 0.1.8, which also adds text layout and
+          pathops features; 0.1.7 rasterizes text runs with supplied fonts).
+          The trace is polygonal and lossy,
           composing codec decode losses ahead of the tracer’s loss codes
           (partial-alpha, color-bands, small-region, polygon-limit,
           vertex-limit, color-space) in the LossReport.
@@ -248,8 +248,9 @@ const description = `${entry.summary} Detect, inspect, conform and convert ${ent
       )}
       {slug === 'wmf' && (
         <p class="ia-note conversion-note">
-          WMF is source-only: the hub has no WMF writer, so no inbound
-          conversion targets WMF. See the
+          WMF is bidirectional: playback into the Drawing Model and the WMF
+          writer (eikogram-emf 0.1.2), so every other hub format converts to
+          WMF; only WMF → WMF is unsupported (same-format). See the
           <a class="ia-link" href="/formats/#matrix">full matrix</a>.
         </p>
       )}

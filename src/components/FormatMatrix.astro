@@ -22,7 +22,6 @@ const stats = MATRIX_STATS;
 const cellClass: Record<string, string> = {
   supported: 'cell-supported',
   self: 'cell-self',
-  'source-only-target': 'cell-source-only',
   unsupported: 'cell-self',
 };
 const outcomeClass: Record<string, string> = {
@@ -38,17 +37,17 @@ const outcomeClass: Record<string, string> = {
       <caption class="sr-only">
         Conversion matrix of the eikogram hub: {stats.orderedPairs} ordered
         pairs among the {stats.formats} hub formats, {pairCount} wired and
-        {stats.unsupported} unsupported ({stats.sameFormat} same-format and
-        {stats.targetWmf} targeting source-only WMF). A tick marks a wired
-        conversion, a dot marks the same format, and a dash marks a pair that
-        is not wired. On the canonical fixtures {stats.faithful} wired pairs
-        are faithful, {stats.lossy} lossy and {stats.refused} refused.
+        {stats.unsupported} unsupported ({stats.sameFormat} same-format pairs
+        only). A tick marks a wired conversion, a dot marks the same format,
+        and a dash marks a pair that is not wired. On the canonical fixtures
+        {stats.faithful} wired pairs are faithful, {stats.lossy} lossy and
+        {stats.refused} refused.
       </caption>
       <thead>
         <tr>
           <th scope="col">From \ To</th>
           {ALL_FORMATS.map((target) => (
-            <th scope="col" class:list={['col-head', { 'col-source-only': target === 'wmf' }]}>
+            <th scope="col" class="col-head">
               {FORMATS[target].name}
             </th>
           ))}
@@ -59,7 +58,6 @@ const outcomeClass: Record<string, string> = {
           <tr>
             <th scope="row" class="row-head">
               <a href={formatHref(source)}>{FORMATS[source].name}</a>
-              {source === 'wmf' && <span class="row-note">source-only</span>}
             </th>
             {ALL_FORMATS.map((target) => {
               const cell = matrixCell(source, target);
@@ -84,16 +82,16 @@ const outcomeClass: Record<string, string> = {
     </table>
   </div>
   <ul class="matrix-legend" aria-label="Matrix legend">
-    <li><span class="legend-mark cell-supported" aria-hidden="true">&#10003;</span> Wired conversion in the hub (claricle {MATRIX_SOURCE.hubVersion} via claricle-ffi 0.1.1).</li>
+    <li><span class="legend-mark cell-supported" aria-hidden="true">&#10003;</span> Wired conversion in the hub (claricle-rs main after the 0.4.13 release; published claricle-ffi 0.1.1 carries the 17-format wire table).</li>
     <li><span class="legend-mark cell-lossy" aria-hidden="true">&#10003;</span> Wired, lossy on the canonical fixture (recorded loss codes are in each cell’s title).</li>
     <li><span class="legend-mark cell-refused" aria-hidden="true">&#10003;</span> Wired, refused on the canonical fixture (Error::Projection carrying the loss report).</li>
     <li><span class="legend-mark cell-self" aria-hidden="true">&middot;</span> Same format: not a conversion.</li>
-    <li><span class="legend-mark cell-source-only" aria-hidden="true">&mdash;</span> WMF is source-only: the hub has no WMF writer, so WMF is not a target.</li>
   </ul>
   <p class="ia-note matrix-note">
     {stats.orderedPairs} ordered pairs across {stats.formats} hub formats:
     {pairCount} wired conversions and {stats.unsupported} unsupported pairs
-    ({stats.sameFormat} same-format and {stats.targetWmf} targeting WMF). On
+    ({stats.sameFormat} same-format pairs only; WMF converts both ways through
+    playback and the eikogram-emf 0.1.2 WMF writer). On
     the canonical source fixtures the wired pairs measure {stats.faithful}
     faithful, {stats.lossy} lossy and {stats.refused} refused, as recorded in
     the conversion ledger <code>tests/fixtures/conversion-matrix.tsv</code> of
@@ -105,8 +103,8 @@ const outcomeClass: Record<string, string> = {
 
 <style>
   .format-matrix {
-    min-width: 1180px;
-    font-size: 0.78rem;
+    min-width: 1480px;
+    font-size: 0.76rem;
   }
   .format-matrix thead th {
     text-align: center;
@@ -115,9 +113,6 @@ const outcomeClass: Record<string, string> = {
   .format-matrix thead th:first-child {
     text-align: left;
     padding-left: 0.9rem;
-  }
-  .col-source-only {
-    color: var(--color-fmt-png) !important;
   }
   .row-head {
     font-family: var(--font-mono);
@@ -155,10 +150,6 @@ const outcomeClass: Record<string, string> = {
   }
   .cell-self {
     color: var(--color-ink-muted);
-  }
-  .cell-source-only {
-    color: var(--color-ink-muted);
-    font-size: 0.85rem;
   }
   .matrix-legend {
     list-style: none;

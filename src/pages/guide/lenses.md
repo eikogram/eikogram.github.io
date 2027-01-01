@@ -34,7 +34,7 @@ The `eikopixel-png` lens validates PNG files down to the chunk. It carries 47 ch
 
 ## The Rust hub lenses
 
-The Rust hub crate `claricle` 0.4.12 composes the folded lenses of `eikogram-pdf`, `eikogram-cgm`, `eikogram-ps` and `eikogram-svg` plus the hub's own PNG and EMF lenses in `claricle::conform`: PDF under the `pdfa4`, `pdfua2` and `wtpdf` profiles, CGM under `webcgm21`, PostScript under `postscript-level-1`, `postscript-level-2` and `postscript-level-3` (the source's `%%LanguageLevel` decides the default), SVG under `svg_2_secure_static` (alias `svg-secure-static`), PNG under `png` (aliases `png-1.2` and `png1`), and EMF under `emf`, `emf-strict` and `emf-tolerant`. A format without a Rust lens answers `Error::NoConformLens` rather than a fake pass.
+The Rust hub crate `claricle` (main after the 0.4.13 release; Cargo.toml 0.4.13) composes the folded lenses of `eikogram-pdf` 0.1.5, `eikogram-cgm`, `eikogram-ps` 0.1.7 and `eikogram-svg` 0.2.4 plus the hub's own PNG and EMF lenses in `claricle::conform`: PDF under the `pdfa4`, `pdfua2` and `wtpdf` profiles, CGM under `webcgm21`, PostScript under `postscript-level-1`, `postscript-level-2` and `postscript-level-3` (the source's `%%LanguageLevel` decides the default), SVG under `svg_2_secure_static` (alias `svg-secure-static`), PNG under `png` (aliases `png-1.2` and `png1`), and EMF under `emf`, `emf-strict` and `emf-tolerant`. A format without a Rust lens answers `Error::NoConformLens` rather than a fake pass. The conformance status matrix lists 22 formats and 73 format-and-profile rows, of which 16 formats have no conform lens (WMF, DIB, QR, PSD and the twelve raster codec formats JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL, HEIC, PNM, TGA, QOI and DDS).
 
 ## lens_core: shared diagnostics
 

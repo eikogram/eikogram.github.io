@@ -88,6 +88,21 @@ export const FOOTER_GROUPS: FooterGroup[] = [
         label: 'eikopixel.org',
         external: true,
       },
+      {
+        href: 'https://www.eikomatrix.org/',
+        label: 'eikomatrix.org',
+        external: true,
+      },
+      {
+        href: 'https://www.eikobar.org/',
+        label: 'eikobar.org',
+        external: true,
+      },
+      {
+        href: 'https://github.com/eikobar',
+        label: 'eikobar on GitHub',
+        external: true,
+      },
     ],
   },
 ];

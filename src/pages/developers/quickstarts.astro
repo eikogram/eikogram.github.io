@@ -39,20 +39,23 @@ gem install eikogram          # 0.1.4 — the eikogram validation CLI
 gem install eikopixel         # 0.1.2 — the eikopixel validate CLI
 gem install eikomatrix        # 0.1.2 — the eikomatrix validate CLI`;
 
-const CRATES = `cargo add claricle              # 0.4.12 — Rust hub crate
+const CRATES = `cargo add claricle              # 0.4.13 — Rust hub crate (main after 0.4.13: 22 formats)
 cargo add claricle-ffi          # 0.1.1 — C ABI hub library (17-format wire table)
-cargo add eikogram              # 0.1.7 — Drawing Model super-model
-cargo add eikogram-svg          # 0.2.3 — SVG model and VIM
-cargo add eikogram-emf          # 0.1.1 — WMF/EMF/EMF+ model
+cargo add eikogram              # 0.1.8 — Drawing Model super-model (tracing, layout, pathops)
+cargo add eikogram-svg          # 0.2.4 — SVG model (CSS subset, limits, embedded-image resolver)
+cargo add eikogram-emf          # 0.1.2 — WMF/EMF/EMF+ model with the WMF writer
 cargo add eikogram-cgm          # 0.1.2 — CGM model and WebCGM lens
-cargo add eikogram-pdf          # 0.1.2 — PDF model and conformance lens
-cargo add eikogram-ps           # 0.1.6 — PostScript model and lens
-cargo add eikopixel             # 0.2.0 — Pixel Surface super-model
+cargo add eikogram-pdf          # 0.1.5 — PDF model, prepress writers and attachments
+cargo add eikogram-ps           # 0.1.7 — PostScript model, EPS/AI container and EPS interpreter
+cargo add eikopixel             # 0.2.1 — Pixel Surface super-model (blend modes, resampling, caps)
+cargo add eikopixel-cms         # 0.1.0 — ICC v2/v4 colour management
 cargo add eikopixel-dib         # 0.1.1 — DIB model
 cargo add eikopixel-png         # 0.2.2 — PNG chunk model and lens
-# The eight raster codec crates, all 0.1.0:
+cargo add eikopixel-psd         # 0.1.0 — Photoshop PSD/PSB model
+# The twelve raster codec crates, all 0.1.0:
 cargo add eikopixel-jpeg eikopixel-webp eikopixel-tiff eikopixel-gif \\
-          eikopixel-bmp eikopixel-avif eikopixel-jxl eikopixel-heic`;
+          eikopixel-bmp eikopixel-avif eikopixel-jxl eikopixel-heic \\
+          eikopixel-pnm eikopixel-tga eikopixel-qoi eikopixel-dds`;
 
 const NPM = `# The claricle 0.1.0 npm package (the hub WASM binding, renamed from
 # claricle-wasm) and the eikogram, eikopixel and eikomatrix 0.1.0 bindings are
@@ -150,7 +153,7 @@ const TS_SNIPPETS: { name: string; status: string; code: string; note: string }[
   {
     name: 'claricle 0.1.0 — hub WASM binding',
     status: 'Built and packed; npm publication pending',
-    note: 'Full 17-format matrix, convert, convertPage, supports, formats, conform and repair; smoke 335 passed; built tarball about 4.5 MiB.',
+    note: 'The 17-format matrix of its build, convert, convertPage, supports, formats, conform and repair; smoke 335 passed; built tarball about 4.5 MiB.',
     code: `import { convert, convertPage, conform, formats, repair, supports } from "claricle";
 
 formats();              // the 17 hub format names
@@ -253,18 +256,20 @@ const PACKAGES: {
   { name: 'eikogram', version: '0.1.4', ecosystem: 'RubyGems', url: 'https://rubygems.org/gems/eikogram', note: 'Drawing Model binding and eikogram validate CLI' },
   { name: 'eikopixel', version: '0.1.2', ecosystem: 'RubyGems', url: 'https://rubygems.org/gems/eikopixel', note: 'Pixel Surface binding and eikopixel validate CLI' },
   { name: 'eikomatrix', version: '0.1.2', ecosystem: 'RubyGems', url: 'https://rubygems.org/gems/eikomatrix', note: 'Matrix Symbol binding and eikomatrix validate CLI' },
-  { name: 'claricle', version: '0.4.12', ecosystem: 'crates.io', url: 'https://crates.io/crates/claricle', note: 'Rust hub crate (17 formats, 289 pairs, 256 wired, ledger unchanged from 0.4.7, SVG repair)' },
-  { name: 'claricle-ffi', version: '0.1.1', ecosystem: 'crates.io', url: 'https://crates.io/crates/claricle-ffi', note: 'C ABI hub library shipped in the eikogram-svg 0.14.12 platform gems (built from claricle 0.4.12 with the full 17-format wire table)' },
-  { name: 'eikogram', version: '0.1.7', ecosystem: 'crates.io', url: 'https://crates.io/crates/eikogram', note: 'Eikogram Drawing Model super-model (text-run rasterization with supplied fonts)' },
-  { name: 'eikogram-svg', version: '0.2.3', ecosystem: 'crates.io', url: 'https://crates.io/crates/eikogram-svg', note: 'SVG model, VIM and transformers' },
-  { name: 'eikogram-emf', version: '0.1.1', ecosystem: 'crates.io', url: 'https://crates.io/crates/eikogram-emf', note: 'WMF/EMF/EMF+ model with WMF playback' },
+  { name: 'claricle', version: '0.4.13', ecosystem: 'crates.io', url: 'https://crates.io/crates/claricle', note: 'Rust hub crate (published 0.4.13: 17 formats, 289 pairs, 256 wired, multi-page PDF page selection; main after 0.4.13: 22 formats, 484 pairs, WMF writer, ConvertOptions, C2PA lane)' },
+  { name: 'claricle-ffi', version: '0.1.1', ecosystem: 'crates.io', url: 'https://crates.io/crates/claricle-ffi', note: 'C ABI hub library shipped in the eikogram-svg 0.14.12 platform gems (built from claricle 0.4.12 with the 17-format wire table)' },
+  { name: 'eikogram', version: '0.1.8', ecosystem: 'crates.io', url: 'https://crates.io/crates/eikogram', note: 'Eikogram Drawing Model super-model (0.1.8: tracing pipeline, text layout and pathops features; 0.1.7 text-run rasterization)' },
+  { name: 'eikogram-svg', version: '0.2.4', ecosystem: 'crates.io', url: 'https://crates.io/crates/eikogram-svg', note: 'SVG model, conform lens, CSS subset, pre-parse limits and validated embedded-image resolver (PNG/JPEG/GIF/WebP data URLs)' },
+  { name: 'eikogram-emf', version: '0.1.2', ecosystem: 'crates.io', url: 'https://crates.io/crates/eikogram-emf', note: 'WMF/EMF/EMF+ model with WMF playback and the WMF writer' },
   { name: 'eikogram-cgm', version: '0.1.2', ecosystem: 'crates.io', url: 'https://crates.io/crates/eikogram-cgm', note: 'CGM model and folded WebCGM 2.1 lens' },
-  { name: 'eikogram-pdf', version: '0.1.2', ecosystem: 'crates.io', url: 'https://crates.io/crates/eikogram-pdf', note: 'PDF model and folded conformance lens' },
-  { name: 'eikogram-ps', version: '0.1.6', ecosystem: 'crates.io', url: 'https://crates.io/crates/eikogram-ps', note: 'PostScript model and folded language-level lens' },
-  { name: 'eikopixel', version: '0.2.0', ecosystem: 'crates.io', url: 'https://crates.io/crates/eikopixel', note: 'Pixel Surface super-model' },
+  { name: 'eikogram-pdf', version: '0.1.5', ecosystem: 'crates.io', url: 'https://crates.io/crates/eikogram-pdf', note: 'PDF model, folded conformance lens, prepress module (PDF/X-4, PDF/X-1a:2003, PDF/A-2b writers) and embedded-file attachments API' },
+  { name: 'eikogram-ps', version: '0.1.7', ecosystem: 'crates.io', url: 'https://crates.io/crates/eikogram-ps', note: 'PostScript model, folded language-level lens, EPS/AI container layer and optional EPS interpreter (read feature)' },
+  { name: 'eikopixel', version: '0.2.1', ecosystem: 'crates.io', url: 'https://crates.io/crates/eikopixel', note: 'Pixel Surface super-model (blend modes, source-over compositing, resampling, capability metadata)' },
+  { name: 'eikopixel-cms', version: '0.1.0', ecosystem: 'crates.io', url: 'https://crates.io/crates/eikopixel-cms', note: 'ICC v2/v4 colour management over the Eikopixel Surface' },
   { name: 'eikopixel-png', version: '0.2.2', ecosystem: 'crates.io', url: 'https://crates.io/crates/eikopixel-png', note: 'PNG/APNG/MNG/JNG model and chunk lens' },
   { name: 'eikopixel-dib', version: '0.1.1', ecosystem: 'crates.io', url: 'https://crates.io/crates/eikopixel-dib', note: 'DIB model' },
-  { name: 'eikopixel-jpeg, -webp, -tiff, -gif, -bmp, -avif, -jxl, -heic', version: '0.1.0', ecosystem: 'crates.io', url: 'https://crates.io/crates/eikopixel-jxl', note: 'The eight pure-Rust raster codec crates' },
+  { name: 'eikopixel-psd', version: '0.1.0', ecosystem: 'crates.io', url: 'https://crates.io/crates/eikopixel-psd', note: 'Photoshop PSD/PSB model over the Eikopixel Surface' },
+  { name: 'eikopixel-jpeg, -webp, -tiff, -gif, -bmp, -avif, -jxl, -heic, -pnm, -tga, -qoi, -dds', version: '0.1.0', ecosystem: 'crates.io', url: 'https://crates.io/crates/eikopixel-jxl', note: 'The twelve pure-Rust raster codec crates' },
   { name: 'eikogram-ps', version: '0.1.2', ecosystem: 'PyPI', url: 'https://pypi.org/project/eikogram-ps/', note: 'Python binding for the PostScript/EPS model' },
   { name: 'eikogram-svg', version: '0.1.0', ecosystem: 'PyPI', url: 'https://pypi.org/project/eikogram-svg/', note: 'Python binding for the SVG model' },
   { name: 'eikogram-emf', version: '0.1.0', ecosystem: 'PyPI', url: 'https://pypi.org/project/eikogram-emf/', note: 'Python binding for the EMF model' },
@@ -272,11 +277,11 @@ const PACKAGES: {
   { name: 'eikogram-pdf', version: '0.1.1', ecosystem: 'PyPI', url: 'https://pypi.org/project/eikogram-pdf/', note: 'Python binding for the PDF model' },
   { name: 'eikopixel-png', version: '0.1.0', ecosystem: 'PyPI', url: 'https://pypi.org/project/eikopixel-png/', note: 'Python binding for the PNG model' },
   { name: 'eikomatrix-qr', version: '0.1.0', ecosystem: 'PyPI', url: 'https://pypi.org/project/eikomatrix-qr/', note: 'Python binding for the QR model' },
-  { name: 'claricle', version: '0.1.0', ecosystem: 'PyPI', url: 'https://pypi.org/project/claricle/', note: 'Python hub binding: formats, supports, matrix over 17 formats, convert, convert_page, conform, repair, loss reports and exceptions (152 tests; PEP 561 stubs)' },
+  { name: 'claricle', version: '0.1.0', ecosystem: 'PyPI', url: 'https://pypi.org/project/claricle/', note: 'Python hub binding: formats, supports, the 17-format matrix of its build, convert, convert_page, conform, repair, loss reports and exceptions (152 tests; PEP 561 stubs)' },
   { name: 'eikomatrix', version: '0.1.0', ecosystem: 'PyPI', url: 'https://pypi.org/project/eikomatrix/', note: 'Python Matrix and LossReport binding (23 tests; PEP 561 stubs)' },
   { name: 'eikogram', version: '0.1.0', ecosystem: 'PyPI', url: 'https://github.com/eikogram/eikogram-py', note: 'Pending: wheel built, PyPI upload deferred by a rate limit — full Drawing Model including gradients (104 tests)' },
   { name: 'eikopixel', version: '0.1.0', ecosystem: 'PyPI', url: 'https://github.com/eikopixel/eikopixel-py', note: 'Pending: wheel built, PyPI upload deferred by a rate limit — Surface, palette, ICC and animation (104 tests)' },
-  { name: 'claricle', version: '0.1.0', ecosystem: 'npm', url: 'https://github.com/claricle/claricle-rs/tree/main/claricle-wasm', note: 'Hub WASM binding, renamed from claricle-wasm; built and packed, NOT yet published — npm publication pending the owner’s 2FA (full 17-format matrix, convert, convertPage, conform, repair; smoke 335 passed)' },
+  { name: 'claricle', version: '0.1.0', ecosystem: 'npm', url: 'https://github.com/claricle/claricle-rs/tree/main/claricle-wasm', note: 'Hub WASM binding, renamed from claricle-wasm; built and packed, NOT yet published — npm publication pending the owner’s 2FA (the 17-format matrix of its build, convert, convertPage, conform, repair; smoke 335 passed)' },
   { name: 'eikogram', version: '0.1.0', ecosystem: 'npm', url: 'https://github.com/eikogram/eikogram-ts', note: 'Built and packed, NOT yet published — npm publication pending the owner’s 2FA (full Drawing Model, 41 model classes; 77 tests)' },
   { name: 'eikopixel', version: '0.1.0', ecosystem: 'npm', url: 'https://github.com/eikopixel/eikopixel-ts', note: 'Built and packed, NOT yet published — npm publication pending the owner’s 2FA (Surface, palette, ICC, animation; 103 tests)' },
   { name: 'eikomatrix', version: '0.1.0', ecosystem: 'npm', url: 'https://github.com/eikomatrix/eikomatrix-ts', note: 'Built and packed, NOT yet published — npm publication pending the owner’s 2FA (Matrix, LossReport; 35 tests)' },
@@ -326,7 +331,7 @@ const PACKAGES: {
         <div class="ia-card">
           <h3>crates.io</h3>
           <pre class="ia-code"><code class="lang-sh">{CRATES}</code></pre>
-          <p>The Rust hub crate is <code>claricle</code> 0.4.12; <code>claricle-ffi</code> 0.1.1 is the C ABI library loaded through the eikogram-svg platform gems, with the full 17-format wire table. <code>eikogram</code> 0.1.7 is the underlying Drawing Model super-model.</p>
+          <p>The Rust hub crate is <code>claricle</code> 0.4.13 (main after 0.4.13 wires 22 formats, 484 pairs, the WMF writer, ConvertOptions and the C2PA lane); <code>claricle-ffi</code> 0.1.1 is the C ABI library loaded through the eikogram-svg platform gems, with the 17-format wire table. <code>eikogram</code> 0.1.8 is the underlying Drawing Model super-model (tracing pipeline, text layout and pathops features).</p>
         </div>
         <div class="ia-card">
           <h3>npm</h3>
@@ -336,7 +341,7 @@ const PACKAGES: {
             and packed but <strong>not yet published on npm</strong>:
             publication is pending the owner’s 2FA (npm one-time password) /
             manual publish. The hub npm package is <code>claricle</code> 0.1.0,
-            renamed from <code>claricle-wasm</code> (full 17-format matrix,
+            renamed from <code>claricle-wasm</code> (the 17-format matrix of its build,
             <code>convert</code>, <code>convertPage</code>,
             <code>conform</code> and <code>repair</code>; smoke 335 passed);
             the other three are <code>eikogram</code>,
@@ -542,7 +547,7 @@ const PACKAGES: {
         <li><strong>MCP is a local binary.</strong> <code>claricle-mcp</code> is built from the claricle-rs workspace and is not a hosted service or a crates.io release; it makes no network calls.</li>
         <li><strong>Python is partly on PyPI.</strong> <code>claricle</code> 0.1.0 (the hub) and <code>eikomatrix</code> 0.1.0 are published on PyPI; <code>eikogram</code> 0.1.0 and <code>eikopixel</code> 0.1.0 have wheels built and their PyPI upload is pending a rate limit (HTTP 429). The earlier Python format-model bindings remain published.</li>
         <li><strong>TypeScript is built, not published.</strong> The hub package <code>claricle</code> 0.1.0 (wasm-bindgen, renamed from <code>claricle-wasm</code>) plus <code>eikogram</code>, <code>eikopixel</code> and <code>eikomatrix</code> 0.1.0 are built and packed with npm publication pending the owner’s 2FA; the npm registry does not list them today.</li>
-        <li><strong>Hub versions.</strong> The Rust hub crate is <code>claricle</code> 0.4.12; its 17-format, 289-pair matrix is unchanged from the 0.4.7 ledger, and deterministic SVG repair (since 0.4.8) is also exposed as <code>claricle_repair</code> and the wasm <code>repair</code> export. The Ruby gem is <code>claricle</code> 0.3.15: it detects the eight raster codec formats (JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL and HEIC) in Ruby by their signatures and exposes them as hub-only handlers alongside WMF. <code>eikogram-svg</code> 0.14.12 ships claricle-ffi 0.1.1 — the native hub rebuilt from claricle 0.4.12 with the full 17-format wire table (SVG, EMF, CGM, PDF, PS, PNG, DIB, QR, WMF, JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL and HEIC) — in its ten platform gems (ruby gem plus ten platform gems, including x86_64-linux-musl, aarch64-linux-musl and arm-linux-musl); the portable ruby gem carries no native hub.</li>
+        <li><strong>Hub versions.</strong> The Rust hub crate is <code>claricle</code> 0.4.13 (published with the 17-format, 289-pair ledger and multi-page PDF page selection); claricle-rs main after 0.4.13 wires the 22-format, 484-pair matrix (462 wired, only 22 same-format unsupported), the WMF writer (eikogram-emf 0.1.2), additive ConvertOptions (resize, colour management, tracing presets, background) and the C2PA-compatible manifest lane. Deterministic SVG repair (since 0.4.8) is also exposed as <code>claricle_repair</code> and the wasm <code>repair</code> export. The Ruby gem is <code>claricle</code> 0.3.15: it detects the eight raster codec formats (JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL and HEIC) in Ruby by their signatures and exposes them as hub-only handlers alongside WMF. <code>eikogram-svg</code> 0.14.12 ships claricle-ffi 0.1.1 — the native hub rebuilt from claricle 0.4.12 with the 17-format wire table (SVG, EMF, CGM, PDF, PS, PNG, DIB, QR, WMF, JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL and HEIC) — in its ten platform gems (ruby gem plus ten platform gems, including x86_64-linux-musl, aarch64-linux-musl and arm-linux-musl); the portable ruby gem carries no native hub.</li>
         <li><strong>Conversion limits apply.</strong> Every conversion returns a LossReport; raster → vector tracing is polygonal and lossy, text runs remain lossy in rasterisation, PDF/PostScript project their first page by default (the Python <code>convert_page</code> and wasm <code>convertPage</code> calls select a page from a multi-page PDF), and PDF editing/signing and tagged generation remain roadmap while PDF/A-4, PDF/UA-2 and WTPDF validation shipped.</li>
       </ul>
     </section>
