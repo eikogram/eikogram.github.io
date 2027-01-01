@@ -24,6 +24,7 @@ export const PRIMARY_NAV: NavLink[] = [
   { href: '/compare/', label: 'Compare' },
   { href: '/benchmarks/', label: 'Benchmarks' },
   { href: '/roadmap/', label: 'Roadmap' },
+  { href: '/community/', label: 'Community' },
   { href: '/guide/', label: 'Guide' },
   { href: '/projects/', label: 'Projects' },
 ];
@@ -43,6 +44,7 @@ export const FOOTER_GROUPS: FooterGroup[] = [
       { href: '/trust/', label: 'Trust' },
       { href: '/compare/', label: 'Compare' },
       { href: '/roadmap/', label: 'Roadmap' },
+      { href: '/community/', label: 'Community' },
     ],
   },
   {
@@ -51,6 +53,7 @@ export const FOOTER_GROUPS: FooterGroup[] = [
       { href: '/guide/', label: 'Guide' },
       { href: '/guide/getting-started/', label: 'Getting started' },
       { href: '/guide/conversion-receipts/', label: 'Conversion receipts' },
+      { href: '/trust/security/', label: 'Security FAQ' },
       { href: '/developers/loss-report/', label: 'LossReport' },
       { href: '/developers/mcp/', label: 'MCP server' },
       { href: '/measurements/', label: 'Measurements' },

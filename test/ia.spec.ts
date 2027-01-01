@@ -79,6 +79,21 @@ import {
   conformanceMatrixRows,
   conformanceMatrixStats,
 } from '../src/data/conformance-matrix';
+import {
+  ADOPTION,
+  ADOPTION_SCHEMA,
+  cratesDownloadsTotal,
+  cratesRecentDownloadsTotal,
+  formatCount,
+  formatMetric,
+  githubArchivedStarsTotal,
+  githubNonForkRepoTotal,
+  githubRepoTotal,
+  githubStarsTotal,
+  npmPublishedCount,
+  pypiReleaseTotal,
+  rubyGemsDownloadsTotal,
+} from '../src/data/adoption';
 
 const RETIRED_NAMES = [
   'eikogram-postsvg',
@@ -517,6 +532,7 @@ describe('audiences, developers and roadmap data', () => {
       'benchmarks',
       'vectory-retirement',
       'bindings-wasm',
+      'trust-community-adoption',
     ]);
     expect(ROADMAP_STATUS_ORDER).toEqual(['shipped', 'in-progress', 'planned']);
     for (const label of ROADMAP_STATUS_ORDER) {
@@ -542,6 +558,7 @@ describe('audiences, developers and roadmap data', () => {
       'rendering-fidelity',
       'pdf-engine-gaps',
       'bindings-wasm',
+      'trust-community-adoption',
     ]);
     expect(byStatus('planned')).toEqual([]);
     const roadmapText = JSON.stringify(ROADMAP);
@@ -567,9 +584,27 @@ describe('audiences, developers and roadmap data', () => {
       'Visio',
       'eikobar',
       'npm',
+      'security and licence FAQ',
+      'community page',
+      'adoption snapshot',
+      '#184',
+      'MCP registry',
+      'external case studies',
     ]) {
       expect(roadmapText, term).toContain(term);
     }
+    const prominence = ROADMAP.find((item) => item.id === 'trust-community-adoption');
+    expect(prominence, 'trust, community and adoption workstream').toBeDefined();
+    expect(prominence?.status).toBe('in-progress');
+    const prominenceNow = prominence?.now.join(' ') ?? '';
+    const prominenceNext = prominence?.next.join(' ') ?? '';
+    expect(prominenceNow).toContain('/trust/security/');
+    expect(prominenceNow).toContain('/community/');
+    expect(prominenceNow).toContain('/adoption.json');
+    expect(prominenceNext).toContain('#184');
+    expect(prominenceNext).toContain('npm');
+    expect(prominenceNext).toContain('MCP registry');
+    expect(prominenceNext).toContain('case studies');
     const retirement = ROADMAP.find((item) => item.id === 'vectory-retirement');
     expect(retirement, 'vectory retirement workstream').toBeDefined();
     expect(retirement?.status).toBe('shipped');
@@ -605,7 +640,7 @@ describe('navigation', () => {
 
   it('keeps the new sections in the primary navigation and the old routes in the footer', () => {
     const primary = PRIMARY_NAV.map((link) => link.href);
-    for (const href of ['/formats/', '/solutions/', '/developers/', '/trust/', '/compare/', '/benchmarks/', '/roadmap/']) {
+    for (const href of ['/formats/', '/solutions/', '/developers/', '/trust/', '/compare/', '/benchmarks/', '/roadmap/', '/community/']) {
       expect(primary).toContain(href);
     }
     const footer = FOOTER_GROUPS.flatMap((group) => group.links.map((link) => link.href));
@@ -619,6 +654,8 @@ describe('navigation', () => {
       '/privacy/',
       '/terms/',
       '/trust/',
+      '/trust/security/',
+      '/community/',
       '/compare/',
       '/roadmap/',
       '/developers/loss-report/',
@@ -1057,6 +1094,208 @@ describe('built information architecture', () => {
     }
     expect(html).toContain('href="/benchmarks/"');
     expect(html).toContain('href="/guide/conversion-receipts/"');
+    expect(html).toContain('href="/trust/security/"');
+  });
+
+  it('renders the security and licence FAQ with the security model, published bounds, SVG policy, receipts, licence table and disclosure channel', () => {
+    const html = readBuilt(outDir, '/trust/security/');
+    const text = stripTags(html);
+    for (const term of [
+      'Security and licence FAQ',
+      'Local, in-process conversion with no interpreter',
+      'serde_json',
+      'RFC 3161',
+      'No external interpreter',
+      'Ghostscript',
+      'ImageMagick',
+      'Deterministic output',
+      'Fuzz testing',
+      'emf-rs',
+      'eikogram-ps',
+      'eikopixel-png',
+      'Resource bounds on hostile input',
+      '256 MiB input',
+      '1,000,000 chunks',
+      '64 Mi pixels',
+      '10,000 diagnostics',
+      '5-second deadline',
+      '16 MiB',
+      'filter.max_decoded_bytes',
+      'pdf.decompression_bound_exceeded',
+      'pdf.timeout',
+      '64 MiB',
+      'parser.max_nesting_depth',
+      'content.max_form_depth',
+      '32,768 pixels per output axis',
+      '64,000,000 output pixels',
+      '256 MiB output buffer',
+      'DOCTYPE',
+      'internal',
+      'external DTD',
+      'data:',
+      '@import',
+      'svg_2_secure_static',
+      'svg-secure-static',
+      'svg2.secure_static.external_reference',
+      'svg.illegal_character_removed',
+      'svg.xml_declaration_position',
+      'svg.namespace_declaration_added',
+      'viewbox_generation',
+      'REPAIR_MAX_BYTES',
+      'Claricle::UnsupportedFormat',
+      'claricle.receipt',
+      'Ed25519',
+      'verify-receipt',
+      'no GPL or AGPL',
+      'BSD-2-Clause',
+      'BSD-3-Clause',
+      'libz-sys',
+      'jxl-encoder',
+      'AGPL-3.0-only',
+      'jixel',
+      'IJG',
+      'security.reports@ribose.com',
+      'RFC 9116',
+      'security.txt',
+      'coordinated disclosure',
+      'CVE Numbering Authority',
+    ]) {
+      expect(text, `security FAQ term ${term}`).toContain(term);
+    }
+    expect(html).toContain('id="model"');
+    expect(html).toContain('id="bounds"');
+    expect(html).toContain('id="svg"');
+    expect(html).toContain('id="receipts"');
+    expect(html).toContain('id="licences"');
+    expect(html).toContain('id="disclosure"');
+    expect(html).toContain('id="sources"');
+    expect(html).toContain('href="/guide/clean-room-no-gpl/"');
+    expect(html).toContain('href="/guide/conversion-receipts/"');
+    expect(html).toContain('href="/trust/"');
+    expect(html).toContain('href="/roadmap/#verifiable-receipts"');
+    expect(html).toContain('href="https://www.ribose.com/.well-known/security.txt"');
+    expect(html).toContain('href="https://www.ribose.com/security"');
+    expect(html).toContain('href="mailto:security.reports@ribose.com"');
+    expect(html).toContain('href="https://crates.io/api/v1/crates/claricle/0.4.12/dependencies"');
+  });
+
+  it('renders the community page with trackers, architecture rulings, contribution rules, release train, roadmap process and the adoption snapshot', () => {
+    const html = readBuilt(outDir, '/community/');
+    const text = stripTags(html);
+    for (const term of [
+      'Community, issues and the roadmap process',
+      'Where to file issues and pull requests',
+      'claricle/claricle',
+      'eikogram',
+      'eikopixel',
+      'eikomatrix',
+      'eikobar',
+      'Architecture rulings and the RFC process',
+      'claricle/claricle#125',
+      'claricle/claricle#202',
+      'Contributor License Agreement',
+      'cla.ribose.com/icla',
+      '@ribose-cla agree',
+      'cla.ribose.com/organizations',
+      'riboseinc/oss-guides',
+      'CODE_OF_CONDUCT',
+      'test doubles',
+      'Release train and cadence',
+      'workflow_dispatch',
+      'Trusted Publishing',
+      'SHA256SUMS',
+      'Sigstore',
+      'How the roadmap is updated',
+      'Owner-gated items still open',
+      'claricle/claricle#184',
+      'MCP registry',
+      'external case studies',
+      'Adoption snapshot',
+      'point-in-time snapshot',
+      'RubyGems API',
+      'crates.io API',
+      'PyPI JSON API',
+      'GitHub REST API',
+      'HTTP 404',
+      'claricle-wasm',
+      'Every crate in the snapshot was published in December 2026',
+      'PyPI JSON API publishes no download counts',
+    ]) {
+      expect(text, `community term ${term}`).toContain(term);
+    }
+    expect(html).toContain('href="/adoption.json"');
+    expect(html).toContain('href="/trust/security/#disclosure"');
+    expect(html).toContain('href="/roadmap/#trust-community-adoption"');
+    expect(html).toContain('id="orgs"');
+    expect(html).toContain('id="architecture"');
+    expect(html).toContain('id="contributing"');
+    expect(html).toContain('id="releases"');
+    expect(html).toContain('id="roadmap-process"');
+    expect(html).toContain('id="adoption"');
+    expect(text).toContain(ADOPTION.snapshot_date);
+    expect(text).toContain(ADOPTION_SCHEMA);
+    // The rendered summary totals and table values agree with the data module.
+    expect(text).toContain(formatCount(rubyGemsDownloadsTotal()));
+    expect(text).toContain(formatCount(cratesDownloadsTotal()));
+    expect(text).toContain(formatCount(cratesRecentDownloadsTotal()));
+    expect(text).toContain(formatCount(githubStarsTotal()));
+    expect(text).toContain(formatCount(githubArchivedStarsTotal()));
+    expect(text).toContain(String(githubNonForkRepoTotal()));
+    expect(text).toContain(String(githubRepoTotal()));
+    expect(text).toContain(String(pypiReleaseTotal()));
+    expect(text).toContain(String(npmPublishedCount()));
+    for (const row of ADOPTION.rubygems) {
+      expect(text, `rubygems row ${row.name}`).toContain(row.name);
+      expect(text, `rubygems version ${row.name}`).toContain(row.latest_version);
+      expect(text, `rubygems downloads ${row.name}`).toContain(formatCount(row.downloads));
+      expect(text, `rubygems versions ${row.name}`).toContain(String(row.versions));
+      expect(html, `rubygems source ${row.name}`).toContain(`href="${row.url}"`);
+      expect(html, `rubygems api ${row.name}`).toContain(`href="${row.api}"`);
+    }
+    for (const row of ADOPTION.crates) {
+      expect(text, `crate row ${row.name}`).toContain(row.name);
+      expect(text, `crate version ${row.name}`).toContain(row.latest_version);
+      expect(text, `crate downloads ${row.name}`).toContain(formatCount(row.downloads));
+      expect(html, `crate source ${row.name}`).toContain(`href="${row.url}"`);
+    }
+    for (const row of ADOPTION.pypi) {
+      expect(text, `pypi row ${row.name}`).toContain(row.name);
+      expect(text, `pypi version ${row.name}`).toContain(row.latest_version);
+      expect(text, `pypi releases ${row.name}`).toContain(String(row.releases));
+      expect(formatMetric(row.downloads)).toBe('—');
+    }
+    for (const row of ADOPTION.npm) {
+      expect(text, `npm row ${row.name}`).toContain(row.name);
+      expect(text, `npm row ${row.name} status`).toContain(`No (HTTP ${row.http_status})`);
+      expect(text, `npm row ${row.name} note`).toContain(
+        'Not found on the npm registry at snapshot time (HTTP 404)'
+      );
+      expect(text, `npm row ${row.name} note`).toContain('2FA step');
+    }
+    for (const org of ADOPTION.github.orgs) {
+      expect(text, `github org ${org.org}`).toContain(org.org);
+      expect(html, `github source ${org.org}`).toContain(`href="${org.url}"`);
+      for (const repo of org.starred_repos) {
+        expect(html, `github starred ${repo.name}`).toContain(`href="${repo.url}"`);
+        expect(text, `github starred stars ${repo.name}`).toContain(`${repo.stars}`);
+      }
+    }
+    expect(html).toContain('aria-current="page"');
+  });
+
+  it('serves the adoption snapshot at /adoption.json matching the committed data file', () => {
+    const built = JSON.parse(readFileSync(join(outDir, 'adoption.json'), 'utf8'));
+    const source = JSON.parse(
+      readFileSync(new URL('../src/data/adoption.json', import.meta.url), 'utf8')
+    );
+    expect(built).toEqual(source);
+    expect(built.schema).toBe(ADOPTION_SCHEMA);
+    expect(built.snapshot_date).toBe('2027-01-01');
+    expect(built.rubygems).toHaveLength(8);
+    expect(built.crates).toHaveLength(17);
+    expect(built.pypi).toHaveLength(7);
+    expect(built.npm).toHaveLength(1);
+    expect(built.github.orgs).toHaveLength(4);
   });
 
   it('renders the compare page with every named alternative and the measured benchmark pointer', () => {
@@ -1243,6 +1482,8 @@ describe('built information architecture', () => {
       '/developers/mcp/',
       '/developers/loss-report/',
       '/trust/',
+      '/trust/security/',
+      '/community/',
       '/compare/',
       '/benchmarks/',
       '/roadmap/',
@@ -1285,6 +1526,8 @@ describe('built information architecture', () => {
       '/developers/mcp/',
       '/developers/loss-report/',
       '/trust/',
+      '/trust/security/',
+      '/community/',
       '/compare/',
       '/benchmarks/',
       '/roadmap/',
@@ -1725,6 +1968,8 @@ describe('built information architecture', () => {
       '/developers/mcp/',
       '/developers/loss-report/',
       '/trust/',
+      '/trust/security/',
+      '/community/',
       '/compare/',
       '/benchmarks/',
       '/roadmap/',
@@ -1765,6 +2010,8 @@ describe('built information architecture', () => {
       'src/data/roadmap.ts',
       'src/data/ia.ts',
       'src/data/seo.ts',
+      'src/data/adoption.ts',
+      'src/data/adoption.json',
     ];
     for (const file of dataFiles) {
       if (file === 'src/data/roadmap.ts') {
