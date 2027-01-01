@@ -52,6 +52,30 @@ describe('site sanity', () => {
       expect(html).toContain('fails two base-profile checks today');
       expect(html).toContain('https://github.com/claricle/claricle/issues');
 
+      // The vectory migration guide is the complete parity mapping and
+      // links back to the upstream claricle doc.
+      const migration = readFileSync(
+        join(outDir, 'guide/migrating-from-vectory/index.html'),
+        'utf8'
+      );
+      for (const term of [
+        'Claricle::Publish',
+        'Claricle::Asciidoctor',
+        'Claricle::InvocationError',
+        'claricle/asciidoctor',
+        'claricle-conformance',
+        'claricle-receipt',
+        'docs/migration-from-vectory.adoc',
+        '0.14.11',
+        '0.3.14',
+        '0.4.12',
+        '0.1.7',
+      ]) {
+        expect(migration, `vectory guide term ${term}`).toContain(term);
+      }
+      const roadmap = readFileSync(join(outDir, 'roadmap/index.html'), 'utf8');
+      expect(roadmap).toContain('id="vectory-retirement"');
+
       // The refreshed information architecture: the home page entry points
       // and the new top-level pages build.
       const home = readFileSync(join(outDir, 'index.html'), 'utf8');

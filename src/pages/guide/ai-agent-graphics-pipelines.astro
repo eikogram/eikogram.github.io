@@ -92,7 +92,7 @@ const fixed = repair(svgBytes, "svg");            // { bytes, fixes, changed }`;
   <h2>The pieces</h2>
   <div class="table-scroll" role="region" aria-label="Agent interfaces and capabilities" tabindex="0">
     <table>
-      <caption>The agent-facing interfaces in claricle 0.4.8 and claricle 0.3.12.</caption>
+      <caption>The agent-facing interfaces in claricle 0.4.12 and claricle 0.3.14.</caption>
       <thead>
         <tr>
           <th scope="col">Piece</th>
@@ -114,12 +114,12 @@ const fixed = repair(svgBytes, "svg");            // { bytes, fixes, changed }`;
         <tr>
           <th scope="row"><code>claricle</code> CLI</th>
           <td><code>conform --json</code> with remediation hints, <code>repair</code>, <code>convert --receipt</code>, <code>verify-receipt</code>, <code>inspect</code>, <code>formats</code></td>
-          <td>Published in claricle 0.3.12 (RubyGems)</td>
+          <td>Published in claricle 0.3.14 (RubyGems)</td>
         </tr>
         <tr>
           <th scope="row"><code>claricle</code> Rust crate</th>
           <td><code>claricle::convert</code>, <code>claricle::conform</code> and <code>claricle::repair</code> over the 17-format matrix</td>
-          <td>Published on crates.io as 0.4.8</td>
+          <td>Published on crates.io as 0.4.12</td>
         </tr>
         <tr>
           <th scope="row">conversion receipts</th>
@@ -272,7 +272,7 @@ const fixed = repair(svgBytes, "svg");            // { bytes, fixes, changed }`;
     format have no deterministic repair and answer unsupported.</li>
     <li><strong>Receipts are not MCP or wasm tools yet.</strong> The MCP
     server exposes five tools and no receipt or inspect tool; writing and
-    verifying receipts is the claricle 0.3.12 CLI and Ruby API
+    verifying receipts is the claricle 0.3.14 CLI and Ruby API
     (<code>Claricle::Receipt</code>). The wasm surface also has no receipt
     export.</li>
     <li><strong>The MCP server is a local workspace binary.</strong> It is

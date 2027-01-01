@@ -163,8 +163,9 @@ figure.svg: valid`;
   <p class="ia-note">
     The native hub library (claricle-ffi 0.1.0, shipped in the eikogram-svg
     platform gems) carries the hub conversions and the raster targets. Without
-    it the claricle 0.3.12 gem's Ruby handlers cover SVG, EMF, EPS and PS in
-    every direction and CGM → PDF; with it the full matrix is available.
+    it the claricle 0.3.14 gem's Ruby handlers cover SVG, EMF, EPS and PS in
+    every direction and CGM → PDF; with it the full matrix is available
+    (eikogram-svg 0.14.11 ships the native hub rebuilt from claricle 0.4.12).
   </p>
 
   <h2>Side by side</h2>
@@ -219,7 +220,7 @@ figure.svg: valid`;
   </p>
   <pre><code class="lang-sh">{VALIDATE}</code></pre>
   <p>
-    The claricle 0.3.12 CLI exposes <code>pdf_a</code> levels a1b, a1a, a2b,
+    The claricle 0.3.14 CLI exposes <code>pdf_a</code> levels a1b, a1a, a2b,
     a2a, a3b, a3a and a4, and <code>pdf_ua</code> at its default level. The
     eikogram-pdf 0.8.19 gem adds the PDF/A-2u, 3u, 4e and 4f levels, PDF/UA-2
     and WTPDF 1.0 (wt1a Accessibility and wt1r Reuse) through
@@ -227,10 +228,12 @@ figure.svg: valid`;
   </p>
   <pre><code class="lang-ruby">{RUBY_PDF}</code></pre>
   <p>
-    The Rust hub composes the folded PDF, CGM and PostScript lenses under the
-    <code>pdfa4</code>, <code>pdfua2</code>, <code>wtpdf</code>,
-    <code>webcgm21</code> and <code>postscript-level-1</code>/<code>2</code>/<code>3</code>
-    profiles; a format without a lens answers <code>NoConformLens</code>
+    The Rust hub composes the folded SVG, PDF, CGM and PostScript lenses under
+    the <code>svg_2_secure_static</code>, <code>pdfa4</code>,
+    <code>pdfua2</code>, <code>wtpdf</code>, <code>webcgm21</code> and
+    <code>postscript-level-1</code>/<code>2</code>/<code>3</code> profiles,
+    plus the hub's own PNG and EMF lenses; a format without a lens answers
+    <code>NoConformLens</code>
     rather than a fake pass. The full PDF coverage and parity evidence are on
     the <a class="ia-link" href="/guide/pdf-a4-ua2-wtpdf/">PDF/A-4, PDF/UA-2 and WTPDF guide</a>.
   </p>
@@ -328,7 +331,7 @@ figure.svg: valid`;
   <ul>
     <li><strong>No PostScript interpreter.</strong> claricle parses PostScript and EPS from the specification; it does not execute arbitrary programs. Programs that rely on operators outside the typed model are refused or record <code>operator-unsupported</code> in the LossReport. Ghostscript remains the right tool for executing general PostScript.</li>
     <li><strong>First-page projection.</strong> PDF and PostScript sources project their first page into the drawing; rendering every page of a multi-page document is not a claricle conversion. The LossReport records <code>page-multiple</code> for multi-page PostScript.</li>
-    <li><strong>Rasterisation is bounded by the drawing model.</strong> Clip-from-path, pattern and hatch fills, embedded PNG/JPEG images and gradient fills render through the eikogram 0.1.5/0.1.6 raster features; text runs remain lossy and recorded as <code>text</code>. Blend modes and ICC colour management remain roadmap.</li>
+    <li><strong>Rasterisation is bounded by the drawing model.</strong> Clip-from-path, pattern and hatch fills, embedded PNG/JPEG images and gradient fills render through the eikogram 0.1.5/0.1.6 raster features and text runs with supplied fonts through eikogram 0.1.7; without fonts text runs remain lossy and recorded as <code>text</code>. Blend modes and ICC colour management remain roadmap.</li>
     <li><strong>No PDF editing or signing; tagged generation pending.</strong> The conversion lane does not edit existing PDF pages or sign documents; PDF/A-4, PDF/UA-2 and WTPDF validation shipped in eikogram-pdf 0.8.19, but tagged generation and the PDF editing and signing workflows remain roadmap for the conversion pipeline. A converted PDF is a one-page drawing projection without an added structure tree or archival metadata.</li>
     <li><strong>PDF inspection bounds.</strong> PDF inspection is bounded in time (a five-second deadline) and per-stream decompression (16 MiB in claricle 0.3.9+), but not yet in memory; run it on trusted input or in a process you can cap and kill.</li>
     <li><strong>Ghostscript still owns its broader jobs.</strong> Full PostScript execution, general-purpose PDF rendering and PDF editing stay with Ghostscript and other specialists. For exhaustive PDF/A and PDF/UA validation, veraPDF remains the reference; the recorded 180/180 parity is a structural-subset baseline, not a replacement claim.</li>

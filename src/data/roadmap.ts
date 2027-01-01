@@ -46,7 +46,7 @@ export const ROADMAP: RoadmapItem[] = [
       'SVG, EMF, CGM, PDF and PostScript/EPS convert in every direction through the Eikogram Drawing Model; WMF is source-only and plays into the Drawing Model, converting to sixteen targets because the hub has no WMF writer.',
       'All ten raster formats — PNG, DIB, JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL and HEIC — compose through the Eikopixel Surface: every raster format converts to every other and to QR, every vector source rasterises to all ten, and every raster format traces to the five vector targets through the eikogram tracing lane.',
       'QR converts to fifteen targets and accepts sixteen sources through the Eikomatrix Matrix.',
-      '17 formats, 289 ordered pairs: 256 wired conversions and 33 unsupported (17 same-format and 16 targeting source-only WMF). On the canonical fixtures 148 wired pairs are faithful, 86 lossy and 22 refused; the ledger is claricle-rs tests/fixtures/conversion-matrix.tsv, generated at claricle 0.4.7 and carried unchanged in 0.4.8 via claricle-ffi 0.1.0.',
+      '17 formats, 289 ordered pairs: 256 wired conversions and 33 unsupported (17 same-format and 16 targeting source-only WMF). On the canonical fixtures 148 wired pairs are faithful, 86 lossy and 22 refused; the ledger is claricle-rs tests/fixtures/conversion-matrix.tsv, generated at claricle 0.4.7 and carried unchanged through 0.4.12 via claricle-ffi 0.1.0 (shipped in the eikogram-svg 0.14.11 platform gems).',
     ],
     next: [
       'Same-format pairs stay unsupported; WMF remains source-only with no writer.',
@@ -63,8 +63,8 @@ export const ROADMAP: RoadmapItem[] = [
     now: [
       'eikopixel-png 0.2.2 carries 47 chunk validators across PNG, APNG, MNG and JNG under six profiles, and the eikopixel 0.2.0 super-model defines the Surface and codec contract.',
       'Eight pure-Rust codec crates 0.1.0 are published on crates.io: eikopixel-jpeg, eikopixel-webp, eikopixel-tiff, eikopixel-gif, eikopixel-bmp, eikopixel-avif (heifer decode, ravif/rav1e encode, lossy), eikopixel-jxl (jxl-oxide decode, jixel encode, lossless distance 0 default) and eikopixel-heic (heifer decode and encode, lossy default), all permissively licensed.',
-      'claricle 0.4.8 wires all eight codec formats into the hub matrix (the same matrix as the 0.4.7 ledger): vector → raster, raster → vector tracing, raster ↔ raster and QR ↔ raster compose their decode and encode loss reports; the 17-format ledger records 148 faithful, 86 lossy and 22 refused pairs.',
-      'WMF is shipped as a source-only vector format: eikogram-emf 0.1.1 plays standard and placeable WMF into the Drawing Model, claricle 0.3.12 adds the Ruby WMF handler, and eikogram-svg 0.14.10 rebuilds the native hub library on claricle 0.4.5+.',
+      'claricle 0.4.12 wires all eight codec formats into the hub matrix (the same matrix as the 0.4.7 ledger): vector → raster, raster → vector tracing, raster ↔ raster and QR ↔ raster compose their decode and encode loss reports; the 17-format ledger records 148 faithful, 86 lossy and 22 refused pairs.',
+      'WMF is shipped as a source-only vector format: eikogram-emf 0.1.1 plays standard and placeable WMF into the Drawing Model, claricle 0.3.12 adds the Ruby WMF handler, and eikogram-svg 0.14.11 rebuilds the native hub library on claricle 0.4.12 (with eikogram-svg 0.2.3 and eikogram-emf 0.1.1), shipping the full 17-format matrix in its ten platform gems (the portable ruby gem carries no native hub).',
       'The Rust hub conform composes the folded PostScript lens of eikogram-ps 0.1.6 (postscript-level-1/2/3) alongside the PDF and CGM lenses.',
     ],
     next: [
@@ -82,11 +82,12 @@ export const ROADMAP: RoadmapItem[] = [
       'The eikogram rasterisation lane renders vector drawings to PNG and DIB at scale 1.0 with a transparent background.',
       'eikogram 0.1.5 adds raster fidelity: ClipFromPath clipping via tiny-skia masks, raster pattern fills, hatch fills, and embedded PNG/JPEG image compositing; the corresponding loss entries fire only for unsupported or failed cases.',
       'eikogram 0.1.6 adds linear and radial gradient fills through tiny-skia shaders with ObjectBoundingBox and UserSpaceOnUse units, gradient transforms, spread modes, stop opacity and groups.',
+      'eikogram 0.1.7 rasterizes text runs with supplied fonts (rustybuzz shaping and skrifa outlines), with loud loss codes for font substitution, missing glyphs, invalid fonts, unsupported layouts and unavailable outlines.',
       'svgpng renders SVG → PNG with explicit font selection and a pinned PNG encoder, and accepts no filesystem, network or loader input.',
-      'Text runs remain recorded in the LossReport rather than dropped silently.',
+      'Text runs are recorded in the LossReport when no fonts are supplied; with fonts supplied eikogram 0.1.7 rasterizes them and records the remaining text losses loudly.',
     ],
     next: [
-      'Text-run rendering remains lossy in the raster lane.',
+      'Text-run rendering remains lossy without supplied fonts; font substitution, missing glyphs and unsupported layouts stay recorded in the LossReport.',
       'Blend modes and ICC colour management remain to be added; the LossReport keeps recording unsupported features.',
     ],
   },
@@ -114,7 +115,7 @@ export const ROADMAP: RoadmapItem[] = [
     summary:
       'A local Model Context Protocol server exposes deterministic conversion and conformance tools to AI agents over stdio, with stable JSON schemas and no ambient network access.',
     now: [
-      'The claricle-mcp crate in claricle/claricle-rs is a stdio JSON-RPC 2.0 MCP server with five tools: claricle_formats (the 17-format catalog and the 289-pair supports matrix), claricle_supports, claricle_convert (base64 bytes with a faithful-or-loud LossReport), claricle_conform (diagnostics-v1 report for the PDF, CGM and PostScript lenses) and claricle_repair (deterministic SVG repair with four stable fix codes).',
+      'The claricle-mcp crate in claricle/claricle-rs is a stdio JSON-RPC 2.0 MCP server with five tools: claricle_formats (the 17-format catalog and the 289-pair supports matrix), claricle_supports, claricle_convert (base64 bytes with a faithful-or-loud LossReport), claricle_conform (diagnostics-v1 report for the SVG, PDF, CGM, PostScript, PNG and EMF lenses) and claricle_repair (deterministic SVG repair with four stable fix codes).',
       'Client configurations for Claude Code, Claude Desktop, Cursor and Codex are documented in claricle-mcp/README.md and on the quickstarts and MCP clients page; tool errors map to stable kind/class bodies and the server loop never stops on bad input.',
       'The server is a local binary built from the claricle-rs workspace (publish = false; no crates.io release) and makes no network calls.',
     ],
@@ -129,7 +130,7 @@ export const ROADMAP: RoadmapItem[] = [
     summary:
       'A conversion can leave a deterministic, offline-verifiable receipt; release provenance and content credentials continue beyond it.',
     now: [
-      'claricle 0.3.10+ writes a deterministic claricle.receipt v1 JSON on convert: source and target format, SHA-256, byte size, lossiness and loss entries, optional caller-supplied issued_at, and an optional Ed25519 signature via OpenSSL.',
+      'claricle 0.3.10+ writes a deterministic claricle.receipt v1 JSON on convert (and 0.3.13 on repair): source and target format, SHA-256, byte size, lossiness and loss entries, optional caller-supplied issued_at, and an optional Ed25519 signature via OpenSSL.',
       'claricle verify-receipt checks the schema, digest and byte size offline (exit 0 valid / 1 mismatch / 2 bad invocation); Claricle.convert(..., receipt:), Claricle::Receipt.verify and Claricle::Receipt.build expose the same receipt in Ruby.',
       'Correctness receipts, measurements and the reproducible benchmarks page are published from committed data with a provenance sentence beside every figure.',
       'Release provenance ships SHA256SUMS and a Sigstore SLSA provenance bundle for eikogram and eikogram-svg RubyGems releases.',
@@ -154,6 +155,23 @@ export const ROADMAP: RoadmapItem[] = [
       'Expand the comparative cases across engines, codecs and runtimes as more bindings ship, with the methodology kept published.',
     ],
   },
+
+  {
+    id: 'vectory-retirement',
+    title: 'Vectory parity and retirement',
+    status: 'shipped',
+    summary:
+      'The vectory 0.13.7 API is mirrored in claricle 0.3.14 and eikogram-svg 0.14.11 so existing users can migrate without losing features; the remaining retirement housekeeping is not claimed done.',
+    now: [
+      'claricle 0.3.14 adds Vectory 0.13.7 parity: Claricle::Publish (EMF/PS/EPS/SVG inputs; html → SVG, print → EPS and PNG; the Vectory receipt schema with conformance verdicts), the claricle publish CLI, PNG render options on convert (--width/--height/--scale/--background/--font/--fallback-font/--font-manifest, with -f/-o aliases), Claricle.image_resize / Claricle::ImageResize and the claricle/asciidoctor extension with the legacy vectory-conformance attribute and vectory-receipt block attribute.',
+      'eikogram-svg 0.14.11 ships the renamed Vectory SVG model as the ruby gem plus ten platform gems, including x86_64-linux-musl, aarch64-linux-musl and arm-linux-musl, with the native hub library rebuilt from claricle 0.4.12.',
+      'The migration guide (/guide/migrating-from-vectory/, mirroring claricle docs/migration-from-vectory.adoc) maps every Vectory class, error, conversion call, Publish constant, Asciidoctor attribute, CLI option and exit code to its new home.',
+      'claricle 0.3.14 depends on eikogram-svg ~> 0.14 and installs cleanly on glibc and musl Linux hosts.',
+    ],
+    next: [
+      'Open vectory issues are being transferred to claricle/claricle; the transfer and archiving the retired vectory repositories remain pending the owner’s decision and are not claimed done.',
+    ],
+  },
   {
     id: 'bindings-wasm',
     title: 'Bindings and WASM',
@@ -161,7 +179,7 @@ export const ROADMAP: RoadmapItem[] = [
     summary:
       'The Rust core reaches other runtimes through thin bindings: Ruby gems today, Python and TypeScript bindings and a WebAssembly package next.',
     now: [
-      'Ruby gems (claricle 0.3.12 and the eikogram format-model gems) and Rust crates (claricle 0.4.8, eikogram 0.1.6, claricle-ffi 0.1.0, eikopixel 0.2.0, eikopixel-png 0.2.2 and the eight eikopixel codec crates 0.1.0) are published.',
+      'Ruby gems (claricle 0.3.14 and the eikogram format-model gems, including eikogram-svg 0.14.11) and Rust crates (claricle 0.4.12, eikogram 0.1.7, eikogram-svg 0.2.3, claricle-ffi 0.1.0, eikopixel 0.2.0, eikopixel-png 0.2.2 and the eight eikopixel codec crates 0.1.0) are published.',
       'eikogram-ps-py 0.1.2 is published for the PostScript model, and the QR engine has Ruby bindings.',
       'claricle-wasm is a wasm-bindgen binding crate in the claricle-rs workspace (convert, supports, formats, conform and repair); its 0.1.0 npm package is built (Node.js entry, 2.41 MiB wasm, 847 kB pack tarball), and the npm publication is pending the owner’s 2FA.',
     ],

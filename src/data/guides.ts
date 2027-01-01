@@ -73,7 +73,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
         group: 'migration',
         title: 'Migrating from vectory to claricle',
         description:
-          'vectory is retired: the Ruby SVG library is now eikogram-svg 0.14.10 (module Eikogram::Svg) and pairwise vector conversion lives in the claricle gem 0.3.12, the claricle crate 0.4.8 and the claricle CLI.',
+          'vectory is retired: the Ruby SVG library is now eikogram-svg 0.14.11 (module Eikogram::Svg) and the hub, CLI, Publish, PNG render options and Asciidoctor extension live in the claricle gem 0.3.14 and the claricle crate 0.4.12 — mapped class by class, error by error and option by option.',
       },
     ],
   },
@@ -130,7 +130,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
         group: 'integration',
         title: 'Metanorma and Asciidoctor figure pipeline integration',
         description:
-          'How to convert, validate and receipt figure formats in an Asciidoctor or Metanorma build with the claricle CLI, its conversion receipts and the eikogram-svg Asciidoctor extension.',
+          'How to convert, validate and receipt figure formats in an Asciidoctor or Metanorma build with the claricle CLI, its conversion receipts, the claricle 0.3.14 Asciidoctor extension and the eikogram-svg SVG-only extension.',
       },
     ],
   },

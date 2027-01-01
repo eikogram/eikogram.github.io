@@ -28,7 +28,7 @@ The `eikogram-pdf` library is a pure-Ruby PDF library: a byte-level reader, a ty
 
 ## The eikopixel raster models
 
-The Eikopixel Surface (`eikopixel` 0.2.0) is the raster super-model. PNG and DIB project through `eikopixel-png` 0.2.2 and `eikopixel-dib` 0.1.0, the eight pure-Rust codec crates (`eikopixel-jpeg`, `eikopixel-webp`, `eikopixel-tiff`, `eikopixel-gif`, `eikopixel-bmp`, `eikopixel-avif`, `eikopixel-jxl` and `eikopixel-heic`, all 0.1.0) implement the codec decode/encode contract over the Surface with a loss report, and the hub bridges the 0.1 and 0.2 surface layouts.
+The Eikopixel Surface (`eikopixel` 0.2.0) is the raster super-model. PNG and DIB project through `eikopixel-png` 0.2.2 and `eikopixel-dib` 0.1.1, the eight pure-Rust codec crates (`eikopixel-jpeg`, `eikopixel-webp`, `eikopixel-tiff`, `eikopixel-gif`, `eikopixel-bmp`, `eikopixel-avif`, `eikopixel-jxl` and `eikopixel-heic`, all 0.1.0) implement the codec decode/encode contract over the Surface with a loss report, and the hub bridges the 0.1 and 0.2 surface layouts.
 
 ## What a model provides
 

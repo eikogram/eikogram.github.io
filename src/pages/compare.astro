@@ -365,7 +365,7 @@ const DIFFERENTIATORS = [
         <li>It does not execute PostScript or embed an interpreter.</li>
         <li>It is not a PDF renderer, editor or signing library; the lens checks PAdES and LTV signatures but does not create them.</li>
         <li>Raster → vector tracing is polygonal and lossy: the ten raster formats trace to SVG, EMF, CGM, PDF and PostScript with loss codes, not pixel-faithful vectorisation. WMF is source-only: it converts to sixteen targets and no conversion targets WMF.</li>
-        <li>Rasterisation renders clip-from-path, pattern and hatch fills and embedded PNG/JPEG images through eikogram 0.1.5 and gradient fills through eikogram 0.1.6; text runs remain lossy and recorded in the LossReport.</li>
+        <li>Rasterisation renders clip-from-path, pattern and hatch fills and embedded PNG/JPEG images through eikogram 0.1.5, gradient fills through eikogram 0.1.6, and text runs with supplied fonts through eikogram 0.1.7; without fonts text runs remain lossy and recorded in the LossReport.</li>
         <li>The MCP server is a local stdio binary built from claricle-rs (not a hosted service and not a crates.io release); the claricle-wasm 0.1.0 npm package is built and the npm publication is pending the owner’s 2FA.</li>
         <li>It does not claim to replace a dedicated validator, renderer or converter for every job; the table above states the boundary in each row.</li>
       </ul>

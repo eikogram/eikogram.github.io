@@ -8,7 +8,7 @@ import { webPageLd, breadcrumbLd } from '../../data/seo';
 const quickstart = QUICKSTARTS.find((entry) => entry.id === 'cli')!;
 
 const DESCRIPTION =
-  'CLI quickstart for claricle: formats, inspect, conform, deterministic SVG repair, convert and verify-receipt with typed exit codes and JSON output, from the claricle 0.3.12 gem.';
+  'CLI quickstart for claricle: formats, inspect, conform, deterministic SVG repair, convert with PNG render options, publish, and verify-receipt with typed exit codes and JSON output, from the claricle 0.3.14 gem.';
 
 const subnav = DEVELOPER_SUBNAV;
 ---
@@ -47,13 +47,15 @@ const subnav = DEVELOPER_SUBNAV;
       <pre class="ia-install"><code>{quickstart.install}</code></pre>
       <p class="ia-note install-note">
         The CLI ships in the claricle {quickstart.version} gem. With the native
-        hub library loaded (claricle-ffi 0.1.0; eikogram-svg 0.14.10 ships the
-        library rebuilt from claricle 0.4.5, eikogram-emf 0.1.1 and
-        eikogram-ps 0.1.6) WMF source conversions, raster → vector tracing and
-        the Rust PostScript conform lens are available; the full 17-format,
-        256-pair matrix lives in the Rust hub crate claricle 0.4.8. Without the
-        library the Ruby handlers cover SVG, EMF, EPS and PS conversions plus
-        CGM → PDF and WMF inspect.
+        hub library loaded (claricle-ffi 0.1.0; eikogram-svg 0.14.11 ships the
+        library rebuilt from claricle 0.4.12, with eikogram-svg 0.2.3,
+        eikogram-emf 0.1.1 and eikogram-ps 0.1.6) the full 17-format,
+        256-pair matrix is available: WMF source conversions, the eight raster
+        codec formats, raster → vector tracing and the Rust SVG, PNG, EMF,
+        PDF, CGM and PostScript conform lenses. The Rust hub crate claricle
+        0.4.12 carries the same matrix (the ledger is unchanged from 0.4.7).
+        Without the library the Ruby handlers cover SVG, EMF, EPS and PS
+        conversions plus CGM → PDF and WMF inspect.
       </p>
     </section>
 
@@ -97,13 +99,18 @@ const subnav = DEVELOPER_SUBNAV;
             </tr>
             <tr>
               <th scope="row"><code>claricle repair INPUT</code></th>
-              <td><code>--output</code>, <code>--profile</code>, <code>--json</code>, <code>--force</code></td>
+              <td><code>--output</code>, <code>--profile</code>, <code>--json</code>, <code>--force</code>, <code>--receipt</code>, <code>--issued-at</code>, <code>--sign-key</code></td>
               <td>Validates and deterministically repairs SVG, re-validating and writing output only when no errors remain. Non-SVG exits 3.</td>
             </tr>
             <tr>
               <th scope="row"><code>claricle convert SOURCE...</code></th>
-              <td><code>--to</code>, <code>--output</code>, <code>--force</code>, <code>--pattern</code>, <code>--json</code>, <code>--receipt</code>, <code>--issued-at</code>, <code>--sign-key</code></td>
-              <td>Converts files to another format, reporting the lossiness verdict and LossReport; with <code>--receipt FILE</code> writes a deterministic claricle.receipt v1 JSON.</td>
+              <td><code>--to</code> (alias <code>-f</code>), <code>--output</code> (alias <code>-o</code>), <code>--force</code>, <code>--pattern</code>, <code>--json</code>, <code>--receipt</code>, <code>--issued-at</code>, <code>--sign-key</code>; PNG options <code>--width</code>, <code>--height</code>, <code>--scale</code>, <code>--background</code>, <code>--font</code>, <code>--fallback-font</code>, <code>--font-manifest</code></td>
+              <td>Converts files to another format, reporting the lossiness verdict and LossReport; with <code>--receipt FILE</code> writes a deterministic claricle.receipt v1 JSON. PNG render options are refused for a non-PNG target (exit 4); <code>--font-manifest</code> cannot be combined with <code>--font</code>/<code>--fallback-font</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>claricle publish INPUT</code></th>
+              <td><code>--targets html,print</code>, <code>--out DIR</code>, <code>--json</code></td>
+              <td>Publishes an EMF, PS, EPS or SVG figure: <code>html</code> → SVG (base profile), <code>print</code> → EPS (unchecked) and PNG (strict profile), with <code>receipt.json</code> in the output directory. Exits 4 when any output fails conformance and 0 otherwise.</td>
             </tr>
             <tr>
               <th scope="row"><code>claricle verify-receipt RECEIPT</code></th>
@@ -203,15 +210,18 @@ const subnav = DEVELOPER_SUBNAV;
         </table>
       </div>
       <p class="ia-note profiles-note">
-        The claricle 0.3.12 Ruby CLI registers conform for SVG, PDF, EMF, PNG,
+        The claricle 0.3.14 Ruby CLI registers conform for SVG, PDF, EMF, PNG,
         CGM and EPS/PS. The eikogram-pdf 0.8.19 lens adds the PDF/A levels
         <code>a2u</code>, <code>a3u</code>, <code>a4e</code> and
         <code>a4f</code>, PDF/UA-2 (<code>ua2</code>) and WTPDF
         (<code>wt1a</code>, <code>wt1r</code>) through
         <code>Eikogram::Pdf.validate</code>; the Rust hub's conform composes
-        the folded PDF, CGM and PostScript lenses under <code>pdfa4</code>,
+        the folded SVG, PDF, CGM and PostScript lenses under
+        <code>svg_2_secure_static</code>, <code>pdfa4</code>,
         <code>pdfua2</code>, <code>wtpdf</code>, <code>webcgm21</code> and
-        <code>postscript-level-1</code>/<code>2</code>/<code>3</code>, and
+        <code>postscript-level-1</code>/<code>2</code>/<code>3</code>, plus
+        the hub's PNG (<code>png</code>) and EMF (<code>emf</code>,
+        <code>emf-strict</code>, <code>emf-tolerant</code>) lenses, and
         answers <code>NoConformLens</code> for the other formats.
       </p>
     </section>
@@ -241,8 +251,12 @@ draft.pdf: valid</code></pre>
         The repair JSON result carries <code>fixes</code>, <code>issues</code>,
         <code>valid</code>, <code>changed</code>, <code>output_sha256</code>
         and <code>output_bytes</code>; the repaired bytes are not embedded in
-        JSON. Signing with <code>--sign-key FILE</code> uses Ed25519 via the
-        OpenSSL that ships with Ruby. See the
+        JSON. Repair <code>--receipt</code> (claricle 0.3.13+) writes a
+        <code>claricle.receipt</code> v1 the same way convert does. Signing
+        with <code>--sign-key FILE</code> uses Ed25519 via the OpenSSL that
+        ships with Ruby. <code>claricle --help</code> is not a mode; use
+        <code>claricle help</code>, <code>claricle help convert</code> and
+        <code>claricle help publish</code>. See the
         <a class="ia-link" href="/guide/conversion-receipts/">conversion receipts guide</a>
         and the <a class="ia-link" href="/trust/#verifiable-receipts">trust page</a>.
       </p>
