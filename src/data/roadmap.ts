@@ -1,5 +1,5 @@
 /**
- * The SOTA-2027 roadmap workstreams (from claricle/claricle#202).
+ * The 2027 roadmap workstreams (from claricle/claricle#202).
  *
  * Every item carries one of three status labels; the vocabulary is closed so
  * the page and the tests agree on what a label means. Shipped items state
@@ -91,8 +91,8 @@ export const ROADMAP: RoadmapItem[] = [
     ],
   },
   {
-    id: 'pdf-engine-sota',
-    title: 'PDF engine SOTA',
+    id: 'pdf-engine-gaps',
+    title: 'PDF engine gaps',
     status: 'in-progress',
     summary:
       'The PDF lane pairs the Arlington-model-driven Ruby library with a Rust port and a conformance lens that spans archival, print, accessibility and signature profiles.',

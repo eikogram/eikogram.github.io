@@ -477,12 +477,12 @@ describe('audiences, developers and roadmap data', () => {
     }
   });
 
-  it('lists the eight SOTA-2027 workstreams with closed status labels', () => {
+  it('lists the eight 2027 roadmap workstreams with closed status labels', () => {
     expect(ROADMAP.map((item) => item.id)).toEqual([
       'bidirectional-conversions',
       'raster-codec-parity',
       'rendering-fidelity',
-      'pdf-engine-sota',
+      'pdf-engine-gaps',
       'mcp-server',
       'verifiable-receipts',
       'benchmarks',
@@ -509,7 +509,7 @@ describe('audiences, developers and roadmap data', () => {
     ]);
     expect(byStatus('in-progress')).toEqual([
       'rendering-fidelity',
-      'pdf-engine-sota',
+      'pdf-engine-gaps',
       'bindings-wasm',
     ]);
     expect(byStatus('planned')).toEqual([]);
@@ -644,7 +644,7 @@ describe('built information architecture', () => {
     expect(home).toContain('LossReport');
     expect(home).toContain('Rust, Ruby, Python, WASM');
     expect(home).toContain('SLSA');
-    expect(home).toContain('SOTA-2027 roadmap');
+    expect(home).toContain('2027 roadmap');
     const rawHome = readBuilt(outDir, '/');
     for (const href of ['/formats/', '/solutions/', '/developers/', '/trust/', '/compare/', '/roadmap/', '/developers/loss-report/', '/developers/mcp/']) {
       expect(rawHome, `home link ${href}`).toContain(`href="${href}"`);
