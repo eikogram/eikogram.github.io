@@ -386,7 +386,7 @@ claricle verify-receipt drawing.receipt.json --output drawing.pdf`,
       'JSON diagnostics and typed exit codes (0/1/2/3/4).',
       'Deterministic conversion receipts with optional Ed25519 signatures, verified offline.',
       'Fuzzed, bounded parsers; no external interpreter.',
-      'Honest boundaries: repair is SVG-only, the MCP server is a local workspace binary, and the claricle-wasm 0.1.0 npm package is built with publication pending the owner’s 2FA.',
+      'Honest boundaries: repair is SVG-only, the MCP server is a local workspace binary, the Python bindings are partly published on PyPI (claricle and eikomatrix 0.1.0; eikogram and eikopixel wheels pending a rate-limited upload), and the TypeScript/WASM npm packages (the hub claricle 0.1.0, renamed from claricle-wasm, plus eikogram, eikopixel and eikomatrix) are built and packed with publication pending the owner’s 2FA.',
     ],
     example: {
       title: 'Validate, repair, convert with a receipt and verify it',
@@ -485,6 +485,6 @@ export interface DeveloperPath {
 export const DEVELOPER_PATH: DeveloperPath = {
   name: 'Developers and SDKs',
   cardTitle: 'Developers and SDKs',
-  cardBlurb: 'Rust, Ruby, CLI and MCP quickstarts, receipts and repair, the LossReport, and the WASM and Python roadmap.',
+  cardBlurb: 'Rust, Ruby, Python, TypeScript, CLI and MCP quickstarts, receipts and repair, the LossReport and the bindings status.',
   href: '/developers/',
 };

@@ -61,13 +61,17 @@ const HOME_DESCRIPTION =
   <section class="container" aria-labelledby="quickstart-heading">
     <header class="section-head">
       <p class="eyebrow">Developer quickstart</p>
-      <h2 id="quickstart-heading">Three published runtimes, one API</h2>
+      <h2 id="quickstart-heading">Published runtimes, one API</h2>
       <p class="lede">
         Install the published package and convert a drawing in a few lines.
-        The claricle-mcp stdio server exposes the same hub to agents; the
-        claricle-wasm 0.1.0 package is built with npm publication pending the
-        owner’s 2FA, and the Python/TypeScript hub bindings are in progress
-        and carry no install snippet until they ship.
+        The claricle-mcp stdio server exposes the same hub to agents; Python
+        bindings are implemented for the hub and the three super-models
+        (claricle and eikomatrix 0.1.0 published on PyPI; eikogram and
+        eikopixel wheels pending a rate-limited upload), and the TypeScript
+        and WASM bindings (the claricle npm package, renamed from
+        claricle-wasm, plus eikogram, eikopixel and eikomatrix 0.1.0) are
+        built and packed with npm publication pending the owner’s 2FA. The
+        quickstarts page states each one’s status.
       </p>
     </header>
     <DeveloperQuickstart ids={['rust', 'ruby', 'cli']} />

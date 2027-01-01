@@ -176,7 +176,7 @@ claricle-wasm/scripts/build-npm.sh --target web`;
   </p>
   <ul>
     <li><code>eikogram-emf</code> 0.1.1 and <code>eikopixel-png</code> 0.2.2 depend on <code>libz-sys</code> 1.1 for a vendored static build of stock zlib, because byte parity with the Ruby ground truth requires the reference deflate/inflate implementation. <code>libz-sys</code> declares MIT OR Apache-2.0 and bundles zlib, which is not copyleft.</li>
-    <li>Building those crates from source therefore compiles zlib with a C compiler. That is also why building <code>claricle-wasm</code> from the workspace needs a wasm32-capable C compiler for <code>libz-sys</code> (the README documents Homebrew LLVM clang on macOS or clang on Linux).</li>
+    <li>Building those crates from source therefore compiles zlib with a C compiler. That is also why building the <code>claricle-wasm</code> crate (npm package <code>claricle</code>, renamed from <code>claricle-wasm</code>) from the workspace needs a wasm32-capable C compiler for <code>libz-sys</code> (the README documents Homebrew LLVM clang on macOS or clang on Linux).</li>
     <li>Consumers of the published Ruby gems do not compile anything: the platform gems ship the precompiled native components, and the pure-Ruby gems need only a Ruby interpreter. Rust consumers build through Cargo with their normal Rust toolchain.</li>
   </ul>
   <pre><code class="lang-sh">{BUILD_C}</code></pre>

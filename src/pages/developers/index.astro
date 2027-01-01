@@ -2,19 +2,17 @@
 import BaseLayout from '../../components/BaseLayout.astro';
 import DeveloperQuickstart from '../../components/DeveloperQuickstart.astro';
 import SubNav from '../../components/SubNav.astro';
-import { IN_PROGRESS_RUNTIMES, DEVELOPER_SUBNAV } from '../../data/developers';
+import { BINDING_RUNTIMES, DEVELOPER_SUBNAV } from '../../data/developers';
 import { PACKAGES } from '../../data/formats';
 import { webPageLd, breadcrumbLd } from '../../data/seo';
 
 const DESCRIPTION =
-  'Developer quickstarts for the eikogram hub: Rust crate, Ruby gem, CLI and MCP server, verifiable conversion receipts and deterministic SVG repair, the LossReport on every conversion, and the Python, TypeScript and WASM roadmap.';
+  'Developer quickstarts for the eikogram hub: Rust crate, Ruby gem, CLI and MCP server, the Python and TypeScript bindings, verifiable conversion receipts and deterministic SVG repair, the LossReport on every conversion.';
 
 const subnav = DEVELOPER_SUBNAV;
 
 const statusClass = (status: string) =>
   status === 'in-progress' ? 'ia-badge-progress' : 'ia-badge-planned';
-
-const statusLabel = (status: string) => (status === 'in-progress' ? 'In progress' : 'Planned');
 
 const published = Object.values(PACKAGES);
 ---
@@ -32,9 +30,9 @@ const published = Object.values(PACKAGES);
       <p class="eyebrow">Developers</p>
       <h1>Build with models, not converters</h1>
       <p class="ia-lede">
-        One API over three super-models, in Rust, Ruby and the command line.
-        Every conversion returns a LossReport and every conformance check
-        returns a diagnostics-v1 report.
+        One API over three super-models, in Rust, Ruby, Python, TypeScript and
+        the command line. Every conversion returns a LossReport and every
+        conformance check returns a diagnostics-v1 report.
       </p>
     </header>
 
@@ -46,8 +44,12 @@ const published = Object.values(PACKAGES);
         <h2 id="quickstarts-heading">Quickstarts</h2>
         <p>
           The Rust hub crate, the claricle Ruby gem, the CLI and the
-          claricle-mcp stdio server are published today. Each snippet is taken
-          from the package’s own documentation.
+          claricle-mcp stdio server are published today. The Python hub
+          binding is published on PyPI; the remaining Python and all
+          TypeScript packages are built and pending their registry uploads.
+          Each snippet is taken from the package’s own documentation, and the
+          <a class="ia-link" href="/developers/quickstarts/">quickstarts page</a>
+          states each binding’s status.
         </p>
       </header>
       <DeveloperQuickstart />
@@ -55,24 +57,37 @@ const published = Object.values(PACKAGES);
 
     <section class="ia-section" aria-labelledby="progress-heading">
       <header class="ia-section-head">
-        <p class="eyebrow">Not yet published</p>
-        <h2 id="progress-heading">In progress</h2>
+        <p class="eyebrow">Python and TypeScript · In progress</p>
+        <h2 id="progress-heading">Bindings</h2>
         <p>
-          These runtimes are on the roadmap. They carry no install snippet or
-          package version because they are not published yet.
+          The Python and TypeScript bindings are implemented in their own
+          repositories for the hub and the three super-models. Each card
+          states what is published and what is not published yet.
         </p>
       </header>
-      <div class="ia-grid">
-        {IN_PROGRESS_RUNTIMES.map((runtime) => (
-          <div class="ia-card">
+      <div class="ia-grid ia-grid-2">
+        {BINDING_RUNTIMES.map((runtime) => (
+          <div class="ia-card" id={`binding-${runtime.id}`}>
             <div class="ia-cap-head">
               <h3>{runtime.name}</h3>
-              <span class:list={['ia-badge', statusClass(runtime.status)]}>{statusLabel(runtime.status)}</span>
+              <span class:list={['ia-badge', statusClass(runtime.status)]}>{runtime.statusLabel}</span>
             </div>
             <p>{runtime.summary}</p>
-            <a class="ia-card-more" href={runtime.href}>See the roadmap workstream &rarr;</a>
+            <pre class="ia-install"><code>{runtime.install}</code></pre>
+            <ul class="ia-status-list">
+              {runtime.packages.map((pkg) => (
+                <li>
+                  <code>{pkg.name}</code> {pkg.version} ({pkg.registry}) —{' '}
+                  {pkg.status === 'published' ? 'published' : 'pending'}: {pkg.statusNote}
+                </li>
+              ))}
+            </ul>
+            <a class="ia-card-more" href={runtime.href}>Open the {runtime.name} snippets &rarr;</a>
           </div>
         ))}
+      </div>
+      <div class="ia-actions">
+        <a class="ia-btn ia-btn-secondary" href="/roadmap/#bindings-wasm">Roadmap: bindings and WASM</a>
       </div>
     </section>
 
@@ -162,7 +177,7 @@ const published = Object.values(PACKAGES);
         </a>
         <a class="ia-card ia-card-link" href="/developers/quickstarts/">
           <h3>Quickstarts and MCP clients</h3>
-          <p>Registry quickstarts for RubyGems, crates.io, PyPI and the pending claricle-wasm npm package, plus MCP client configuration snippets.</p>
+          <p>Registry quickstarts for RubyGems, crates.io, PyPI and the npm bindings (built and packed, publication pending), Python and TypeScript snippets, plus MCP client configuration snippets.</p>
           <span class="ia-card-more">Open the integrations page &rarr;</span>
         </a>
         <a class="ia-card ia-card-link" href="/guide/conversion-receipts/">
@@ -182,7 +197,7 @@ const published = Object.values(PACKAGES);
         </a>
         <a class="ia-card ia-card-link" href="/roadmap/#bindings-wasm">
           <h3>Bindings and WASM</h3>
-          <p>claricle-wasm is a wasm-bindgen binding crate in the claricle-rs workspace (convert, supports, formats, conform and repair); its 0.1.0 npm package is built but not yet published (pending the owner’s 2FA), and the Python/TypeScript hub bindings are not yet published.</p>
+          <p>Python bindings for the hub and the three super-models: claricle and eikomatrix 0.1.0 are published on PyPI; eikogram and eikopixel wheels await a rate-limited upload. TypeScript packages — the hub as the claricle 0.1.0 npm package (renamed from claricle-wasm), eikogram, eikopixel and eikomatrix — are built and packed, not published on npm yet (pending the owner’s 2FA).</p>
           <span class="ia-card-more">See the roadmap &rarr;</span>
         </a>
       </div>
