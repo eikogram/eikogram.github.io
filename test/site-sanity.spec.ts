@@ -143,6 +143,29 @@ describe('site sanity', () => {
       ]) {
         expect(existsSync(join(outDir, route)), `missing built page ${route}`).toBe(true);
       }
+
+      // The conformance status matrix is published as a machine-readable
+      // JSON document beside the pages, byte-for-data with the committed file.
+      const matrixPath = join(outDir, 'conformance-matrix.json');
+      expect(existsSync(matrixPath), 'missing built conformance-matrix.json').toBe(true);
+      const builtMatrix = JSON.parse(readFileSync(matrixPath, 'utf8'));
+      const sourceMatrix = JSON.parse(
+        readFileSync(new URL('../src/data/conformance-matrix.json', import.meta.url), 'utf8')
+      );
+      expect(builtMatrix).toEqual(sourceMatrix);
+      expect(builtMatrix.schema).toBe('eikogram-conformance-matrix/1');
+      expect(builtMatrix.formats).toHaveLength(17);
+      expect(builtMatrix.rows).toHaveLength(68);
+      expect(builtMatrix.rows.filter((row: { engine: string }) => row.engine === 'none')).toHaveLength(11);
+      expect(
+        builtMatrix.rows.filter((row: { parity: string }) => row.parity.startsWith('veraPDF'))
+      ).toHaveLength(12);
+      const measurementsPage = readFileSync(join(outDir, 'measurements/index.html'), 'utf8');
+      expect(measurementsPage).toContain('id="conformance-matrix"');
+      expect(measurementsPage).toContain('href="/conformance-matrix.json"');
+      const trustPage = readFileSync(join(outDir, 'trust/index.html'), 'utf8');
+      expect(trustPage).toContain('href="/conformance-matrix.json"');
+      expect(trustPage).toContain('href="/measurements/#conformance-matrix"');
     } finally {
       rmSync(outDir, { recursive: true, force: true });
     }

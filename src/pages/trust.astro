@@ -8,6 +8,7 @@ import {
   HUB_FORMATS,
 } from '../data/formats';
 import { webPageLd, breadcrumbLd } from '../data/seo';
+import { conformanceMatrixStats } from '../data/conformance-matrix';
 
 const DESCRIPTION =
   'How eikogram backs its claims: published conformance measurements and receipts, veraPDF parity evidence, deterministic conversion receipts with optional Ed25519 signatures verified offline, fuzzed parsers, permissive clean-room licences, SLSA/Sigstore release provenance and reproducible benchmarks.';
@@ -22,6 +23,7 @@ const lensSections = CONFORMANCE_SECTIONS.map((section) => ({
   profiles: section.measurement.profiles.length,
 }));
 const benchmarkCases = MEASUREMENTS.benchmark.summary.cases.length;
+const matrixStats = conformanceMatrixStats();
 ---
 
 <BaseLayout
@@ -47,6 +49,7 @@ const benchmarkCases = MEASUREMENTS.benchmark.summary.cases.length;
 
     <nav class="ia-subnav" aria-label="Trust sections">
       <a href="#conformance">Conformance evidence</a>
+      <a href="#conformance-matrix">Conformance status matrix</a>
       <a href="#security">Security and fuzzing</a>
       <a href="#license">Licence</a>
       <a href="#provenance">Provenance</a>
@@ -130,8 +133,25 @@ const benchmarkCases = MEASUREMENTS.benchmark.summary.cases.length;
           </p>
         </div>
       </div>
+      <div class="ia-card trust-matrix-card" id="conformance-matrix">
+        <h3>Conformance status matrix</h3>
+        <p>
+          The <a class="ia-link" href="/measurements/#conformance-matrix">conformance status matrix</a>
+          collects every format and profile in one place: {matrixStats.rows} rows across
+          {matrixStats.formats} formats, with {matrixStats.profiles} profile and lens rows
+          (Ruby profiles plus the Rust hub lenses) and {matrixStats.noLensFormats} formats with
+          no conform lens — WMF is inspect and convert only, and DIB, QR and the eight raster
+          codec formats are conversion only, where conform answers
+          <code>Error::NoConformLens</code> rather than a fake pass. Each row carries the
+          engine availability, the requirement scope and counts, the parity evidence, the
+          status and evidence links. The same matrix is published machine-readably at
+          <a class="ia-link" href="/conformance-matrix.json">conformance-matrix.json</a>.
+        </p>
+      </div>
       <div class="ia-actions trust-actions">
         <a class="ia-btn ia-btn-primary" href="/measurements/">Measurements</a>
+        <a class="ia-btn ia-btn-secondary" href="/measurements/#conformance-matrix">Conformance status matrix</a>
+        <a class="ia-btn ia-btn-secondary" href="/conformance-matrix.json">conformance-matrix.json</a>
         <a class="ia-btn ia-btn-secondary" href="/benchmarks/">Comparative benchmarks</a>
         <a class="ia-btn ia-btn-secondary" href="/receipts/">Correctness receipts</a>
         <a class="ia-btn ia-btn-secondary" href="/guide/lenses/">Guide: Lenses</a>
@@ -380,5 +400,8 @@ claricle verify-receipt diagram.receipt.json --output diagram.svg
   }
   .trust-actions {
     margin-top: 1.2rem;
+  }
+  .trust-matrix-card {
+    margin-top: 1rem;
   }
 </style>
