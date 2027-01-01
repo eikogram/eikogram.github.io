@@ -178,15 +178,16 @@ export const ROADMAP: RoadmapItem[] = [
     title: 'Bindings and WASM',
     status: 'in-progress',
     summary:
-      'The Rust core reaches other runtimes through thin bindings: Ruby gems today, Python and TypeScript bindings and a WebAssembly package next.',
+      'The Rust core reaches other runtimes through thin bindings: Ruby gems and Rust crates today, Python and TypeScript bindings for the hub and the three super-models in their own repositories, and the WebAssembly hub as the claricle npm package.',
     now: [
       'Ruby gems (claricle 0.3.15 and the eikogram format-model gems, including eikogram-svg 0.14.12) and Rust crates (claricle 0.4.12, eikogram 0.1.7, eikogram-svg 0.2.3, claricle-ffi 0.1.1, eikopixel 0.2.0, eikopixel-png 0.2.2 and the eight eikopixel codec crates 0.1.0) are published.',
-      'eikogram-ps-py 0.1.2 is published for the PostScript model, and the QR engine has Ruby bindings.',
-      'claricle-wasm is a wasm-bindgen binding crate in the claricle-rs workspace (convert, supports, formats, conform and repair); its 0.1.0 npm package is built (Node.js entry, 2.41 MiB wasm, 847 kB pack tarball), and the npm publication is pending the owner’s 2FA.',
+      'Python bindings are implemented in four repositories with PyO3 abi3-py310 and maturin, PEP 561 stubs checked with mypy --strict and CI, wheels and release workflows: claricle/claricle-py 0.1.0 (hub: formats, supports, matrix over 17 formats, convert, convert_page, conform, repair, loss reports and exceptions; 152 tests) and eikomatrix/eikomatrix-py 0.1.0 (Matrix and LossReport; 23 tests) are published on PyPI; eikogram/eikogram-py 0.1.0 (full Drawing Model including gradients; 104 tests) and eikopixel/eikopixel-py 0.1.0 (Surface, palette, ICC and animation; 104 tests) have wheels built and their PyPI upload is pending a PyPI rate limit (HTTP 429).',
+      'TypeScript bindings are implemented with wasm-bindgen over vendored wasm builds: the hub is the claricle 0.1.0 npm package (renamed from claricle-wasm; full 17-format matrix, convert, convertPage, supports, formats, conform and repair; smoke 335 passed; built tarball about 4.5 MiB), with eikogram/eikogram-ts 0.1.0 (41 model classes plus the error hierarchy; 77 tests), eikopixel/eikopixel-ts 0.1.0 (103 tests) and eikomatrix/eikomatrix-ts 0.1.0 (35 tests). All four packages are built and packed; npm publication is pending the owner’s 2FA / manual publish.',
     ],
     next: [
-      'Publish claricle-wasm 0.1.0 on npm once the owner completes the 2FA publish step.',
-      'Python and TypeScript hub bindings, and further runtime projections beyond the PostScript binding.',
+      'Publish the claricle, eikogram, eikopixel and eikomatrix 0.1.0 npm packages once the owner completes the 2FA / manual publish step, and point references at the renamed claricle package.',
+      'Complete the PyPI uploads of eikogram 0.1.0 and eikopixel 0.1.0 once the rate limit clears.',
+      'Further runtime projections beyond the Python and TypeScript bindings.',
       'eikobar (linear bar codes) repository stand-up and bindings.',
     ],
   },
@@ -199,11 +200,11 @@ export const ROADMAP: RoadmapItem[] = [
     now: [
       'A security and licence FAQ is published at /trust/security/: the offline, in-process security model and its boundaries, the published parser and decompression bounds (including the Ruby hub deadlines and the eikogram-pdf delegate defaults), the SVG DOCTYPE and deterministic repair policy, verifiable Ed25519 receipts, the clean-room no-GPL licence table and the Ribose vulnerability disclosure channel.',
       'A community page is published at /community/: where issues and pull requests go in each organization, the architecture rulings (claricle/claricle#125 and #202), the Ribose CLA and contributor expectations, the maintainer-dispatched release train and the roadmap update process.',
-      'A dated adoption snapshot is published in src/data/adoption.json, rendered at /community/#adoption and served at /adoption.json: RubyGems downloads and versions for eight gems, crates.io downloads and versions for seventeen crates, PyPI versions for seven projects, GitHub stars for the four organizations and the pending claricle-wasm npm publication, captured from public APIs on 2027-01-01.',
+      'A dated adoption snapshot is published in src/data/adoption.json, rendered at /community/#adoption and served at /adoption.json: RubyGems downloads and versions for eight gems, crates.io downloads and versions for seventeen crates, PyPI versions for seven projects, GitHub stars for the four organizations and the pending claricle-wasm npm publication, captured from public APIs on 2027-01-01. The npm package has since been renamed claricle (0.1.0, built and packed), and claricle 0.1.0 and eikomatrix 0.1.0 were published on PyPI after the capture.',
     ],
     next: [
       'Publish the retirement announcement (claricle/claricle#184), which awaits owner review of the draft text.',
-      'Publish claricle-wasm 0.1.0 on npm once the owner completes the 2FA publish step.',
+      'Publish the claricle 0.1.0 npm package (renamed from claricle-wasm) and the eikogram, eikopixel and eikomatrix bindings once the owner completes the 2FA / manual publish step.',
       'Submit the claricle-mcp listing to the MCP registry (owner action).',
       'Publish external case studies (owner action).',
     ],

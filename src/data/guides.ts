@@ -106,7 +106,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
         group: 'whitepapers',
         title: '2027 AI-agent graphics pipelines: MCP, conversion, repair and receipts',
         description:
-          'A deterministic graphics toolchain for agents: claricle-mcp with five tools including claricle_repair, claricle-wasm, deterministic SVG repair, conversion receipts with Ed25519 signatures, and the validate → repair → convert → receipt workflow.',
+          'A deterministic graphics toolchain for agents: claricle-mcp with five tools including claricle_repair, the claricle WASM hub npm package (renamed from claricle-wasm), deterministic SVG repair, conversion receipts with Ed25519 signatures, and the validate → repair → convert → receipt workflow.',
       },
       {
         path: '/guide/clean-room-no-gpl/',

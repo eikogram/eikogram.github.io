@@ -299,12 +299,17 @@ const allRepos = githubRepoTotal();
           <h3>crates.io and other registries</h3>
           <p>
             Rust crates publish on crates.io; Python bindings publish on
-            PyPI. Crate-release provenance and SBOM publication are still on
-            the
+            PyPI (claricle 0.1.0 and eikomatrix 0.1.0 are published;
+            eikogram and eikopixel 0.1.0 have wheels built and their upload
+            is pending a PyPI rate limit). Crate-release provenance and SBOM
+            publication are still on the
             <a class="ia-link" href="/roadmap/#verifiable-receipts">verifiable receipts workstream</a>.
-            The <code>claricle-wasm</code> 0.1.0 npm package is built in the
-            claricle-rs workspace but its npm publication is pending the
-            owner's 2FA step.
+            The claricle-rs workspace’s WebAssembly binding is packaged as
+            the <code>claricle</code> 0.1.0 npm package (renamed from
+            <code>claricle-wasm</code>), with <code>eikogram</code>,
+            <code>eikopixel</code> and <code>eikomatrix</code> 0.1.0 built
+            and packed; none is published on npm yet — publication is pending
+            the owner’s 2FA / manual publish step.
           </p>
         </div>
         <div class="ia-card">
@@ -344,7 +349,7 @@ const allRepos = githubRepoTotal();
             (<a class="ia-link" href="https://github.com/claricle/claricle/issues/184" target="_blank" rel="noopener">claricle/claricle#184</a>):
             the draft text awaits owner review before posting.
           </li>
-          <li>Publish <code>claricle-wasm</code> 0.1.0 on npm once the owner completes the 2FA publish step.</li>
+          <li>Publish the <code>claricle</code> 0.1.0 npm package (renamed from <code>claricle-wasm</code>) and the <code>eikogram</code>, <code>eikopixel</code> and <code>eikomatrix</code> bindings once the owner completes the 2FA / manual publish step; complete the pending PyPI uploads of <code>eikogram</code> and <code>eikopixel</code> 0.1.0 when the rate limit clears.</li>
           <li>Submit the <code>claricle-mcp</code> server to the MCP registry (owner action; the server is built from the claricle-rs workspace and has no crates.io release).</li>
           <li>Publish external case studies (owner action).</li>
         </ul>
@@ -368,7 +373,11 @@ const allRepos = githubRepoTotal();
           nothing is estimated, modelled or adjusted. These metrics are a
           point-in-time snapshot: downloads and stars change continuously,
           and a later refresh replaces these values rather than adding to
-          them.
+          them. After this capture, <code>claricle</code> 0.1.0 and
+          <code>eikomatrix</code> 0.1.0 were published on PyPI and the Python
+          and TypeScript binding repositories for the hub and the three
+          super-models were added; those packages are not part of this
+          snapshot.
         </p>
       </header>
 
@@ -413,8 +422,10 @@ const allRepos = githubRepoTotal();
           </div>
           <p>
             PyPI projects ({pypiReleases} releases; PyPI publishes no download
-            counts) and published npm packages; <code>claricle-wasm</code> is
-            not yet on npm.
+            counts) and published npm packages. At snapshot time the npm
+            registry answered HTTP 404 for <code>claricle-wasm</code>; the
+            package has since been renamed <code>claricle</code> 0.1.0 and is
+            built and packed, not yet published on npm.
           </p>
         </div>
       </div>

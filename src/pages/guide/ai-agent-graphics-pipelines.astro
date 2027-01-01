@@ -56,7 +56,7 @@ verified = Claricle::Receipt.verify(
 )
 verified.valid? # => true`;
 
-const WASM_API = `const { convert, supports, formats, conform, repair } = require("claricle-wasm");
+const WASM_API = `const { convert, convertPage, supports, formats, conform, repair } = require("claricle");
 
 formats();                      // ["svg", "emf", "cgm", "pdf", "ps", "wmf", "png", "dib",
                                 //  "jpeg", "webp", "tiff", "gif", "bmp", "avif", "jxl", "heic", "qr"]
@@ -64,6 +64,7 @@ supports("svg", "png");         // true
 const { bytes, loss } = convert(inputBytes, "svg", "png");
 // bytes: Uint8Array; loss: { faithful, entries: [{ code, detail }] }
 
+const second = convertPage(pdfBytes, "pdf", "svg", 1);
 const report = conform(pdfBytes, "pdf", "pdfa4"); // diagnostics-v1 report object
 const fixed = repair(svgBytes, "svg");            // { bytes, fixes, changed }`;
 ---
@@ -81,12 +82,13 @@ const fixed = repair(svgBytes, "svg");            // { bytes, fixes, changed }`;
   <p>
     The 2027 agent toolchain around eikogram makes those answers part of the
     API: the <code>claricle-mcp</code> stdio server exposes conversion,
-    conformance and deterministic SVG repair as MCP tools; <code>claricle-wasm</code>
-    exports the same operations to JavaScript; the <code>claricle</code>
-    command line and Ruby API add deterministic repair, verifiable
-    <code>claricle.receipt</code> v1 records and offline
-    <code>verify-receipt</code> checks, with optional Ed25519 signatures.
-    Every step is local, deterministic and offline.
+    conformance and deterministic SVG repair as MCP tools; the
+    <code>claricle-wasm</code> crate’s npm package, <code>claricle</code>
+    (renamed from <code>claricle-wasm</code>), exports the same operations to
+    JavaScript; the <code>claricle</code> command line and Ruby API add
+    deterministic repair, verifiable <code>claricle.receipt</code> v1 records
+    and offline <code>verify-receipt</code> checks, with optional Ed25519
+    signatures. Every step is local, deterministic and offline.
   </p>
 
   <h2>The pieces</h2>
@@ -107,9 +109,9 @@ const fixed = repair(svgBytes, "svg");            // { bytes, fixes, changed }`;
           <td>Local binary built from the claricle-rs workspace; <code>publish = false</code>; not a crates.io crate; no network calls</td>
         </tr>
         <tr>
-          <th scope="row"><code>claricle-wasm</code></th>
-          <td>wasm-bindgen bindings exporting <code>convert</code>, <code>supports</code>, <code>formats</code>, <code>conform</code> and <code>repair</code>; byte inputs are <code>Uint8Array</code>, not base64</td>
-          <td>0.1.0 package built in the workspace (Node.js entry; web and bundler targets buildable); npm publication pending the owner’s 2FA</td>
+          <th scope="row"><code>claricle</code> npm package</th>
+          <td>wasm-bindgen bindings from the <code>claricle-wasm</code> crate exporting <code>convert</code>, <code>convertPage</code>, <code>supports</code>, <code>formats</code>, <code>conform</code> and <code>repair</code>; byte inputs are <code>Uint8Array</code>, not base64</td>
+          <td>0.1.0 package built and packed in the claricle-rs workspace (renamed from <code>claricle-wasm</code>; Node.js entry; web and bundler targets buildable; smoke 335 passed; built tarball about 4.5 MiB); <strong>not yet published on npm</strong> — publication pending the owner’s 2FA / manual publish</td>
         </tr>
         <tr>
           <th scope="row"><code>claricle</code> CLI</th>
@@ -240,9 +242,12 @@ const fixed = repair(svgBytes, "svg");            // { bytes, fixes, changed }`;
 
   <h2>WASM for browser and Node agents</h2>
   <p>
-    The <code>claricle-wasm</code> crate in the claricle-rs workspace exposes
-    the same operations as direct JavaScript values: <code>convert</code>
+    The <code>claricle-wasm</code> crate in the claricle-rs workspace — its
+    npm package is <code>claricle</code> 0.1.0, renamed from
+    <code>claricle-wasm</code> — exposes the same operations as direct
+    JavaScript values: <code>convert</code>
     returns <code>&#123; bytes: Uint8Array, loss: &#123; faithful, entries &#125; &#125;</code>,
+    <code>convertPage</code> selects a page from a multi-page PDF,
     <code>conform</code> returns the diagnostics-v1 report object and
     <code>repair</code> returns <code>&#123; bytes, fixes, changed &#125;</code>.
     Errors throw typed objects such as <code>ProjectionError</code> (with
@@ -251,11 +256,13 @@ const fixed = repair(svgBytes, "svg");            // { bytes, fixes, changed }`;
   </p>
   <pre><code class="lang-js">{WASM_API}</code></pre>
   <p>
-    The 0.1.0 package is built in the workspace (Node.js entry; the wasm is
-    2.41 MiB after wasm-bindgen and 2.05 MiB after optional
-    <code>wasm-opt -Oz</code>; the <code>npm pack</code> tarball is 847 kB)
-    and is <strong>not yet published on npm</strong>: publication is pending
-    the owner’s 2FA, and the npm registry does not list it. The web and
+    The 0.1.0 package is built and packed in the workspace (Node.js entry; the
+    web and bundler targets buildable; the smoke test passes 335 checks; the
+    built <code>npm pack</code> tarball is about 4.5 MiB) and is
+    <strong>not yet published on npm</strong>: publication is pending the
+    owner’s 2FA / manual publish, and the npm registry does not list it. The
+    rename from <code>claricle-wasm</code> to <code>claricle</code> is the
+    only import change: <code>require("claricle")</code>. The web and
     bundler targets build from the workspace with
     <code>claricle-wasm/scripts/build-npm.sh --target web</code> (or
     <code>--target bundler</code>); the wasm build needs the
@@ -279,10 +286,16 @@ const fixed = repair(svgBytes, "svg");            // { bytes, fixes, changed }`;
     not published on crates.io (<code>publish = false</code>), speaks stdio
     only and makes no network calls; clients need the absolute path to the
     built binary.</li>
-    <li><strong>claricle-wasm is not on npm yet.</strong> The 0.1.0 package
-    is built; publication waits on the owner’s 2FA. Python and TypeScript hub
-    bindings are in progress and not published; the format-model Python
-    packages and the PostScript binding are published separately on PyPI.</li>
+    <li><strong>npm is not published yet.</strong> The claricle 0.1.0 npm
+    package (renamed from <code>claricle-wasm</code>) is built and packed;
+    publication waits on the owner’s 2FA / manual publish. Python bindings
+    for the hub and the three super-models are implemented: <code>claricle</code>
+    0.1.0 and <code>eikomatrix</code> 0.1.0 are published on PyPI, while
+    <code>eikogram</code> 0.1.0 and <code>eikopixel</code> 0.1.0 have wheels
+    built and await a rate-limited upload; the <code>eikogram</code>,
+    <code>eikopixel</code> and <code>eikomatrix</code> TypeScript packages are
+    built and packed, not yet published on npm. The earlier Python
+    format-model packages remain published separately on PyPI.</li>
     <li><strong>A receipt is not a conformance verdict.</strong> It proves
     which source produced which target under which version and records
     lossiness; the lens report states the profile verdict. Keep both beside

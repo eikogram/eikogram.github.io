@@ -41,10 +41,10 @@ The migration guides move existing conversion and validation jobs to claricle wh
 
 - [S1000D / ATA WebCGM ↔ SVG with claricle](/guide/webcgm-s1000d-ata/): the WebCGM 2.1 lens, clear-text CGM, and CGM ↔ SVG/PDF conversions for technical publications, with the S1000D/ATA profile refresh stated as roadmap.
 - [PDF/A-4, PDF/UA-2 and WTPDF with eikogram-pdf 0.8.19](/guide/pdf-a4-ua2-wtpdf/): 11 PDF/A flavours, PDF/UA-1 and UA-2, WTPDF wt1a/wt1r, and the 180/180 veraPDF 1.30.2 parity harness.
-- [2027 AI-agent graphics pipelines: MCP, conversion, repair and receipts](/guide/ai-agent-graphics-pipelines/): claricle-mcp with five tools including `claricle_repair`, claricle-wasm, deterministic SVG repair, Ed25519-signable receipts and the validate → repair → convert → receipt workflow.
+- [2027 AI-agent graphics pipelines: MCP, conversion, repair and receipts](/guide/ai-agent-graphics-pipelines/): claricle-mcp with five tools including `claricle_repair`, the claricle WASM hub npm package (renamed from claricle-wasm), deterministic SVG repair, Ed25519-signable receipts and the validate → repair → convert → receipt workflow.
 - [Clean-room, no-GPL conversion](/guide/clean-room-no-gpl/): the permissive stack, the raster codec crate dependencies and licences, the jixel-over-jxl-encoder choice, and the precise boundary on the no-C-toolchain claim.
 
 ## Integration guides
 
 - [Metanorma and Asciidoctor figure pipeline integration](/guide/metanorma-figure-pipeline/): converting, validating and receipting figure formats in an Asciidoctor or Metanorma build with the claricle CLI and the eikogram-svg Asciidoctor extension.
-- [Quickstarts and MCP clients](/developers/quickstarts/): registry quickstarts for RubyGems, crates.io, PyPI and the pending claricle-wasm npm package, the validation CLIs, and MCP client configuration for Claude Code, Claude Desktop, Cursor and Codex.
+- [Quickstarts and MCP clients](/developers/quickstarts/): registry quickstarts for RubyGems, crates.io, PyPI and the npm bindings (built and packed, publication pending), Python and TypeScript snippets, the validation CLIs, and MCP client configuration for Claude Code, Claude Desktop, Cursor and Codex.

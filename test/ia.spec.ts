@@ -35,7 +35,7 @@ import {
 import { PRIMARY_NAV, FOOTER_GROUPS, isActivePath } from '../src/data/ia';
 import {
   QUICKSTARTS,
-  IN_PROGRESS_RUNTIMES,
+  BINDING_RUNTIMES,
   LOSS_EXAMPLES,
   DEVELOPER_SUBNAV,
 } from '../src/data/developers';
@@ -434,6 +434,8 @@ describe('format register and conversion matrix', () => {
       'eikogram-emf-gem': '0.2.7',
       'eikogram-emf-crate': '0.1.1',
       'eikogram-ps-py': '0.1.2',
+      'claricle-py': '0.1.0',
+      'eikomatrix-py': '0.1.0',
       eikopixel: '0.2.0',
       'eikopixel-png': '0.2.2',
     };
@@ -462,6 +464,16 @@ describe('format register and conversion matrix', () => {
     expect(PACKAGES['eikogram-svg-gem'].version).toBe('0.14.12');
     expect(PACKAGES['eikogram-svg-gem'].note).toContain('17-format wire table');
     expect(PACKAGES['eikogram-svg-gem'].note).toContain('claricle-ffi 0.1.1');
+    expect(PACKAGES['claricle-py'].name).toBe('claricle');
+    expect(PACKAGES['claricle-py'].ecosystem).toBe('PyPI');
+    expect(PACKAGES['claricle-py'].url).toBe('https://pypi.org/project/claricle/');
+    expect(PACKAGES['claricle-py'].note).toContain('convert_page');
+    expect(PACKAGES['claricle-py'].note).toContain('PEP 561');
+    expect(PACKAGES['claricle-py'].note).toContain('152 tests');
+    expect(PACKAGES['eikomatrix-py'].name).toBe('eikomatrix');
+    expect(PACKAGES['eikomatrix-py'].ecosystem).toBe('PyPI');
+    expect(PACKAGES['eikomatrix-py'].url).toBe('https://pypi.org/project/eikomatrix/');
+    expect(PACKAGES['eikomatrix-py'].note).toContain('23 tests');
   });
 });
 
@@ -495,7 +507,7 @@ describe('audiences, developers and roadmap data', () => {
     expect(DEVELOPER_PATH.href).toBe('/developers/');
   });
 
-  it('publishes quickstarts only for published packages and marks the rest in progress', () => {
+  it('publishes quickstarts only for published packages and states each binding package status', () => {
     expect(QUICKSTARTS.map((entry) => entry.id)).toEqual(['rust', 'ruby', 'cli']);
     for (const entry of QUICKSTARTS) {
       expect(entry.status).toBe('published');
@@ -503,15 +515,51 @@ describe('audiences, developers and roadmap data', () => {
       expect(entry.install.length).toBeGreaterThan(0);
       expect(entry.code.length).toBeGreaterThan(0);
     }
-    const inProgress = new Set(IN_PROGRESS_RUNTIMES.map((runtime) => runtime.id));
-    expect([...inProgress].sort()).toEqual(['python', 'typescript', 'wasm']);
-    for (const runtime of IN_PROGRESS_RUNTIMES) {
+    expect(BINDING_RUNTIMES.map((runtime) => runtime.id)).toEqual(['python', 'typescript']);
+    for (const runtime of BINDING_RUNTIMES) {
       expect(['in-progress', 'planned']).toContain(runtime.status);
-      expect(runtime.summary).toMatch(/not (yet )?(published|shipped)|in progress/i);
-      expect(runtime.href.startsWith('/roadmap/#'), runtime.href).toBe(true);
+      expect(runtime.statusLabel.length).toBeGreaterThan(0);
+      expect(runtime.summary).toMatch(/in progress|pending|not (yet )?published/i);
+      expect(runtime.install.length).toBeGreaterThan(0);
+      expect(runtime.code.length).toBeGreaterThan(0);
+      expect(runtime.href.startsWith('/developers/quickstarts/#'), runtime.href).toBe(true);
+      expect(runtime.packages).toHaveLength(4);
+      for (const pkg of runtime.packages) {
+        expect(pkg.version).toBe('0.1.0');
+        expect(['published', 'pending']).toContain(pkg.status);
+        expect(pkg.url.startsWith('https://'), `${pkg.name} url`).toBe(true);
+        expect(pkg.statusNote.length).toBeGreaterThan(0);
+        if (pkg.status === 'pending') {
+          expect(pkg.statusNote, `${pkg.name} pending note`).toMatch(/pending|Built/);
+        }
+      }
     }
-    // No in-progress runtime appears among the published quickstarts.
-    for (const runtime of IN_PROGRESS_RUNTIMES) {
+    const python = BINDING_RUNTIMES.find((runtime) => runtime.id === 'python')!;
+    expect(Object.fromEntries(python.packages.map((pkg) => [pkg.name, pkg.status]))).toEqual({
+      claricle: 'published',
+      eikomatrix: 'published',
+      eikogram: 'pending',
+      eikopixel: 'pending',
+    });
+    for (const name of ['claricle', 'eikomatrix']) {
+      const pkg = python.packages.find((entry) => entry.name === name)!;
+      expect(pkg.registry).toBe('PyPI');
+      expect(pkg.url).toBe(`https://pypi.org/project/${name}/`);
+    }
+    for (const name of ['eikogram', 'eikopixel']) {
+      const pkg = python.packages.find((entry) => entry.name === name)!;
+      expect(pkg.statusNote).toMatch(/rate limit|429/i);
+    }
+    const typescript = BINDING_RUNTIMES.find((runtime) => runtime.id === 'typescript')!;
+    for (const pkg of typescript.packages) {
+      expect(pkg.registry).toBe('npm');
+      expect(pkg.status).toBe('pending');
+      expect(pkg.statusNote).toContain('2FA');
+    }
+    expect(typescript.summary).toContain('claricle-wasm');
+    expect(typescript.summary).toContain('renamed');
+    // Python and TypeScript no longer appear as published hub quickstarts.
+    for (const runtime of BINDING_RUNTIMES) {
       expect(QUICKSTARTS.map((entry) => entry.id)).not.toContain(runtime.id);
     }
     expect(LOSS_EXAMPLES.map((entry) => entry.code)).toContain('shape-approximated');
@@ -587,6 +635,19 @@ describe('audiences, developers and roadmap data', () => {
       'security and licence FAQ',
       'community page',
       'adoption snapshot',
+      'claricle-py',
+      'eikomatrix-py',
+      'eikogram-py',
+      'eikopixel-py',
+      'eikogram-ts',
+      'eikopixel-ts',
+      'eikomatrix-ts',
+      'convert_page',
+      'convertPage',
+      '335',
+      '4.5 MiB',
+      'HTTP 429',
+      'renamed from claricle-wasm',
       '#184',
       'MCP registry',
       'external case studies',
@@ -1003,10 +1064,17 @@ describe('built information architecture', () => {
     expect(text).toContain('In progress');
     expect(text).toContain('cargo add claricle');
     expect(text).toContain('gem install claricle');
+    expect(text).toContain('pip install claricle');
+    expect(text).toContain('npm install claricle');
     expect(text).toContain('not published yet');
+    expect(text).toContain('Partially published');
+    expect(text).toContain('Built, not yet published');
+    expect(text).toContain('claricle-wasm');
     expect(html).toContain('href="/developers/loss-report/"');
     expect(html).toContain('href="/developers/mcp/"');
     expect(html).toContain('href="/developers/quickstarts/"');
+    expect(html).toContain('href="/developers/quickstarts/#python"');
+    expect(html).toContain('href="/developers/quickstarts/#typescript"');
     expect(html).toContain('href="/roadmap/#bindings-wasm"');
     expect(html).toContain('href="/guide/lenses/"');
     for (const term of ['claricle_formats', 'claricle_supports', 'claricle_convert', 'claricle_conform']) {
@@ -1027,6 +1095,10 @@ describe('built information architecture', () => {
     expect(rust).toContain('0.4.12');
     expect(rust).toContain('0.1.7');
     expect(rust).toContain('0.2.3');
+    expect(rust).toContain('claricle-wasm');
+    expect(rust).toContain('claricle 0.1.0');
+    expect(rust).toContain('eikomatrix');
+    expect(rust).toContain('rate-limited PyPI upload');
     const ruby = stripTags(readBuilt(outDir, '/developers/ruby/'));
     expect(ruby).toContain('gem install claricle');
     expect(ruby).toContain('Claricle.convert');
@@ -1034,14 +1106,17 @@ describe('built information architecture', () => {
     expect(ruby).toContain('Claricle::Receipt.verify');
     expect(ruby).toContain('Claricle.repair');
     expect(ruby).toContain('Models::Issue#remediation');
+    expect(ruby).toContain('Python');
+    expect(ruby).toContain('TypeScript');
     const cli = stripTags(readBuilt(outDir, '/developers/cli/'));
     expect(cli).toContain('claricle conform');
     expect(cli).toContain('claricle convert');
     expect(cli).toContain('claricle repair');
     expect(cli).toContain('claricle verify-receipt');
     expect(cli).toContain('Exit codes');
+    expect(cli).toContain('Python bindings');
     const mcp = stripTags(readBuilt(outDir, '/developers/mcp/'));
-    for (const term of ['claricle-mcp', 'claricle_formats', 'claricle_supports', 'claricle_convert', 'claricle_conform', 'claricle_repair', 'Claude Code', 'Cursor', 'Codex', 'no_conform_lens', 'no_repair', 'publish = false']) {
+    for (const term of ['claricle-mcp', 'claricle_formats', 'claricle_supports', 'claricle_convert', 'claricle_conform', 'claricle_repair', 'Claude Code', 'Cursor', 'Codex', 'no_conform_lens', 'no_repair', 'publish = false', 'claricle-wasm', 'convertPage', 'eikomatrix']) {
       expect(mcp, `mcp term ${term}`).toContain(term);
     }
     const loss = stripTags(readBuilt(outDir, '/developers/loss-report/'));
@@ -1218,6 +1293,9 @@ describe('built information architecture', () => {
       'GitHub REST API',
       'HTTP 404',
       'claricle-wasm',
+      'renamed from claricle-wasm',
+      'not part of this snapshot',
+      'pending a PyPI rate limit',
       'Every crate in the snapshot was published in December 2026',
       'PyPI JSON API publishes no download counts',
     ]) {
@@ -1771,6 +1849,10 @@ describe('built information architecture', () => {
       '2FA',
       'not yet published on npm',
       'publish = false',
+      'convertPage',
+      'renamed',
+      '4.5 MiB',
+      'smoke test passes 335 checks',
     ]) {
       expect(text, `ai-agent guide term ${term}`).toContain(term);
     }
@@ -1867,6 +1949,28 @@ describe('built information architecture', () => {
       'eikopixel validate',
       'eikomatrix validate',
       'claricle_repair',
+      'pip install claricle',
+      'pip install eikomatrix',
+      'pip install eikogram',
+      'pip install eikopixel',
+      'npm install claricle',
+      'npm install eikogram',
+      'npm install eikopixel',
+      'npm install eikomatrix',
+      'renamed from claricle-wasm',
+      'convert_page',
+      'convertPage',
+      'PEP 561',
+      'mypy --strict',
+      '152 tests',
+      '104 tests',
+      '23 tests',
+      '77 tests',
+      '103 tests',
+      '35 tests',
+      '41 model classes',
+      '429',
+      'rate limit',
     ]) {
       expect(text, `quickstarts term ${term}`).toContain(term);
     }

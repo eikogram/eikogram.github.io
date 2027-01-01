@@ -99,7 +99,7 @@ const ERROR_EXAMPLE = `{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"
           WMF is a source-only format: it converts to the other formats and no
           pair targets it. <code>bytes_base64</code> is standard base64
           (RFC 4648, with or without padding), and converted bytes and loss
-          entries have the same shape as <code>claricle-wasm</code>’s convert
+          entries have the same shape as the <code>claricle-wasm</code> binding’s convert
           result.
         </p>
       </header>
@@ -221,7 +221,7 @@ const ERROR_EXAMPLE = `{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"
         <li>It is a local stdio binary built from the <code>claricle-rs</code> workspace, not a hosted service and not a published crates.io crate; it needs no network access.</li>
         <li>Its conformance lens is the Rust hub lens: PDF profiles <code>pdfa4</code>, <code>pdfua2</code>, <code>wtpdf</code>; CGM <code>webcgm21</code>; and PostScript <code>postscript-level-1</code>/<code>2</code>/<code>3</code>; other formats answer <code>no_conform_lens</code>.</li>
         <li>Conversion is the 17-format, 289-pair hub matrix of claricle 0.4.12 (256 wired, 33 unsupported); raster → vector tracing is polygonal and lossy, and every conversion returns its LossReport so the loss is visible to the agent.</li>
-        <li>The <code>claricle-wasm</code> crate in the same workspace is a wasm-bindgen binding with a similar API, including <code>repair</code>; its 0.1.0 npm package is built and the npm publication is pending the owner’s 2FA.</li>
+        <li>The <code>claricle-wasm</code> crate in the same workspace is a wasm-bindgen binding with a similar API, including <code>repair</code> and <code>convertPage</code>; its npm package is <code>claricle</code> 0.1.0 (renamed from <code>claricle-wasm</code>), built and packed with npm publication pending the owner’s 2FA. Python bindings for the hub and the three super-models are implemented: <code>claricle</code> 0.1.0 and <code>eikomatrix</code> 0.1.0 are published on PyPI, while <code>eikogram</code> 0.1.0 and <code>eikopixel</code> 0.1.0 wheels await a rate-limited upload; the <code>eikogram</code>, <code>eikopixel</code> and <code>eikomatrix</code> 0.1.0 TypeScript packages are built and packed, not yet published on npm.</li>
       </ul>
     </section>
 

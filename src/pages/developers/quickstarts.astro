@@ -2,11 +2,11 @@
 import BaseLayout from '../../components/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import SubNav from '../../components/SubNav.astro';
-import { DEVELOPER_SUBNAV } from '../../data/developers';
+import { DEVELOPER_SUBNAV, BINDING_RUNTIMES } from '../../data/developers';
 import { webPageLd, breadcrumbLd } from '../../data/seo';
 
 const DESCRIPTION =
-  'Integration quickstarts for the eikogram hub: registry install commands for RubyGems, crates.io, PyPI and the pending claricle-wasm npm package, the validation CLIs, and MCP client configuration snippets for Claude Code, Claude Desktop, Cursor and Codex with the five claricle-mcp tools.';
+  'Integration quickstarts for the eikogram hub: registry install commands for RubyGems, crates.io, PyPI and the npm bindings (built and packed, publication pending), the validation CLIs, usage snippets for the Python and TypeScript bindings, and MCP client configuration snippets for Claude Code, Claude Desktop, Cursor and Codex with the five claricle-mcp tools.';
 
 const BUILD_MCP = `cargo build -p claricle-mcp --release
 cargo test -p claricle-mcp
@@ -54,18 +54,172 @@ cargo add eikopixel-png         # 0.2.2 — PNG chunk model and lens
 cargo add eikopixel-jpeg eikopixel-webp eikopixel-tiff eikopixel-gif \\
           eikopixel-bmp eikopixel-avif eikopixel-jxl eikopixel-heic`;
 
-const NPM = `# claricle-wasm 0.1.0 is built in the claricle-rs workspace, but it is NOT
-# yet published on npm: publication is pending the owner's 2FA. Once it is
-# published, the install will be:
-npm install claricle-wasm
+const NPM = `# The claricle 0.1.0 npm package (the hub WASM binding, renamed from
+# claricle-wasm) and the eikogram, eikopixel and eikomatrix 0.1.0 bindings are
+# built and packed, but NOT yet published on npm: publication is pending the
+# owner's 2FA / manual publish. Once published, the installs are:
+npm install claricle
+npm install eikogram
+npm install eikopixel
+npm install eikomatrix
 
-# Build the package from the workspace today:
+# Build the hub package from the workspace today:
 claricle-wasm/scripts/build-npm.sh
 node claricle-wasm/js/smoke.mjs`;
 
-const PYPI = `pip install eikogram-ps==0.1.2 eikogram-svg==0.1.0 eikogram-pdf==0.1.1 \\
+const PYPI = `pip install claricle          # 0.1.0 — hub: formats, supports, matrix, convert/convert_page, conform, repair
+pip install eikomatrix        # 0.1.0 — Matrix and LossReport
+# Pending on PyPI (wheels built; upload deferred by a PyPI 429 rate limit):
+#   eikogram 0.1.0 — full Drawing Model including gradients
+#   eikopixel 0.1.0 — Surface, palette, ICC and animation
+
+# Published Python format-model bindings:
+pip install eikogram-ps==0.1.2 eikogram-svg==0.1.0 eikogram-pdf==0.1.1 \\
             eikogram-cgm==0.1.2 eikogram-emf==0.1.0 eikopixel-png==0.1.0 \\
             eikomatrix-qr==0.1.0`;
+
+const PYTHON_SNIPPETS: { name: string; status: string; code: string; note: string }[] = [
+  {
+    name: 'eikogram 0.1.0 — Drawing Model',
+    status: 'Wheel built; PyPI upload pending a rate limit',
+    note: 'The full Eikogram Drawing Model including gradients (104 tests).',
+    code: `import eikogram
+
+drawing = eikogram.Drawing(
+    eikogram.Canvas(100.0, 50.0, eikogram.Preamble(10.0, 5.0)),
+    [
+        eikogram.Item.from_draw(
+            eikogram.Draw(
+                paint=eikogram.PathPaint(
+                    fill=eikogram.Fill.solid(eikogram.Color(255, 0, 0))
+                ),
+                arrangement=eikogram.Arrangement.deferred_path(),
+                body=eikogram.DrawBody.from_shape(
+                    eikogram.ShapeDraw.rect(0.0, 0.0, 80.0, 40.0)
+                ),
+            )
+        ),
+        eikogram.Item.group_open(eikogram.Matrix.identity()),
+        eikogram.Item.group_close(),
+    ],
+)
+
+gradient = eikogram.Gradient.linear(
+    eikogram.GradientPoint(0.0, 0.0),
+    eikogram.GradientPoint(1.0, 0.0),
+    [
+        eikogram.GradientStop.opaque(0.0, eikogram.Color(255, 0, 0)),
+        eikogram.GradientStop(1.0, eikogram.Color(0, 0, 255), 0.5),
+    ],
+)`,
+  },
+  {
+    name: 'eikopixel 0.1.0 — Pixel Surface',
+    status: 'Wheel built; PyPI upload pending a rate limit',
+    note: 'Surface, palette, ICC profile and animation (104 tests).',
+    code: `import eikopixel
+
+pixels = bytes([255, 0, 0, 255, 0, 255, 0, 255])
+surface = eikopixel.Surface.from_rgba8(2, 1, pixels)
+surface.color_type      # eikopixel.ColorType.Rgba8
+surface.rgba8_at(0, 0)  # (255, 0, 0, 255)
+
+profile = eikopixel.IccProfile.named("sRGB IEC61966-2.1", icc_bytes)
+profiled = surface.with_color_space("unspecified").with_icc_profile(profile)
+
+delay = eikopixel.FrameDelay(3, 100)
+frame = eikopixel.Frame(surface).with_offset(2, 3).with_delay(delay)
+animation = eikopixel.Animation(4, 5).with_frame(frame)`,
+  },
+  {
+    name: 'eikomatrix 0.1.0 — Matrix and LossReport',
+    status: 'Published on PyPI',
+    note: 'The Eikomatrix Matrix super-model and its LossReport (23 tests).',
+    code: `import eikomatrix
+
+matrix = eikomatrix.Matrix(
+    3, 2, [True, False, False, False, False, True], quiet_zone=2
+)
+matrix.width   # 3
+matrix.rows()  # [[True, False, False], [False, False, True]]
+print(matrix)  # '#' dark, '.' light, one line per row`,
+  },
+];
+
+const TS_SNIPPETS: { name: string; status: string; code: string; note: string }[] = [
+  {
+    name: 'claricle 0.1.0 — hub WASM binding',
+    status: 'Built and packed; npm publication pending',
+    note: 'Full 17-format matrix, convert, convertPage, supports, formats, conform and repair; smoke 335 passed; built tarball about 4.5 MiB.',
+    code: `import { convert, convertPage, conform, formats, repair, supports } from "claricle";
+
+formats();              // the 17 hub format names
+supports("svg", "png"); // true
+
+const { bytes, loss } = convert(inputBytes, "svg", "png");
+const second = convertPage(pdfBytes, "pdf", "svg", 1);
+const report = conform(pdfBytes, "pdf", "pdfa4");
+const fixed = repair(svgBytes, "svg");`,
+  },
+  {
+    name: 'eikogram 0.1.0 — Drawing Model',
+    status: 'Built and packed; npm publication pending',
+    note: 'The full Drawing Model: 41 model classes plus the EikogramError and LossError hierarchy (77 tests).',
+    code: `import {
+  Arrangement, Canvas, Color, Draw, DrawBody, Drawing, Fill, Gradient,
+  GradientPoint, GradientStop, Item, PathPaint, Preamble, ShapeDraw,
+} from "eikogram";
+
+const drawing = new Drawing(new Canvas(100, 50, { preamble: new Preamble(10, 5) }), [
+  Item.fromDraw(
+    new Draw({
+      paint: new PathPaint({ fill: Fill.solid(new Color(255, 0, 0)) }),
+      arrangement: Arrangement.deferredPath(),
+      body: DrawBody.fromShape(ShapeDraw.rect(0, 0, 80, 40)),
+    }),
+  ),
+]);
+
+const gradient = Gradient.linear(
+  new GradientPoint(0, 0), new GradientPoint(1, 0),
+  [GradientStop.opaque(0, new Color(255, 0, 0)),
+   new GradientStop(1, new Color(0, 0, 255), 0.5)],
+);
+const gradientFill = Fill.fromGradient(gradient);`,
+  },
+  {
+    name: 'eikopixel 0.1.0 — Pixel Surface',
+    status: 'Built and packed; npm publication pending',
+    note: 'Surface, palette, ICC profile and animation (103 tests).',
+    code: `import { ColorType, Frame, IccProfile, Surface } from "eikopixel";
+
+const surface = Surface.fromRgba8(2, 1, new Uint8Array([255, 0, 0, 255, 0, 255, 0, 255]));
+surface.colorType;      // ColorType.Rgba8
+surface.rgba8At(0, 0);  // [255, 0, 0, 255]
+
+const profile = IccProfile.named("sRGB IEC61966-2.1", iccBytes);
+const profiled = surface.withColorSpace("unspecified").withIccProfile(profile);
+const frame = new Frame(surface).withOffset(2, 3);`,
+  },
+  {
+    name: 'eikomatrix 0.1.0 — Matrix and LossReport',
+    status: 'Built and packed; npm publication pending',
+    note: 'The Matrix super-model, LossReport and LossEntry (35 tests).',
+    code: `import { LossReport, Matrix } from "eikomatrix";
+
+const matrix = new Matrix(3, 2, [true, false, false, false, false, true], 2);
+matrix.rows();    // [[true, false, false], [false, false, true]]
+matrix.toAscii(); // "#..\\n..#\\n"
+
+const report = LossReport.loss("unsupported-symbol", "symbology dropped");
+report.isFaithful(); // false`,
+  },
+];
+
+const SNIPPETS: Record<string, { name: string; status: string; code: string; note: string }[]> = {
+  python: PYTHON_SNIPPETS,
+  typescript: TS_SNIPPETS,
+};
 
 const CLI = `claricle formats
 claricle inspect figure.emf
@@ -118,7 +272,14 @@ const PACKAGES: {
   { name: 'eikogram-pdf', version: '0.1.1', ecosystem: 'PyPI', url: 'https://pypi.org/project/eikogram-pdf/', note: 'Python binding for the PDF model' },
   { name: 'eikopixel-png', version: '0.1.0', ecosystem: 'PyPI', url: 'https://pypi.org/project/eikopixel-png/', note: 'Python binding for the PNG model' },
   { name: 'eikomatrix-qr', version: '0.1.0', ecosystem: 'PyPI', url: 'https://pypi.org/project/eikomatrix-qr/', note: 'Python binding for the QR model' },
-  { name: 'claricle-wasm', version: '0.1.0', ecosystem: 'npm', url: 'https://github.com/claricle/claricle-rs/tree/main/claricle-wasm', note: 'Built in the claricle-rs workspace; not yet published — publication pending the owner’s 2FA' },
+  { name: 'claricle', version: '0.1.0', ecosystem: 'PyPI', url: 'https://pypi.org/project/claricle/', note: 'Python hub binding: formats, supports, matrix over 17 formats, convert, convert_page, conform, repair, loss reports and exceptions (152 tests; PEP 561 stubs)' },
+  { name: 'eikomatrix', version: '0.1.0', ecosystem: 'PyPI', url: 'https://pypi.org/project/eikomatrix/', note: 'Python Matrix and LossReport binding (23 tests; PEP 561 stubs)' },
+  { name: 'eikogram', version: '0.1.0', ecosystem: 'PyPI', url: 'https://github.com/eikogram/eikogram-py', note: 'Pending: wheel built, PyPI upload deferred by a rate limit — full Drawing Model including gradients (104 tests)' },
+  { name: 'eikopixel', version: '0.1.0', ecosystem: 'PyPI', url: 'https://github.com/eikopixel/eikopixel-py', note: 'Pending: wheel built, PyPI upload deferred by a rate limit — Surface, palette, ICC and animation (104 tests)' },
+  { name: 'claricle', version: '0.1.0', ecosystem: 'npm', url: 'https://github.com/claricle/claricle-rs/tree/main/claricle-wasm', note: 'Hub WASM binding, renamed from claricle-wasm; built and packed, NOT yet published — npm publication pending the owner’s 2FA (full 17-format matrix, convert, convertPage, conform, repair; smoke 335 passed)' },
+  { name: 'eikogram', version: '0.1.0', ecosystem: 'npm', url: 'https://github.com/eikogram/eikogram-ts', note: 'Built and packed, NOT yet published — npm publication pending the owner’s 2FA (full Drawing Model, 41 model classes; 77 tests)' },
+  { name: 'eikopixel', version: '0.1.0', ecosystem: 'npm', url: 'https://github.com/eikopixel/eikopixel-ts', note: 'Built and packed, NOT yet published — npm publication pending the owner’s 2FA (Surface, palette, ICC, animation; 103 tests)' },
+  { name: 'eikomatrix', version: '0.1.0', ecosystem: 'npm', url: 'https://github.com/eikomatrix/eikomatrix-ts', note: 'Built and packed, NOT yet published — npm publication pending the owner’s 2FA (Matrix, LossReport; 35 tests)' },
 ];
 ---
 
@@ -141,10 +302,11 @@ const PACKAGES: {
       <h1>Quickstarts and MCP clients</h1>
       <p class="ia-lede">
         One page for the integration surface: install commands for every
-        registry where the eikogram stack is published, the validation CLIs,
-        and the MCP client configuration for the five-tool
-        <code>claricle-mcp</code> server. Each version is the published one,
-        and the npm entry states its publication status plainly.
+        registry where the eikogram stack is published, usage snippets for the
+        Python and TypeScript bindings, the validation CLIs, and the MCP
+        client configuration for the five-tool <code>claricle-mcp</code>
+        server. Each version is the published one, and entries that are built
+        but not yet on a registry say so plainly.
       </p>
     </header>
 
@@ -170,21 +332,29 @@ const PACKAGES: {
           <h3>npm</h3>
           <pre class="ia-code"><code class="lang-sh">{NPM}</code></pre>
           <p>
-            <strong>Honest status:</strong> <code>claricle-wasm</code> 0.1.0 is
-            built in the claricle-rs workspace (Node.js entry, web and bundler
-            targets buildable, <code>repair</code> included) but is not yet
-            published on npm; publication is pending the owner’s 2FA (npm
-            one-time password). The package is not listed in the npm registry
-            today.
+            <strong>Honest status:</strong> the four 0.1.0 packages are built
+            and packed but <strong>not yet published on npm</strong>:
+            publication is pending the owner’s 2FA (npm one-time password) /
+            manual publish. The hub npm package is <code>claricle</code> 0.1.0,
+            renamed from <code>claricle-wasm</code> (full 17-format matrix,
+            <code>convert</code>, <code>convertPage</code>,
+            <code>conform</code> and <code>repair</code>; smoke 335 passed);
+            the other three are <code>eikogram</code>,
+            <code>eikopixel</code> and <code>eikomatrix</code>. None of them
+            is listed in the npm registry today.
           </p>
         </div>
         <div class="ia-card">
           <h3>PyPI</h3>
           <pre class="ia-code"><code class="lang-sh">{PYPI}</code></pre>
           <p>
-            These are the published Python format-model bindings (verified on
-            PyPI). The Python hub binding is in progress and is not published
-            yet; the Rust, Ruby, CLI and MCP surfaces carry the full hub.
+            <code>claricle</code> 0.1.0 (the hub) and
+            <code>eikomatrix</code> 0.1.0 are published on PyPI, as are these
+            earlier Python format-model bindings (verified on PyPI).
+            <code>eikogram</code> 0.1.0 and <code>eikopixel</code> 0.1.0 have
+            wheels built but are not on PyPI yet: their upload is pending a
+            PyPI rate limit (HTTP 429). All four new bindings ship PEP 561
+            stubs checked with <code>mypy --strict</code>.
           </p>
         </div>
       </div>
@@ -192,11 +362,11 @@ const PACKAGES: {
 
     <section class="ia-section" aria-labelledby="packages-heading">
       <header class="ia-section-head">
-        <h2 id="packages-heading">Published packages and versions</h2>
+        <h2 id="packages-heading">Packages and versions</h2>
         <p>
           The registry entries named in this guide, with the note that limits
-          each one. The npm row is the built-but-unpublished
-          <code>claricle-wasm</code> package.
+          each one. Rows marked pending are built but not yet on the registry:
+          the four npm packages and the two pending PyPI wheels.
         </p>
       </header>
       <div class="ia-table-wrap" role="region" aria-label="Published packages and versions" tabindex="0">
@@ -224,6 +394,69 @@ const PACKAGES: {
           </tbody>
         </table>
       </div>
+    </section>
+
+    <section class="ia-section" aria-labelledby="bindings-heading">
+      <header class="ia-section-head">
+        <p class="eyebrow">Language bindings</p>
+        <h2 id="bindings-heading">Python and TypeScript bindings</h2>
+        <p>
+          The hub and the three super-models are bound for Python (PyO3
+          <code>abi3-py310</code> with maturin, PEP 561 stubs, mypy
+          <code>--strict</code>, CI, wheels and release workflows) and for
+          TypeScript/WASM (wasm-bindgen over vendored wasm builds). The
+          Python hub and Matrix bindings are published on PyPI; the two
+          remaining Python wheels are built and pending upload; all four npm
+          packages are built and packed with publication pending the owner’s
+          2FA. Each binding below states its status.
+        </p>
+      </header>
+      {BINDING_RUNTIMES.map((runtime) => (
+        <article class="ia-card" id={runtime.id}>
+          <div class="ia-cap-head">
+            <h3>{runtime.name}</h3>
+            <span class="ia-badge ia-badge-progress">{runtime.statusLabel}</span>
+          </div>
+          <p>{runtime.summary}</p>
+          <pre class="ia-install"><code>{runtime.install}</code></pre>
+          <pre class="ia-code"><code class={`lang-${runtime.language}`}>{runtime.code}</code></pre>
+          <p class="ia-note">{runtime.note}</p>
+          <h4>Packages</h4>
+          <ul class="ia-status-list">
+            {runtime.packages.map((pkg) => (
+              <li>
+                <a class="ia-link" href={pkg.url} target="_blank" rel="noopener"><code>{pkg.name}</code></a>
+                {' '}{pkg.version} ({pkg.registry}) —{' '}
+                <strong>{pkg.status === 'published' ? 'published' : 'pending'}</strong>: {pkg.statusNote}. {pkg.note}.
+              </li>
+            ))}
+          </ul>
+          <h4>More {runtime.name} snippets</h4>
+          <div class="ia-grid ia-grid-2">
+            {(SNIPPETS[runtime.id] ?? []).map((snippet) => (
+              <div class="ia-card">
+                <h4>{snippet.name}</h4>
+                <p class="ia-note">{snippet.status}</p>
+                <pre class="ia-code"><code class={`lang-${runtime.language}`}>{snippet.code}</code></pre>
+                <p class="ia-note">{snippet.note}</p>
+              </div>
+            ))}
+          </div>
+          <div class="ia-actions">
+            {runtime.links.map((link) => (
+              <a
+                class="ia-btn ia-btn-secondary"
+                href={link.href}
+                target={link.external ? '_blank' : undefined}
+                rel={link.external ? 'noopener' : undefined}
+              >
+                {link.label}
+              </a>
+            ))}
+            <a class="ia-btn ia-btn-secondary" href="/roadmap/#bindings-wasm">Roadmap: bindings and WASM</a>
+          </div>
+        </article>
+      ))}
     </section>
 
     <section class="ia-section" aria-labelledby="cli-heading">
@@ -305,11 +538,12 @@ const PACKAGES: {
         <h2 id="boundaries-heading">Boundaries</h2>
       </header>
       <ul class="ia-status-list">
-        <li><strong>npm is honest.</strong> <code>claricle-wasm</code> 0.1.0 is built in the claricle-rs workspace and is not yet published on npm; publication is pending the owner’s 2FA. No other npm package is claimed here.</li>
+        <li><strong>npm is honest.</strong> <code>claricle</code> 0.1.0 (the hub WASM binding, renamed from <code>claricle-wasm</code>), <code>eikogram</code> 0.1.0, <code>eikopixel</code> 0.1.0 and <code>eikomatrix</code> 0.1.0 are built and packed and are not yet published on npm; publication is pending the owner’s 2FA / manual publish. No npm package is claimed as published here.</li>
         <li><strong>MCP is a local binary.</strong> <code>claricle-mcp</code> is built from the claricle-rs workspace and is not a hosted service or a crates.io release; it makes no network calls.</li>
-        <li><strong>Python and TypeScript hub bindings are in progress.</strong> The PyPI rows above are the published format-model bindings; the full hub is available today in Rust, Ruby, the CLI and MCP.</li>
+        <li><strong>Python is partly on PyPI.</strong> <code>claricle</code> 0.1.0 (the hub) and <code>eikomatrix</code> 0.1.0 are published on PyPI; <code>eikogram</code> 0.1.0 and <code>eikopixel</code> 0.1.0 have wheels built and their PyPI upload is pending a rate limit (HTTP 429). The earlier Python format-model bindings remain published.</li>
+        <li><strong>TypeScript is built, not published.</strong> The hub package <code>claricle</code> 0.1.0 (wasm-bindgen, renamed from <code>claricle-wasm</code>) plus <code>eikogram</code>, <code>eikopixel</code> and <code>eikomatrix</code> 0.1.0 are built and packed with npm publication pending the owner’s 2FA; the npm registry does not list them today.</li>
         <li><strong>Hub versions.</strong> The Rust hub crate is <code>claricle</code> 0.4.12; its 17-format, 289-pair matrix is unchanged from the 0.4.7 ledger, and deterministic SVG repair (since 0.4.8) is also exposed as <code>claricle_repair</code> and the wasm <code>repair</code> export. The Ruby gem is <code>claricle</code> 0.3.15: it detects the eight raster codec formats (JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL and HEIC) in Ruby by their signatures and exposes them as hub-only handlers alongside WMF. <code>eikogram-svg</code> 0.14.12 ships claricle-ffi 0.1.1 — the native hub rebuilt from claricle 0.4.12 with the full 17-format wire table (SVG, EMF, CGM, PDF, PS, PNG, DIB, QR, WMF, JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL and HEIC) — in its ten platform gems (ruby gem plus ten platform gems, including x86_64-linux-musl, aarch64-linux-musl and arm-linux-musl); the portable ruby gem carries no native hub.</li>
-        <li><strong>Conversion limits apply.</strong> Every conversion returns a LossReport; raster → vector tracing is polygonal and lossy, text runs remain lossy in rasterisation, PDF/PostScript project their first page, and PDF editing/signing and tagged generation remain roadmap while PDF/A-4, PDF/UA-2 and WTPDF validation shipped.</li>
+        <li><strong>Conversion limits apply.</strong> Every conversion returns a LossReport; raster → vector tracing is polygonal and lossy, text runs remain lossy in rasterisation, PDF/PostScript project their first page by default (the Python <code>convert_page</code> and wasm <code>convertPage</code> calls select a page from a multi-page PDF), and PDF editing/signing and tagged generation remain roadmap while PDF/A-4, PDF/UA-2 and WTPDF validation shipped.</li>
       </ul>
     </section>
 

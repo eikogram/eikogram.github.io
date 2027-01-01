@@ -385,6 +385,22 @@ export const PACKAGES: Record<string, PackageRef> = {
     ecosystem: 'PyPI',
     note: 'Python binding for the PostScript model',
   },
+  'claricle-py': {
+    id: 'claricle-py',
+    name: 'claricle',
+    version: '0.1.0',
+    ecosystem: 'PyPI',
+    url: 'https://pypi.org/project/claricle/',
+    note: 'Python hub binding: formats, supports, matrix over 17 formats, convert, convert_page, conform, repair, loss reports and exceptions (152 tests; PyO3 abi3-py310, PEP 561 stubs)',
+  },
+  'eikomatrix-py': {
+    id: 'eikomatrix-py',
+    name: 'eikomatrix',
+    version: '0.1.0',
+    ecosystem: 'PyPI',
+    url: 'https://pypi.org/project/eikomatrix/',
+    note: 'Python Matrix and LossReport binding (23 tests; PyO3 abi3-py310, PEP 561 stubs)',
+  },
   eikopixel: {
     id: 'eikopixel',
     name: 'eikopixel',
