@@ -18,7 +18,7 @@ const modelGems = [
 const hubCrate = PACKAGES['claricle-crate'];
 
 const DESCRIPTION =
-  'Ruby quickstart for eikogram: install the claricle 0.3.12 gem, convert between SVG, EMF, EPS, PS, CGM, PDF, WMF, PNG, DIB and QR (with the raster codec formats through the Rust hub), read the lossiness verdict, write and verify Ed25519-signable conversion receipts, repair SVG deterministically and run the embedded conformance lenses.';
+  'Ruby quickstart for eikogram: install the claricle 0.3.14 gem, convert between SVG, EMF, EPS, PS, CGM, PDF, WMF, PNG, DIB and QR (with the raster codec formats through the Rust hub), read the lossiness verdict, write and verify Ed25519-signable conversion receipts, repair SVG deterministically, publish figures with Claricle::Publish and the claricle/asciidoctor extension, and run the embedded conformance lenses.';
 
 const subnav = DEVELOPER_SUBNAV;
 ---
@@ -146,6 +146,34 @@ result = Claricle.repair("diagram.svg", profile: :lucid_fix)</code></pre>
       </ul>
     </section>
 
+    <section class="ia-section" aria-labelledby="parity-heading">
+      <header class="ia-section-head">
+        <h2 id="parity-heading">Publish, PNG options and Asciidoctor</h2>
+        <p>
+          claricle 0.3.14 adds the legacy 0.13.7 parity surface:
+          <code>Claricle::Publish</code> (EMF, PS, EPS and SVG inputs;
+          <code>html</code> → SVG, <code>print</code> → EPS and PNG; the
+          legacy receipt schema with conformance verdicts),
+          <code>Claricle.convert(..., png_options:)</code>,
+          <code>Claricle.image_resize</code> / <code>Claricle::ImageResize</code>
+          and <code>require "claricle/asciidoctor"</code> (policy attribute
+          <code>claricle-conformance</code>; the legacy policy attribute is
+          still accepted, <code>claricle-receipt</code> plus the legacy
+          receipt attribute; output under
+          <code>claricle/&lt;basename&gt;/&lt;target&gt;</code>).
+        </p>
+      </header>
+      <pre class="ia-code"><code class="lang-ruby">receipt = Claricle::Publish.call("diagram.emf", out_dir: "build/print", targets: [:print])
+Claricle.convert("diagram.svg", to: :png, output: "diagram.png",
+                 png_options: &#123; width: 1200, background: "#ffffff" &#125;)
+Claricle.image_resize(svg_node, "logo.png", max_height, max_width)</code></pre>
+      <ul class="ia-status-list">
+        <li>The <code>claricle publish</code> CLI mirrors the Ruby API: <code>claricle publish INPUT --targets html,print --out DIR [--json]</code>; it exits 4 when any output fails conformance and 0 otherwise.</li>
+        <li>PNG render options on <code>claricle convert</code>: <code>--width</code>, <code>--height</code>, <code>--scale</code>, <code>--background</code>, <code>--font</code>, <code>--fallback-font</code>, <code>--font-manifest</code>, with <code>-f</code> and <code>-o</code> aliases. Font substitutions become <code>font_substitution</code> loss entries rather than per-line stderr warnings.</li>
+        <li>The <a class="ia-link" href="/guide/migrating-from-vectory/">migration guide</a> maps every 0.13.7 class, error, Publish constant, Asciidoctor attribute, CLI option and exit code.</li>
+      </ul>
+    </section>
+
     <section class="ia-section" aria-labelledby="lenses-heading">
       <header class="ia-section-head">
         <h2 id="lenses-heading">The lenses in their gems</h2>
@@ -205,10 +233,10 @@ result = Claricle.repair("diagram.svg", profile: :lucid_fix)</code></pre>
         <h2 id="native-heading">The native hub lane</h2>
       </header>
       <ul class="ia-status-list">
-        <li>With the native hub library loaded (<code>claricle-ffi</code> 0.1.0, published on crates.io; eikogram-svg 0.14.10 ships the library rebuilt from claricle 0.4.5, eikogram-emf 0.1.1 and eikogram-ps 0.1.6), the Ruby lane gains WMF source conversions (WMF → SVG/EMF/CGM/PDF/PS/PNG/DIB/QR), raster → vector tracing and the Rust PostScript conform lens. The current Rust hub crate <code>claricle</code> {hubCrate.version} holds the full 17-format matrix of 256 wired pairs (289 ordered pairs), including the eight raster codec formats; the Ruby platform gems pin an earlier hub revision until eikogram-svg is rebuilt.</li>
+        <li>With the native hub library loaded (<code>claricle-ffi</code> 0.1.0, published on crates.io; eikogram-svg 0.14.11 ships the library rebuilt from claricle 0.4.12, with eikogram-svg 0.2.3, eikogram-emf 0.1.1 and eikogram-ps 0.1.6, in its ten platform gems), the Ruby lane gains the full 17-format matrix of 256 wired pairs (289 ordered pairs): WMF source conversions (WMF → SVG/EMF/CGM/PDF/PS/PNG/DIB/QR and the eight raster codec formats), PNG, DIB, JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL and HEIC conversion and raster → vector tracing, plus the Rust SVG, PNG, EMF, PDF, CGM and PostScript conform lenses. The Rust hub crate <code>claricle</code> {hubCrate.version} carries the same matrix (the ledger is unchanged from 0.4.7).</li>
         <li>Without it, the Ruby handlers cover SVG, EMF, EPS and PS conversions plus CGM → PDF; CGM inspect and conform are registered since 0.3.9 and the WMF handler (inspect and hub conversion) since 0.3.12. Other conversions raise <code>Claricle::UnsupportedFormat</code>.</li>
         <li>DIB, QR, WMF and the raster codec formats are hub-lane formats: DIB and QR appear in <code>Claricle.formats</code> only when the native hub lane is loadable, and WMF conversion needs a hub library built from claricle 0.4.5+.</li>
-        <li>The claricle 0.3.12 Ruby CLI registers conform for SVG, PDF, EMF, PNG, CGM (WebCGM 2.1) and PostScript/EPS (levels 1–3); there is no WMF conform lens. The Rust hub's conform composes the folded PDF, CGM and PostScript lenses and answers <code>Error::NoConformLens</code> for the others.</li>
+        <li>The claricle 0.3.14 Ruby CLI registers conform for SVG, PDF, EMF, PNG, CGM (WebCGM 2.1) and PostScript/EPS (levels 1–3); there is no WMF conform lens. The Rust hub's conform composes the folded SVG, PDF, CGM and PostScript lenses plus the hub's PNG and EMF lenses and answers <code>Error::NoConformLens</code> for the others.</li>
       </ul>
     </section>
 

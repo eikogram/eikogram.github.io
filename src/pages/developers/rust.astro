@@ -11,7 +11,7 @@ const hubCrate = PACKAGES['claricle-crate'];
 const superModel = PACKAGES['eikogram-crate'];
 
 const DESCRIPTION =
-  'Rust quickstart for the eikogram hub: add the claricle 0.4.8 crate, convert among seventeen formats through the super-models, trace raster formats to vector targets, read the LossReport and run a diagnostics-v1 conformance lens.';
+  'Rust quickstart for the eikogram hub: add the claricle 0.4.12 crate, convert among seventeen formats through the super-models, trace raster formats to vector targets, read the LossReport and run a diagnostics-v1 conformance lens.';
 
 const subnav = DEVELOPER_SUBNAV;
 ---
@@ -54,11 +54,12 @@ const subnav = DEVELOPER_SUBNAV;
         crates.io; its <code>tracing</code> feature (0.1.4) wires every raster
         format to SVG, EMF, CGM, PDF and PostScript, its <code>raster</code>
         feature renders ClipFromPath clipping, pattern and hatch fills and
-        embedded PNG/JPEG images (0.1.5), and 0.1.6 renders gradient fills.
-        The format models it composes are <code>eikogram-svg</code>,
-        <code>eikogram-emf</code> 0.1.1, <code>eikogram-cgm</code>,
-        <code>eikogram-pdf</code> and <code>eikogram-ps</code> 0.1.6, with
-        <code>eikopixel</code> 0.2.0, <code>eikopixel-png</code> 0.2.2,
+        embedded PNG/JPEG images (0.1.5), 0.1.6 renders gradient fills, and
+        0.1.7 rasterizes text runs when fonts are supplied. The format models
+        it composes are <code>eikogram-svg</code> 0.2.3,
+        <code>eikogram-emf</code> 0.1.1, <code>eikogram-cgm</code> 0.1.2,
+        <code>eikogram-pdf</code> 0.1.2 and <code>eikogram-ps</code> 0.1.6,
+        with <code>eikopixel</code> 0.2.0, <code>eikopixel-png</code> 0.2.2,
         <code>eikopixel-dib</code>, the eight <code>eikopixel-*</code> raster
         codec crates 0.1.0 and <code>eikomatrix-qr</code> for the raster and
         matrix lanes; the Ruby lane reaches the same hub through
@@ -121,14 +122,19 @@ const subnav = DEVELOPER_SUBNAV;
               <td>
                 Composes the folded Rust lenses: PDF (<code>pdfa4</code>,
                 <code>pdfua2</code>, <code>wtpdf</code>; default
-                <code>structural</code>), CGM (<code>webcgm21</code>) and
+                <code>structural</code>), CGM (<code>webcgm21</code>),
                 PostScript (<code>postscript-level-1</code>,
                 <code>postscript-level-2</code>,
                 <code>postscript-level-3</code>; the source’s
-                <code>%%LanguageLevel</code> decides the default). Other formats
-                answer <code>Error::NoConformLens</code>. The embedded
-                eikogram-pdf lens covers PDF/A all 11 flavours, PDF/UA-1/UA-2
-                and WTPDF wt1a/wt1r.
+                <code>%%LanguageLevel</code> decides the default), SVG
+                (<code>svg_2_secure_static</code>, alias
+                <code>svg-secure-static</code>), PNG (<code>png</code>,
+                aliases <code>png-1.2</code> and <code>png1</code>) and EMF
+                (<code>emf</code>, <code>emf-strict</code>,
+                <code>emf-tolerant</code>). Other formats answer
+                <code>Error::NoConformLens</code>. The embedded eikogram-pdf
+                lens covers PDF/A all 11 flavours, PDF/UA-1/UA-2 and WTPDF
+                wt1a/wt1r.
               </td>
             </tr>
             <tr>
@@ -154,7 +160,7 @@ const subnav = DEVELOPER_SUBNAV;
         <li><code>Error::Unsupported</code> for a pair the hub does not implement (including same-format pairs and every pair targeting WMF), <code>Error::Decode</code> for invalid input, <code>Error::Projection</code> carrying the <code>LossReport</code> when a projection would lose content.</li>
         <li>WMF is in the <code>Format</code> enum as a source-only format: the hub plays WMF into the Drawing Model through eikogram-emf 0.1.1 and has no WMF writer.</li>
         <li>Raster → vector tracing is wired for every raster format through eikogram's <code>tracing</code> feature (0.1.4); it is polygonal and lossy, reporting <code>partial-alpha</code>, <code>color-bands</code>, <code>small-region</code>, <code>polygon-limit</code>, <code>vertex-limit</code> and <code>color-space</code> where the pixel grid cannot be represented. Same-format pairs remain <code>Error::Unsupported</code>.</li>
-        <li>The Rust hub crate is 0.4.8. The <code>claricle-mcp</code> crate in the claricle-rs workspace ships as a local stdio MCP server binary (<code>publish = false</code>, not a crates.io release) with five tools; <code>claricle-wasm</code> 0.1.0 is built in the workspace (including <code>repair</code>) and its npm publication is pending the owner’s 2FA; Python and TypeScript hub bindings are in progress.</li>
+        <li>The Rust hub crate is 0.4.12; its 17-format, 289-pair matrix is the unchanged 0.4.7 ledger. The <code>claricle-mcp</code> crate in the claricle-rs workspace ships as a local stdio MCP server binary (<code>publish = false</code>, not a crates.io release) with five tools; <code>claricle-wasm</code> 0.1.0 is built in the workspace (including <code>repair</code>) and its npm publication is pending the owner’s 2FA; Python and TypeScript hub bindings are in progress.</li>
         <li>PDF inspection is bounded in time but not in memory; rasterisation still records text runs as losses.</li>
       </ul>
     </section>

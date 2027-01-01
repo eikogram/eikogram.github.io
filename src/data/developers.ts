@@ -3,9 +3,9 @@
  * vocabulary.
  *
  * Every snippet here is taken from a published package's own documentation:
- * the Rust hub crate claricle 0.4.8, the claricle 0.3.12 Ruby gem and its
- * CLI. In-progress runtimes are named as in progress and carry no install
- * snippet, because they are not published yet.
+ * the Rust hub crate claricle 0.4.12, the claricle 0.3.14 Ruby gem and its
+ * CLI, and eikogram-svg 0.14.11. In-progress runtimes are named as in
+ * progress and carry no install snippet, because they are not published yet.
  */
 
 /** The developers-section sub-navigation shared by every developer page. */
@@ -46,7 +46,7 @@ export const QUICKSTARTS: Quickstart[] = [
     runtime: 'Rust crate',
     status: 'published',
     packageName: 'claricle',
-    version: '0.4.8',
+    version: '0.4.12',
     install: 'cargo add claricle',
     language: 'rust',
     code: `use claricle::Format;
@@ -67,7 +67,7 @@ let (traced, report) = claricle::convert(&png, Format::Png, Format::Svg)?;
 let pdf = std::fs::read("archival.pdf")?;
 let report = claricle::conform(&pdf, Format::Pdf, Some("pdfa4"))?;
 println!("{} valid: {}", report.profile.id, report.is_valid());`,
-    note: 'claricle 0.4.8 is the Rust hub crate: the 17-format, 289-ordered-pair matrix of 0.4.7 (256 wired) plus deterministic SVG repair through claricle::repair. eikogram 0.1.6 is the underlying drawing super-model: the tracing feature added in 0.1.4 wires every raster format to SVG/EMF/CGM/PDF/PS, the 0.1.5 raster feature adds clip-from-path, pattern and hatch fills and embedded PNG/JPEG image compositing, and 0.1.6 adds gradient fills. eikogram-svg, eikogram-emf, eikogram-cgm, eikogram-pdf and eikogram-ps are the format models it composes, and the eikopixel 0.2 Surface lane carries PNG, DIB and the eight raster codec crates.',
+    note: 'claricle 0.4.12 is the Rust hub crate: the 17-format, 289-ordered-pair matrix of the 0.4.7 ledger (256 wired) carried through the raster codec releases, WMF as a source-only format, deterministic SVG repair through claricle::repair, and the hub SVG/PNG/EMF conform lenses. eikogram 0.1.7 is the underlying drawing super-model: the tracing feature added in 0.1.4 wires every raster format to SVG/EMF/CGM/PDF/PS, the 0.1.5 raster feature adds clip-from-path, pattern and hatch fills and embedded PNG/JPEG image compositing, 0.1.6 adds gradient fills, and 0.1.7 rasterizes text runs when fonts are supplied. eikogram-svg 0.2.3, eikogram-emf, eikogram-cgm, eikogram-pdf and eikogram-ps are the format models it composes, and the eikopixel 0.2 Surface lane carries PNG, DIB and the eight raster codec crates.',
     links: [
       { label: 'Rust quickstart', href: '/developers/rust/' },
       { label: 'crates.io', href: 'https://crates.io/crates/claricle', external: true },
@@ -80,7 +80,7 @@ println!("{} valid: {}", report.profile.id, report.is_valid());`,
     runtime: 'Ruby gem',
     status: 'published',
     packageName: 'claricle',
-    version: '0.3.12',
+    version: '0.3.14',
     install: 'gem install claricle',
     language: 'ruby',
     code: `require "claricle"
@@ -100,8 +100,14 @@ repaired.valid   # => "yes", "suspicious" or "no"
 repaired.fixes   # => the deterministic fixes applied
 
 report = Claricle.conformance_report("diagram.svg", profile: :base)
-report.valid # => :yes, :no or :suspicious`,
-    note: 'The claricle 0.3.12 gem carries the format handlers, the embedded-lens adapters and the native hub lane; verifiable conversion receipts and verify-receipt arrived in 0.3.10, deterministic SVG repair with remediation hints in 0.3.11, and the WMF handler (inspect and hub conversion) in 0.3.12. The format models are separate gems: eikogram-svg 0.14.10, eikogram-emf 0.2.7, eikogram-cgm 0.1.4, eikogram-pdf 0.8.19 and eikogram-ps 0.2.9.',
+report.valid # => :yes, :no or :suspicious
+
+# 0.13.7 parity: publish figures, PNG render options, image resize.
+receipt = Claricle::Publish.call("diagram.emf", out_dir: "build/print", targets: [:print])
+Claricle.convert("diagram.svg", to: :png, output: "diagram.png",
+                 png_options: { width: 1200, background: "#ffffff" })
+Claricle.image_resize(svg_node, "logo.png", max_height, max_width)`,
+    note: 'The claricle 0.3.14 gem carries the format handlers, the embedded-lens adapters and the native hub lane; verifiable conversion receipts and verify-receipt arrived in 0.3.10, deterministic SVG repair with remediation hints in 0.3.11, the WMF handler in 0.3.12, repair receipts in 0.3.13, and the legacy 0.13.7 parity surface — Claricle::Publish, claricle publish, PNG render options on convert, Claricle.image_resize / Claricle::ImageResize and claricle/asciidoctor — in 0.3.14. The format models are separate gems: eikogram-svg 0.14.11 (native hub rebuilt from claricle 0.4.12), eikogram-emf 0.2.7, eikogram-cgm 0.1.4, eikogram-pdf 0.8.19 and eikogram-ps 0.2.9.',
     links: [
       { label: 'Ruby quickstart', href: '/developers/ruby/' },
       { label: 'RubyGems', href: 'https://rubygems.org/gems/claricle', external: true },
@@ -114,7 +120,7 @@ report.valid # => :yes, :no or :suspicious`,
     runtime: 'Command line',
     status: 'published',
     packageName: 'claricle',
-    version: '0.3.12',
+    version: '0.3.14',
     install: 'gem install claricle',
     language: 'sh',
     code: `$ claricle formats
@@ -123,8 +129,10 @@ $ claricle conform drawing.svg --profile base --json
 $ claricle repair draft.svg --output draft.fixed.svg --json
 $ claricle conform archival.pdf --profile pdf_a --level a4
 $ claricle convert diagram.emf --to svg --output diagram.svg --receipt diagram.receipt.json
+$ claricle convert diagram.svg --to png --output diagram.png --width 1200 --background '#ffffff'
+$ claricle publish diagram.emf --targets html,print --out build/diagram
 $ claricle verify-receipt diagram.receipt.json --output diagram.svg`,
-    note: 'Every command accepts --json for a machine-readable result, and the exit codes distinguish a nonconformant file (1), a bad invocation (2), an unsupported operation (3) and an operation failure (4). Repair is deterministic and SVG-only (non-SVG exits 3); verify-receipt checks the receipt schema, SHA-256 and byte size offline, with exit 1 on any mismatch and 2 for a bad invocation.',
+    note: 'Every command accepts --json for a machine-readable result, and the exit codes distinguish a nonconformant file (1), a bad invocation (2), an unsupported operation (3) and an operation failure (4). Repair is deterministic and SVG-only (non-SVG exits 3); verify-receipt checks the receipt schema, SHA-256 and byte size offline, with exit 1 on any mismatch and 2 for a bad invocation. Since 0.3.14, convert takes the legacy PNG render options (--width/--height/--scale/--background/--font/--fallback-font/--font-manifest) and -f/-o aliases, and publish writes html (SVG) and print (EPS, PNG) targets plus receipt.json, exiting 4 when any output fails conformance.',
     links: [
       { label: 'CLI quickstart', href: '/developers/cli/' },
       { label: 'RubyGems', href: 'https://rubygems.org/gems/claricle', external: true },
@@ -224,11 +232,15 @@ export const LOSS_EXAMPLES: LossExample[] = [
   },
   {
     code: 'text',
-    when: 'Vector → raster drops text runs; glyph rendering is not modelled.',
+    when: 'Vector → raster has no fonts for the text runs; eikogram 0.1.7 rasterizes text runs when fonts are supplied, and the text loss remains when none are.',
+  },
+  {
+    code: 'font_substitution',
+    when: 'A PNG render substitutes a font; claricle convert records the requested and selected family, style, weight, stretch and scalars in the conversion loss list and classifies the conversion lossy.',
   },
   {
     code: 'gradient-fill',
-    when: 'Vector → raster cannot paint a gradient fill; gradient fills render through the eikogram 0.1.6 raster feature, and the loss fires only for invalid or unsupported gradients.',
+    when: 'Vector → raster cannot paint a gradient fill; gradient fills render through the eikogram 0.1.6 raster feature (current eikogram 0.1.7), and the loss fires only for invalid or unsupported gradients.',
   },
   {
     code: 'image',

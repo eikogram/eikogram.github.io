@@ -93,14 +93,15 @@ const benchmarkCases = MEASUREMENTS.benchmark.summary.cases.length;
       </div>
       <p class="ia-note trust-note">
         The hub wires {pairCount} directed conversions across {HUB_FORMATS.length}
-        hub formats in claricle 0.4.7 — {stats.orderedPairs} ordered pairs:
+        hub formats in claricle 0.4.12 (the unchanged 0.4.7 ledger) — {stats.orderedPairs} ordered pairs:
         {pairCount} wired and {stats.unsupported} unsupported ({stats.sameFormat}
         same-format and {stats.targetWmf} targeting source-only WMF), with
         {stats.faithful} faithful, {stats.lossy} lossy and {stats.refused}
         refused outcomes recorded on the canonical fixtures — including every
         raster format tracing to the five vector targets through the eikogram
-        tracing lane and the Rust hub conform composing the PDF, CGM and
-        PostScript lenses; the correctness receipts publish what each Rust
+        tracing lane and the Rust hub conform composing the SVG, PDF, CGM and
+        PostScript lenses plus the hub's PNG and EMF lenses; the correctness
+        receipts publish what each Rust
         engine parsed, rejected and round-tripped over its corpus, with a
         provenance sentence beside every figure.
       </p>

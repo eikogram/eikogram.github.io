@@ -21,8 +21,9 @@ const PREBUILD = `#!/bin/sh
 set -eu
 
 # Figure step for an Asciidoctor or Metanorma build.
-# Requires the claricle 0.3.12 gem and the native hub library (shipped in the
-# eikogram-svg platform gems through claricle-ffi 0.1.0).
+# Requires the claricle 0.3.14 gem and the native hub library (shipped in the
+# eikogram-svg 0.14.11 platform gems through claricle-ffi 0.1.0, the hub
+# rebuilt from claricle 0.4.12).
 #
 # For every EMF source in figures/, emit the HTML target (SVG) and the print
 # target (PNG) with a conversion receipt, check what can be checked, and keep
@@ -79,51 +80,71 @@ end`;
     what can be checked, and leaves a receipt beside the outputs.
   </p>
   <p>
-    There are two supported ways in: the Asciidoctor extension shipped in
-    <code>eikogram-svg</code> 0.14.10 for SVG figures, and the <code>claricle</code>
-    CLI for any figure format in the 17-format hub matrix. Both produce SVG
-    and PNG through the same eikogram projection and the same conformance
-    lenses.
+    There are two supported ways in: the Asciidoctor extension — shipped in
+    <code>claricle</code> 0.3.14 for local EMF, PS, EPS and SVG figures, with
+    the SVG-only extension in <code>eikogram-svg</code> 0.14.11 — and the
+    <code>claricle</code> CLI for any figure format in the 17-format hub
+    matrix. Both produce SVG and PNG through the same eikogram projection and
+    the same conformance lenses.
   </p>
 
-  <h2>Option 1: the eikogram-svg Asciidoctor extension</h2>
+  <h2>Option 1: the Asciidoctor extensions</h2>
   <p>
-    <code>eikogram-svg</code> 0.14.10 ships an Asciidoctor extension for
-    block images whose local target ends in <code>.svg</code>. Load it with
-    <code>-r eikogram/svg/asciidoctor</code>; it needs Asciidoctor and the
-    <code>eikopixel-png</code> gem for the print target.
+    <code>claricle</code> 0.3.14 ships an Asciidoctor extension for block
+    images whose local target ends in <code>.emf</code>, <code>.ps</code>,
+    <code>.eps</code> or <code>.svg</code>. Load it with
+    <code>-r claricle/asciidoctor</code> after Asciidoctor; its policy
+    attribute is <code>claricle-conformance</code> (<code>warn</code> by
+    default, <code>error</code> to raise
+    <code>Claricle::Asciidoctor::ConformanceError</code>), and the legacy
+    <code>vectory-conformance</code> attribute is still accepted. For each
+    matching block image it publishes the figure and sets both
+    <code>claricle-receipt</code> and the legacy <code>vectory-receipt</code>
+    to the receipt path under
+    <code>claricle/&lt;file name&gt;/&lt;target&gt;/</code>. The group is
+    registered as <code>:claricle</code> only; do not require both
+    <code>claricle/asciidoctor</code> and <code>vectory/asciidoctor</code> in
+    one process.
+  </p>
+  <pre><code class="lang-sh">asciidoctor -r claricle/asciidoctor document.adoc
+asciidoctor -r claricle/asciidoctor -b html5 -a claricle-conformance=error document.adoc</code></pre>
+  <p>
+    <code>eikogram-svg</code> 0.14.11 also keeps its SVG-only extension:
+    <code>-r eikogram/svg/asciidoctor</code> handles block images whose local
+    target ends in <code>.svg</code>, uses the
+    <code>eikogram-svg-conformance</code> attribute, sets the
+    <code>eikogram-svg-receipt</code> block attribute and writes under
+    <code>eikogram-svg/&lt;file name&gt;/&lt;target&gt;/</code>. It needs
+    Asciidoctor and the <code>eikopixel-png</code> gem for the print target.
   </p>
   <pre><code class="lang-sh">{ASCIIDOCTOR}</code></pre>
   <p>
-    For each matching block image the extension publishes the figure and
+    For each matching block image either extension publishes the figure and
     points the image at the published file. The backend chooses the target:
     <code>html5</code> uses the <code>html</code> target (SVG), <code>pdf</code>
-    and <code>docx</code> use the <code>print</code> target (PNG), and other
-    backends are left untouched. Output goes beside the source image in
-    <code>eikogram-svg/&lt;file name&gt;/&lt;target&gt;/</code> with its
-    <code>receipt.json</code>, and the block receives an
-    <code>eikogram-svg-receipt</code> attribute naming the receipt path. Remote
-    targets and a remote <code>imagesdir</code> are not touched.
+    and <code>docx</code> use the <code>print</code> target (EPS and PNG
+    through <code>Claricle::Publish</code>, PNG through
+    <code>Eikogram::Svg::Publish</code>), and other backends are left
+    untouched. Output goes beside the source image with its
+    <code>receipt.json</code>. Remote targets and a remote
+    <code>imagesdir</code> are not touched.
   </p>
   <p>
-    The <code>eikogram-svg-conformance</code> document attribute selects what
-    a failed check does: <code>warn</code> (the default) logs a warning and
-    continues, and <code>error</code> raises
-    <code>Eikogram::Svg::Asciidoctor::ConformanceError</code> and stops the
-    conversion. Any other value raises <code>ArgumentError</code>.
-  </p>
-  <p>
-    The extension uses the empty font defaults, so a figure containing text
-    that is published to PNG needs the Ruby API with explicit fonts. The same
-    pipeline is available directly:
+    The extensions use the empty font defaults, so a figure containing text
+    that is published to PNG needs the Ruby API with explicit fonts (or the
+    PNG render options on <code>claricle convert</code>). The same pipeline is
+    available directly:
   </p>
   <pre><code class="lang-sh">{PUBLISH}</code></pre>
   <pre><code class="lang-ruby">{RUBY_PUBLISH}</code></pre>
   <p>
-    <code>eikogram-svg publish</code> writes the html target (SVG) and the
-    print target (PNG) — and their receipt — to the output directory,
+    <code>claricle publish</code> (and the SVG-only
+    <code>eikogram-svg publish</code>) writes the html target (SVG) and the
+    print target — EPS and PNG for <code>claricle</code>, PNG only for
+    <code>eikogram-svg</code> — and their receipt to the output directory,
     exits 0 when no output failed conformance and 4 when any output has the
-    status <code>fail</code>. It takes no font options; use the Ruby API for
+    status <code>fail</code>. Neither CLI takes font options; use the Ruby
+    API or <code>claricle convert --to png</code> with PNG options for
     text-bearing figures that publish to PNG.
   </p>
 
@@ -137,10 +158,11 @@ end`;
   </p>
   <pre><code class="lang-sh">{PREBUILD}</code></pre>
   <p>
-    The script assumes the native hub library is loaded (the platform gems of
-    <code>eikogram-svg</code> 0.14.10 ship it through
-    <code>claricle-ffi</code> 0.1.0); without it the Ruby handlers cover
-    SVG ↔ EMF, SVG ↔ EPS/PS and CGM → PDF only. It records two distinct
+    The script assumes the native hub library is loaded (the ten platform
+    gems of <code>eikogram-svg</code> 0.14.11 ship it through
+    <code>claricle-ffi</code> 0.1.0, rebuilt from claricle 0.4.12 with the
+    full 17-format matrix); without it the Ruby handlers cover SVG ↔ EMF,
+    SVG ↔ EPS/PS and CGM → PDF only. It records two distinct
     pieces of evidence per figure: the conversion receipt (source and target
     SHA-256, byte size, lossiness and loss entries, optional
     <code>issued_at</code>) and the conformance report (the diagnostics-v1
@@ -164,9 +186,9 @@ end`;
 
   <h2>Asciidoctor and Metanorma</h2>
   <ul>
-    <li><strong>Plain Asciidoctor.</strong> The extension is the shortest path: it loads with <code>-r eikogram/svg/asciidoctor</code>, picks html (SVG) or print (PNG) from the backend, and only processes local block images whose target ends in <code>.svg</code>.</li>
+    <li><strong>Plain Asciidoctor.</strong> The claricle extension is the shortest path for EMF, PS, EPS and SVG figures: it loads with <code>-r claricle/asciidoctor</code>, picks html (SVG) or print (EPS, PNG) from the backend, and only processes local block images whose target ends in <code>.emf</code>, <code>.ps</code>, <code>.eps</code> or <code>.svg</code>. The SVG-only <code>-r eikogram/svg/asciidoctor</code> remains available in eikogram-svg 0.14.11.</li>
     <li><strong>Metanorma.</strong> Metanorma processes AsciiDoc through Asciidoctor and its own output backends. The extension's backend selection targets Asciidoctor's <code>html5</code>, <code>pdf</code> and <code>docx</code> backends, so for a Metanorma build the reliable integration is the CLI pre-build step above: generate the SVG and PNG targets (and for print, the formats the Metanorma flavour's pipeline consumes), keep the receipts and lens reports beside them, and reference the generated files in the source.</li>
-    <li><strong>Cross-format figures.</strong> The extension handles <code>.svg</code> block images only. EMF, EPS, PS, CGM, PDF and WMF figures go through the claricle step first; conversion to SVG or PNG then gives the document a figure it can embed.</li>
+    <li><strong>Cross-format figures.</strong> The claricle extension handles <code>.emf</code>, <code>.ps</code>, <code>.eps</code> and <code>.svg</code> block images; CGM, PDF, WMF and raster figures go through the claricle step first; conversion to SVG or PNG then gives the document a figure it can embed. The eikogram-svg extension handles <code>.svg</code> only.</li>
   </ul>
 
   <h2>What to keep in the build artifacts</h2>
@@ -188,7 +210,7 @@ end`;
         </tr>
         <tr>
           <th scope="row">Target figure (SVG, PNG, PDF, …)</th>
-          <td><code>claricle convert</code> or <code>eikogram-svg publish</code></td>
+          <td><code>claricle convert</code>, <code>claricle publish</code> or <code>eikogram-svg publish</code></td>
           <td>The bytes the document actually embeds.</td>
         </tr>
         <tr>
@@ -217,10 +239,10 @@ end`;
   <h2>Boundaries</h2>
   <ul>
     <li><strong>The receipt covers the figure, not the document.</strong> It identifies figure bytes and records conversion losses; it does not validate the surrounding AsciiDoc or standards document.</li>
-    <li><strong>Explicit fonts for text.</strong> PNG output containing text requires explicit fonts through the Ruby API (<code>fonts:</code>, <code>fallback_fonts:</code>); the renderer never searches system fonts, and the Asciidoctor extension uses the empty defaults, so text figures published for <code>pdf</code> or <code>docx</code> need the Ruby API.</li>
+    <li><strong>Explicit fonts for text.</strong> PNG output containing text requires explicit fonts through the Ruby API (<code>fonts:</code>, <code>fallback_fonts:</code>) or <code>claricle convert</code> PNG options; the renderer never searches system fonts, and the Asciidoctor extensions use the empty defaults, so text figures published for <code>pdf</code> or <code>docx</code> need the Ruby API or PNG options.</li>
     <li><strong>Rasterisation is bounded by the drawing model.</strong> Clip-from-path, pattern and hatch fills, embedded PNG/JPEG images and gradient fills render; text runs remain lossy and recorded in the LossReport as <code>text</code>.</li>
     <li><strong>PDF and PostScript pages project their first page.</strong> A multi-page PDF or PostScript figure projects its first page into the drawing.</li>
-    <li><strong>The extension handles local <code>.svg</code> block images only.</strong> Remote targets, remote <code>imagesdir</code> and other formats are left untouched; use the claricle step for the rest.</li>
+    <li><strong>The extensions handle local block images only.</strong> The claricle extension covers <code>.emf</code>, <code>.ps</code>, <code>.eps</code> and <code>.svg</code>; the eikogram-svg extension covers <code>.svg</code>. Remote targets, remote <code>imagesdir</code> and other formats are left untouched; use the claricle step for the rest.</li>
     <li><strong>No PDF editing, signing or tagged generation in the conversion pipeline.</strong> The conversion outputs a drawing projection; PDF/A-4, PDF/UA-2 and WTPDF validation shipped in eikogram-pdf 0.8.19, while editing, signing and tagged generation remain roadmap. See the <a class="ia-link" href="/guide/pdf-a4-ua2-wtpdf/">PDF archival and accessibility guide</a>.</li>
   </ul>
 

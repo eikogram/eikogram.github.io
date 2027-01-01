@@ -225,15 +225,16 @@ const description = `${entry.summary} Detect, inspect, conform and convert ${ent
       {targets.length > 0 && entry.withoutNativeHub.length === 0 && (
         <p class="ia-note conversion-note">
           {slug === 'wmf'
-            ? `WMF conversion runs through the native hub library built from claricle 0.4.5 or later (shipped in eikogram-svg 0.14.10+); the claricle ${gemVersion} Ruby handler inspects WMF and converts it through that lane.`
-            : `Conversions for ${entry.name} run through the native hub library (claricle-ffi 0.1.0, shipped in the eikogram-svg platform gems).`}
+            ? `WMF conversion runs through the native hub library built from claricle 0.4.5 or later (eikogram-svg 0.14.11 ships the hub built from claricle 0.4.12, carrying the full 17-format matrix); the claricle ${gemVersion} Ruby handler inspects WMF and converts it through that lane.`
+            : `Conversions for ${entry.name} run through the native hub library (claricle-ffi 0.1.0 built from claricle 0.4.12, shipped in the eikogram-svg 0.14.11 platform gems).`}
         </p>
       )}
       {isRaster(slug) && (
         <p class="ia-note conversion-note">
           Raster → vector tracing: {entry.name} traces to SVG, EMF, CGM, PDF
           and PostScript through the eikogram tracing lane (feature added in
-          0.1.4; current eikogram 0.1.6). The trace is polygonal and lossy,
+          0.1.4; current eikogram 0.1.7, which also rasterizes text runs with
+          supplied fonts). The trace is polygonal and lossy,
           composing codec decode losses ahead of the tracer’s loss codes
           (partial-alpha, color-bands, small-region, polygon-limit,
           vertex-limit, color-space) in the LossReport.

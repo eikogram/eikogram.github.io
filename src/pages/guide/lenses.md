@@ -34,7 +34,7 @@ The `eikopixel-png` lens validates PNG files down to the chunk. It carries 47 ch
 
 ## The Rust hub lenses
 
-The Rust hub crate `claricle` composes the folded lenses of `eikogram-pdf`, `eikogram-cgm` and `eikogram-ps` (0.1.6) in `claricle::conform`: PDF under the `pdfa4`, `pdfua2` and `wtpdf` profiles, CGM under `webcgm21`, and PostScript under `postscript-level-1`, `postscript-level-2` and `postscript-level-3` (the source's `%%LanguageLevel` decides the default). A format without a Rust lens answers `Error::NoConformLens` rather than a fake pass.
+The Rust hub crate `claricle` 0.4.12 composes the folded lenses of `eikogram-pdf`, `eikogram-cgm`, `eikogram-ps` and `eikogram-svg` plus the hub's own PNG and EMF lenses in `claricle::conform`: PDF under the `pdfa4`, `pdfua2` and `wtpdf` profiles, CGM under `webcgm21`, PostScript under `postscript-level-1`, `postscript-level-2` and `postscript-level-3` (the source's `%%LanguageLevel` decides the default), SVG under `svg_2_secure_static` (alias `svg-secure-static`), PNG under `png` (aliases `png-1.2` and `png1`), and EMF under `emf`, `emf-strict` and `emf-tolerant`. A format without a Rust lens answers `Error::NoConformLens` rather than a fake pass.
 
 ## lens_core: shared diagnostics
 

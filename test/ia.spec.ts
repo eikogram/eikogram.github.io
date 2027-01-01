@@ -400,10 +400,10 @@ describe('format register and conversion matrix', () => {
 
   it('states only the published package versions', () => {
     const expected: Record<string, string> = {
-      'claricle-gem': '0.3.12',
-      'claricle-crate': '0.4.8',
-      'eikogram-crate': '0.1.6',
-      'eikogram-svg-gem': '0.14.10',
+      'claricle-gem': '0.3.14',
+      'claricle-crate': '0.4.12',
+      'eikogram-crate': '0.1.7',
+      'eikogram-svg-gem': '0.14.11',
       'eikogram-ps-gem': '0.2.9',
       'eikogram-ps-crate': '0.1.6',
       'eikogram-pdf-gem': '0.8.19',
@@ -477,7 +477,7 @@ describe('audiences, developers and roadmap data', () => {
     }
   });
 
-  it('lists the eight 2027 roadmap workstreams with closed status labels', () => {
+  it('lists the 2027 roadmap workstreams with closed status labels', () => {
     expect(ROADMAP.map((item) => item.id)).toEqual([
       'bidirectional-conversions',
       'raster-codec-parity',
@@ -486,6 +486,7 @@ describe('audiences, developers and roadmap data', () => {
       'mcp-server',
       'verifiable-receipts',
       'benchmarks',
+      'vectory-retirement',
       'bindings-wasm',
     ]);
     expect(ROADMAP_STATUS_ORDER).toEqual(['shipped', 'in-progress', 'planned']);
@@ -506,6 +507,7 @@ describe('audiences, developers and roadmap data', () => {
       'mcp-server',
       'verifiable-receipts',
       'benchmarks',
+      'vectory-retirement',
     ]);
     expect(byStatus('in-progress')).toEqual([
       'rendering-fidelity',
@@ -539,6 +541,12 @@ describe('audiences, developers and roadmap data', () => {
     ]) {
       expect(roadmapText, term).toContain(term);
     }
+    const retirement = ROADMAP.find((item) => item.id === 'vectory-retirement');
+    expect(retirement, 'vectory retirement workstream').toBeDefined();
+    expect(retirement?.status).toBe('shipped');
+    expect(retirement?.now.join(' ')).toContain('migration guide');
+    expect(retirement?.now.join(' ')).toContain('Claricle::Publish');
+    expect(retirement?.next.join(' ')).toMatch(/pending the owner/);
   });
 });
 
@@ -672,7 +680,8 @@ describe('built information architecture', () => {
     expect(text).toContain('256 wired conversions');
     expect(text).toContain('148 faithful, 86 lossy and 22 refused');
     expect(text).toContain('33 unsupported pairs');
-    expect(text).toContain('claricle 0.4.7');
+    expect(text).toContain('claricle 0.4.12');
+    expect(text).toContain('0.4.7');
     expect(text).toContain('LossReport');
     expect(text).toContain('WMF is source-only: it plays into the Drawing Model');
     expect(text).not.toContain('detect-only');
@@ -825,7 +834,9 @@ describe('built information architecture', () => {
     expect(rust).toContain('Format::Png');
     expect(rust).toContain('Heic');
     expect(rust).toContain('Wmf');
-    expect(rust).toContain('0.4.8');
+    expect(rust).toContain('0.4.12');
+    expect(rust).toContain('0.1.7');
+    expect(rust).toContain('0.2.3');
     const ruby = stripTags(readBuilt(outDir, '/developers/ruby/'));
     expect(ruby).toContain('gem install claricle');
     expect(ruby).toContain('Claricle.convert');
@@ -879,7 +890,7 @@ describe('built information architecture', () => {
     expect(text).toContain('emf-rs');
     expect(text).toContain('eikogram-ps');
     expect(text).toContain('eikopixel-png');
-    for (const term of ['180/180', 'veraPDF 1.30.2', 'Ed25519', 'claricle.receipt', 'verify-receipt', 'claricle 0.4.7', 'eikogram tracing lane', 'Comparative benchmarks']) {
+    for (const term of ['180/180', 'veraPDF 1.30.2', 'Ed25519', 'claricle.receipt', 'verify-receipt', 'claricle 0.4.12', '0.4.7', 'eikogram tracing lane', 'Comparative benchmarks']) {
       expect(text, `trust evidence ${term}`).toContain(term);
     }
     expect(html).toContain('href="/benchmarks/"');
@@ -1193,27 +1204,57 @@ describe('built information architecture', () => {
     expect(html).toContain('href="/formats/"');
   });
 
-  it('renders the vectory migration guide with the rename, new packages and docs links', () => {
+  it('renders the vectory migration guide as the complete parity mapping', () => {
     const html = readBuilt(outDir, '/guide/migrating-from-vectory/');
     const text = stripTags(html);
     for (const term of [
       'vectory',
       'eikogram-svg',
-      '0.14.10',
-      '0.3.12',
-      '0.4.8',
+      '0.14.11',
+      'claricle 0.3.14',
+      'claricle 0.4.12',
+      'eikogram 0.1.7',
+      '10 platform gems',
+      'x86_64-linux-musl',
+      'aarch64-linux-musl',
+      'arm-linux-musl',
+      'native hub',
       'Eikogram::Svg',
       'Claricle.convert',
+      'Claricle::ImageResize',
+      'Eikogram::Svg.image_resize',
+      'Claricle::Publish',
+      'Claricle::Asciidoctor',
+      'claricle/asciidoctor',
+      'claricle-conformance',
+      'vectory-conformance',
+      'claricle-receipt',
+      'vectory-receipt',
+      ':claricle',
+      'Claricle::InvocationError',
+      'Claricle::InvalidFormatError',
+      'font_substitution',
       'claricle convert diagram.emf --to svg',
+      'claricle convert diagram.emf -f svg -o out.svg',
+      'claricle publish diagram.svg --targets html,print --out build/diagram',
       'vectory publish',
       'eikogram-svg publish',
+      'eikogram-svg CLI',
+      'png_options:',
+      '--font-manifest',
+      '--fallback-font',
+      'Exit codes',
+      'Behaviour differences and gaps',
       'claricle/claricle#125',
       'eikogram/eikogram-svg-ruby#159',
+      'docs/migration-from-vectory.adoc',
     ]) {
       expect(text, `vectory guide term ${term}`).toContain(term);
     }
     expect(html).toContain('href="/guide/document-pipeline/"');
     expect(html).toContain('href="/guide/metanorma-figure-pipeline/"');
+    expect(html).toContain('claricle/&lt;basename&gt;/&lt;target&gt;');
+    expect(html).toContain('https://github.com/claricle/claricle/blob/main/docs/migration-from-vectory.adoc');
   });
 
   it('renders the S1000D/ATA WebCGM guide with the shipped lens and roadmap boundary', () => {
@@ -1334,6 +1375,10 @@ describe('built information architecture', () => {
       'eikopixel validate',
       'receipt',
       'explicit fonts',
+      'claricle/asciidoctor',
+      'claricle-conformance=error',
+      'Claricle::Publish',
+      'claricle publish',
     ]) {
       expect(text, `metanorma guide term ${term}`).toContain(term);
     }
@@ -1351,10 +1396,14 @@ describe('built information architecture', () => {
       'PyPI',
       'npm',
       'claricle',
-      '0.3.12',
-      '0.4.8',
+      '0.3.14',
+      '0.4.12',
+      '0.14.11',
+      '0.1.7',
       '0.1.0',
       'claricle-ffi',
+      'claricle publish',
+      'eikogram-svg',
       'claricle-wasm',
       'not yet published',
       '2FA',
@@ -1496,7 +1545,14 @@ describe('built information architecture', () => {
       html.replace(/<a\b[^>]*href="\/guide\/migrating-from-vectory\/"[^>]*>[\s\S]*?<\/a>/gi, '');
     for (const route of routes) {
       const raw = readBuilt(outDir, route);
-      const html = withoutVectoryMigrationLink(route === '/' ? withoutProjectGrid(raw) : raw).toLowerCase();
+      const roadmapScanned =
+        route === '/roadmap/'
+          ? raw.replace(
+              /<section\b[^>]*id="vectory-retirement"[^>]*>[\s\S]*?<\/section>/gi,
+              ''
+            )
+          : raw;
+      const html = withoutVectoryMigrationLink(route === '/' ? withoutProjectGrid(roadmapScanned) : roadmapScanned).toLowerCase();
       for (const retired of RETIRED_NAMES) {
         expect(html, `${route} mentions retired name ${retired}`).not.toContain(retired);
       }
@@ -1512,6 +1568,10 @@ describe('built information architecture', () => {
     for (const file of dataFiles) {
       const content = readFileSync(file, 'utf8').toLowerCase();
       for (const retired of RETIRED_NAMES) {
+        // The roadmap's vectory-retirement workstream (and only it) names the
+        // retired gem and the pending issue transfer; the roadmap test pins
+        // that workstream separately.
+        if (file === 'src/data/roadmap.ts' && retired === 'vectory') continue;
         expect(content, `${file} mentions retired name ${retired}`).not.toContain(retired);
       }
     }
