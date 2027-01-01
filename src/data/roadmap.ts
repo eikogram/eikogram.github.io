@@ -46,7 +46,7 @@ export const ROADMAP: RoadmapItem[] = [
       'SVG, EMF, CGM, PDF and PostScript/EPS convert in every direction through the Eikogram Drawing Model; WMF is source-only and plays into the Drawing Model, converting to sixteen targets because the hub has no WMF writer.',
       'All ten raster formats — PNG, DIB, JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL and HEIC — compose through the Eikopixel Surface: every raster format converts to every other and to QR, every vector source rasterises to all ten, and every raster format traces to the five vector targets through the eikogram tracing lane.',
       'QR converts to fifteen targets and accepts sixteen sources through the Eikomatrix Matrix.',
-      '17 formats, 289 ordered pairs: 256 wired conversions and 33 unsupported (17 same-format and 16 targeting source-only WMF). On the canonical fixtures 148 wired pairs are faithful, 86 lossy and 22 refused; the ledger is claricle-rs tests/fixtures/conversion-matrix.tsv, generated at claricle 0.4.7 and carried unchanged through 0.4.12 via claricle-ffi 0.1.0 (shipped in the eikogram-svg 0.14.11 platform gems).',
+      '17 formats, 289 ordered pairs: 256 wired conversions and 33 unsupported (17 same-format and 16 targeting source-only WMF). On the canonical fixtures 148 wired pairs are faithful, 86 lossy and 22 refused; the ledger is claricle-rs tests/fixtures/conversion-matrix.tsv, generated at claricle 0.4.7 and carried unchanged through 0.4.12 via claricle-ffi 0.1.1 (shipped in the eikogram-svg 0.14.12 platform gems with the full 17-format wire table).',
     ],
     next: [
       'Same-format pairs stay unsupported; WMF remains source-only with no writer.',
@@ -64,7 +64,7 @@ export const ROADMAP: RoadmapItem[] = [
       'eikopixel-png 0.2.2 carries 47 chunk validators across PNG, APNG, MNG and JNG under six profiles, and the eikopixel 0.2.0 super-model defines the Surface and codec contract.',
       'Eight pure-Rust codec crates 0.1.0 are published on crates.io: eikopixel-jpeg, eikopixel-webp, eikopixel-tiff, eikopixel-gif, eikopixel-bmp, eikopixel-avif (heifer decode, ravif/rav1e encode, lossy), eikopixel-jxl (jxl-oxide decode, jixel encode, lossless distance 0 default) and eikopixel-heic (heifer decode and encode, lossy default), all permissively licensed.',
       'claricle 0.4.12 wires all eight codec formats into the hub matrix (the same matrix as the 0.4.7 ledger): vector → raster, raster → vector tracing, raster ↔ raster and QR ↔ raster compose their decode and encode loss reports; the 17-format ledger records 148 faithful, 86 lossy and 22 refused pairs.',
-      'WMF is shipped as a source-only vector format: eikogram-emf 0.1.1 plays standard and placeable WMF into the Drawing Model, claricle 0.3.12 adds the Ruby WMF handler, and eikogram-svg 0.14.11 rebuilds the native hub library on claricle 0.4.12 (with eikogram-svg 0.2.3 and eikogram-emf 0.1.1), shipping the full 17-format matrix in its ten platform gems (the portable ruby gem carries no native hub).',
+      'WMF is shipped as a source-only vector format: eikogram-emf 0.1.1 plays standard and placeable WMF into the Drawing Model, claricle 0.3.12 adds the Ruby WMF handler, and eikogram-svg 0.14.12 ships claricle-ffi 0.1.1 rebuilt on claricle 0.4.12 (with eikogram-svg 0.2.3 and eikogram-emf 0.1.1), exposing the full 17-format matrix through its wire table in its ten platform gems (the portable ruby gem carries no native hub). claricle 0.3.15 adds the Ruby hub-only handlers and magic detection for the eight raster codec formats, so the full matrix is addressable from Ruby.',
       'The Rust hub conform composes the folded PostScript lens of eikogram-ps 0.1.6 (postscript-level-1/2/3) alongside the PDF and CGM lenses.',
     ],
     next: [
@@ -180,7 +180,7 @@ export const ROADMAP: RoadmapItem[] = [
     summary:
       'The Rust core reaches other runtimes through thin bindings: Ruby gems today, Python and TypeScript bindings and a WebAssembly package next.',
     now: [
-      'Ruby gems (claricle 0.3.14 and the eikogram format-model gems, including eikogram-svg 0.14.11) and Rust crates (claricle 0.4.12, eikogram 0.1.7, eikogram-svg 0.2.3, claricle-ffi 0.1.0, eikopixel 0.2.0, eikopixel-png 0.2.2 and the eight eikopixel codec crates 0.1.0) are published.',
+      'Ruby gems (claricle 0.3.15 and the eikogram format-model gems, including eikogram-svg 0.14.12) and Rust crates (claricle 0.4.12, eikogram 0.1.7, eikogram-svg 0.2.3, claricle-ffi 0.1.1, eikopixel 0.2.0, eikopixel-png 0.2.2 and the eight eikopixel codec crates 0.1.0) are published.',
       'eikogram-ps-py 0.1.2 is published for the PostScript model, and the QR engine has Ruby bindings.',
       'claricle-wasm is a wasm-bindgen binding crate in the claricle-rs workspace (convert, supports, formats, conform and repair); its 0.1.0 npm package is built (Node.js entry, 2.41 MiB wasm, 847 kB pack tarball), and the npm publication is pending the owner’s 2FA.',
     ],

@@ -3,8 +3,8 @@
  * vocabulary.
  *
  * Every snippet here is taken from a published package's own documentation:
- * the Rust hub crate claricle 0.4.12, the claricle 0.3.14 Ruby gem and its
- * CLI, and eikogram-svg 0.14.11. In-progress runtimes are named as in
+ * the Rust hub crate claricle 0.4.12, the claricle 0.3.15 Ruby gem and its
+ * CLI, and eikogram-svg 0.14.12. In-progress runtimes are named as in
  * progress and carry no install snippet, because they are not published yet.
  */
 
@@ -80,7 +80,7 @@ println!("{} valid: {}", report.profile.id, report.is_valid());`,
     runtime: 'Ruby gem',
     status: 'published',
     packageName: 'claricle',
-    version: '0.3.14',
+    version: '0.3.15',
     install: 'gem install claricle',
     language: 'ruby',
     code: `require "claricle"
@@ -107,7 +107,7 @@ receipt = Claricle::Publish.call("diagram.emf", out_dir: "build/print", targets:
 Claricle.convert("diagram.svg", to: :png, output: "diagram.png",
                  png_options: { width: 1200, background: "#ffffff" })
 Claricle.image_resize(svg_node, "logo.png", max_height, max_width)`,
-    note: 'The claricle 0.3.14 gem carries the format handlers, the embedded-lens adapters and the native hub lane; verifiable conversion receipts and verify-receipt arrived in 0.3.10, deterministic SVG repair with remediation hints in 0.3.11, the WMF handler in 0.3.12, repair receipts in 0.3.13, and the legacy 0.13.7 parity surface — Claricle::Publish, claricle publish, PNG render options on convert, Claricle.image_resize / Claricle::ImageResize and claricle/asciidoctor — in 0.3.14. The format models are separate gems: eikogram-svg 0.14.11 (native hub rebuilt from claricle 0.4.12), eikogram-emf 0.2.7, eikogram-cgm 0.1.4, eikogram-pdf 0.8.19 and eikogram-ps 0.2.9.',
+    note: 'The claricle 0.3.15 gem carries the format handlers, the embedded-lens adapters and the native hub lane; verifiable conversion receipts and verify-receipt arrived in 0.3.10, deterministic SVG repair with remediation hints in 0.3.11, the WMF handler in 0.3.12, repair receipts in 0.3.13, the legacy 0.13.7 parity surface — Claricle::Publish, claricle publish, PNG render options on convert, Claricle.image_resize / Claricle::ImageResize and claricle/asciidoctor — in 0.3.14, and the eight raster codec hub formats (JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL and HEIC) as hub-only handlers with pure-Ruby magic detection and the 17-format wire table in 0.3.15. The format models are separate gems: eikogram-svg 0.14.12 (native hub rebuilt from claricle 0.4.12 through claricle-ffi 0.1.1 with the full 17-format wire table), eikogram-emf 0.2.7, eikogram-cgm 0.1.4, eikogram-pdf 0.8.19 and eikogram-ps 0.2.9.',
     links: [
       { label: 'Ruby quickstart', href: '/developers/ruby/' },
       { label: 'RubyGems', href: 'https://rubygems.org/gems/claricle', external: true },
@@ -120,7 +120,7 @@ Claricle.image_resize(svg_node, "logo.png", max_height, max_width)`,
     runtime: 'Command line',
     status: 'published',
     packageName: 'claricle',
-    version: '0.3.14',
+    version: '0.3.15',
     install: 'gem install claricle',
     language: 'sh',
     code: `$ claricle formats
@@ -132,7 +132,7 @@ $ claricle convert diagram.emf --to svg --output diagram.svg --receipt diagram.r
 $ claricle convert diagram.svg --to png --output diagram.png --width 1200 --background '#ffffff'
 $ claricle publish diagram.emf --targets html,print --out build/diagram
 $ claricle verify-receipt diagram.receipt.json --output diagram.svg`,
-    note: 'Every command accepts --json for a machine-readable result, and the exit codes distinguish a nonconformant file (1), a bad invocation (2), an unsupported operation (3) and an operation failure (4). Repair is deterministic and SVG-only (non-SVG exits 3); verify-receipt checks the receipt schema, SHA-256 and byte size offline, with exit 1 on any mismatch and 2 for a bad invocation. Since 0.3.14, convert takes the legacy PNG render options (--width/--height/--scale/--background/--font/--fallback-font/--font-manifest) and -f/-o aliases, and publish writes html (SVG) and print (EPS, PNG) targets plus receipt.json, exiting 4 when any output fails conformance.',
+    note: 'Every command accepts --json for a machine-readable result, and the exit codes distinguish a nonconformant file (1), a bad invocation (2), an unsupported operation (3) and an operation failure (4). Repair is deterministic and SVG-only (non-SVG exits 3); verify-receipt checks the receipt schema, SHA-256 and byte size offline, with exit 1 on any mismatch and 2 for a bad invocation. Since 0.3.14, convert takes the legacy PNG render options (--width/--height/--scale/--background/--font/--fallback-font/--font-manifest) and -f/-o aliases, and publish writes html (SVG) and print (EPS, PNG) targets plus receipt.json, exiting 4 when any output fails conformance. Since 0.3.15, the Ruby detector recognises the eight raster codec formats (JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL and HEIC) by their signatures and converts them through the native hub lane.',
     links: [
       { label: 'CLI quickstart', href: '/developers/cli/' },
       { label: 'RubyGems', href: 'https://rubygems.org/gems/claricle', external: true },

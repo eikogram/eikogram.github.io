@@ -186,7 +186,7 @@ claricle verify-receipt draft.png.receipt.json --output draft.png`;
   <p>
     The ImageMagick commands below assume the coders and delegates are present
     on the host; the claricle commands assume the native hub library is loaded
-    (claricle-ffi 0.1.0, shipped in the eikogram-svg platform gems). Where a
+    (claricle-ffi 0.1.1, shipped in the eikogram-svg platform gems). Where a
     host lacks an ImageMagick delegate, that half of the pair is simply
     unavailable, while the claricle matrix is fixed by the published crates.
   </p>
@@ -334,7 +334,7 @@ claricle verify-receipt draft.png.receipt.json --output draft.png`;
     <li><strong>No WMF writer.</strong> WMF is source-only: it converts to 16 targets and no conversion targets WMF; same-format pairs are unsupported.</li>
     <li><strong>Raster → vector tracing is polygonal and lossy.</strong> Every raster format traces to SVG, EMF, CGM, PDF and PostScript, but the trace is an exact pixel-boundary polygon projection under the tracer's budgets, not a reconstructed drawing; the tracer records its loss codes in the LossReport.</li>
     <li><strong>Text and rasterisation.</strong> The eikogram raster lane renders clip-from-path, pattern and hatch fills, embedded PNG/JPEG images and gradient fills; text runs remain lossy and recorded as <code>text</code>. The Ruby PNG path requires explicit fonts and never searches system fonts.</li>
-    <li><strong>Raster source detection.</strong> The claricle 0.3.14 Ruby detector recognises PNG, SVG, EMF, WMF, EPS/PS, PDF, CGM and DIB, but not the signatures of JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL or HEIC; use the Rust hub, MCP tool or wasm binding with the explicit format for those sources.</li>
+    <li><strong>Raster source detection.</strong> The claricle 0.3.15 Ruby detector recognises PNG, SVG, EMF, WMF, EPS/PS, PDF, CGM, DIB and the eight raster codec formats (JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL and HEIC) by their signatures. The codec formats are hub-only: inspect and conform are unsupported, and conversion runs through the native hub library (claricle-ffi 0.1.1, shipped in eikogram-svg 0.14.12).</li>
     <li><strong>PDF is a one-page projection and has no editing or signing.</strong> PDF sources project their first page; claricle does not edit existing PDFs or sign them, and tagged generation remains roadmap. PDF/A-4, PDF/UA-2 and WTPDF validation shipped in eikogram-pdf 0.8.19.</li>
     <li><strong>No speed claim.</strong> The <a class="ia-link" href="/benchmarks/">benchmarks page</a> publishes dated, reproducible runs including ImageMagick rows on the recorded host; this page makes no comparative performance claim.</li>
   </ul>

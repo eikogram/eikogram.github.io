@@ -8,9 +8,10 @@
  *
  * The conversion matrix is the matrix of the Rust hub crate `claricle`
  * 0.4.12 (its 17-format, 289-pair ledger is unchanged from 0.4.7), exposed
- * to other runtimes through `claricle-ffi` 0.1.0 (published on crates.io and
- * shipped in the eikogram-svg 0.14.11 platform gems, rebuilt from claricle
- * 0.4.12). Every
+ * to other runtimes through `claricle-ffi` 0.1.1 (published on crates.io and
+ * shipped in the eikogram-svg 0.14.12 platform gems, rebuilt from claricle
+ * 0.4.12 with the full 17-format wire table: WMF and the eight raster codec
+ * formats included). Every
  * conversion composes through one of the three typed super-models:
  *
  *   - the Eikogram Drawing Model (`eikogram`) for the vector formats,
@@ -303,10 +304,10 @@ export const PACKAGES: Record<string, PackageRef> = {
   'claricle-gem': {
     id: 'claricle-gem',
     name: 'claricle',
-    version: '0.3.14',
+    version: '0.3.15',
     ecosystem: 'RubyGems',
     url: 'https://rubygems.org/gems/claricle',
-    note: 'Ruby gem and CLI (0.13.7 parity: Publish, publish CLI, PNG render options, Asciidoctor in 0.3.14)',
+    note: 'Ruby gem and CLI (0.3.15: eight raster codec hub-only handlers with magic detection and the 17-format wire table; 0.13.7 parity: Publish, publish CLI, PNG render options, Asciidoctor in 0.3.14)',
   },
   'claricle-crate': {
     id: 'claricle-crate',
@@ -327,10 +328,10 @@ export const PACKAGES: Record<string, PackageRef> = {
   'eikogram-svg-gem': {
     id: 'eikogram-svg-gem',
     name: 'eikogram-svg',
-    version: '0.14.11',
+    version: '0.14.12',
     ecosystem: 'RubyGems',
     url: 'https://rubygems.org/gems/eikogram-svg',
-    note: 'SVG model, lens and native hub library rebuilt from claricle 0.4.12 (10 platform gems + ruby, including both musl variants)',
+    note: 'SVG model, lens and native hub library rebuilt from claricle 0.4.12 through claricle-ffi 0.1.1 with the full 17-format wire table (10 platform gems + ruby, including both musl variants)',
   },
   'eikogram-ps-gem': {
     id: 'eikogram-ps-gem',
@@ -444,7 +445,7 @@ export interface FormatEntry {
 
 const NO_LENS = 'No conformance lens; conform answers unsupported rather than a fake pass.';
 const NO_INSPECT = 'No inspect implementation.';
-const HUB_ONLY = 'Requires the native hub library (claricle-ffi 0.1.0 built from claricle 0.4.12, shipped in the eikogram-svg 0.14.11 platform gems).';
+const HUB_ONLY = 'Requires the native hub library (claricle-ffi 0.1.1 built from claricle 0.4.12, shipped in the eikogram-svg 0.14.12 platform gems with the full 17-format wire table).';
 
 export const FORMATS: Record<FormatSlug, FormatEntry> = {
   svg: {
@@ -467,7 +468,7 @@ export const FORMATS: Record<FormatSlug, FormatEntry> = {
     withoutNativeNote: 'PS and EPS are the same lane in the hub; the Ruby handler writes both.',
     packages: ['eikogram-svg-gem', 'claricle-gem', 'claricle-crate', 'eikogram-crate'],
     statusNote:
-      'eikogram-svg 0.14.11 carries the SVG model, the lens and the native hub library rebuilt from claricle 0.4.12 (eikogram-emf 0.1.1, eikogram-ps 0.1.6); the claricle 0.3.14 Ruby handler converts svg → emf, eps and ps; the full SVG row runs through the Rust hub claricle 0.4.12 via claricle-ffi 0.1.0.',
+      'eikogram-svg 0.14.12 carries the SVG model, the lens and the native hub library rebuilt from claricle 0.4.12 through claricle-ffi 0.1.1 with the full 17-format wire table (eikogram-emf 0.1.1, eikogram-ps 0.1.6); the claricle 0.3.15 Ruby handler converts svg → emf, eps and ps; the full SVG row runs through the Rust hub claricle 0.4.12 via claricle-ffi 0.1.1.',
     boundaries: [
       'A bare <svg> root without the SVG namespace is not detected by the base detector; claricle repair adds a missing root namespace as a safe pre-pass remediation.',
       'SVG → raster renders clip-from-path, pattern and hatch fills and embedded PNG/JPEG images through the eikogram 0.1.5 raster feature and gradient fills through eikogram 0.1.6; eikogram 0.1.7 rasterizes text runs when fonts are supplied, and without fonts text runs remain recorded in the LossReport.',
@@ -567,7 +568,7 @@ export const FORMATS: Record<FormatSlug, FormatEntry> = {
       'PostScript and Encapsulated PostScript (EPS) are parsed into a typed program model by eikogram-ps, validated against language levels 1–3, and converted without Ghostscript or any external interpreter.',
     capabilities: { detect: true, inspect: true, conform: true, convert: true },
     capabilityNotes: {
-      conform: 'Embedded in eikogram-ps as Eikogram::Ps::Conform; the claricle 0.3.14 Ruby CLI runs it for EPS and PS since 0.3.9; the Rust hub conform composes the folded PostScript lens under the postscript-level-1, postscript-level-2 and postscript-level-3 profiles.',
+      conform: 'Embedded in eikogram-ps as Eikogram::Ps::Conform; the claricle 0.3.15 Ruby CLI runs it for EPS and PS since 0.3.9; the Rust hub conform composes the folded PostScript lens under the postscript-level-1, postscript-level-2 and postscript-level-3 profiles.',
       convert: 'The claricle Ruby handler converts ps and eps to svg, emf and the other PostScript spelling; the native hub (claricle 0.4.12) adds the remaining targets.',
     },
     profileSection: 'conformance_postscript',
@@ -596,21 +597,21 @@ export const FORMATS: Record<FormatSlug, FormatEntry> = {
     capabilities: { detect: true, inspect: true, conform: false, convert: true },
     capabilityNotes: {
       detect: 'Detected from the WMF record header (Eikogram::Emf.detect_format); standard and placeable metafiles.',
-      inspect: 'The claricle 0.3.14 Ruby WMF handler inspects placeable bounds, header metadata, record-type inventory and parse status through the eikogram-emf WMF parser.',
+      inspect: 'The claricle 0.3.15 Ruby WMF handler inspects placeable bounds, header metadata, record-type inventory and parse status through the eikogram-emf WMF parser.',
       conform: 'No WMF conform lens at the hub: the hub answers Error::NoConformLens. The eikogram-emf lens covers the WMF rules under its strict and tolerant profiles alongside EMF and EMF+.',
-      convert: 'Source-only: WMF → SVG, EMF, CGM, PDF, PS, PNG, DIB, JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL, HEIC and QR through WMF playback into the Eikogram Drawing Model. Requires the native hub library built from claricle 0.4.5 or later (eikogram-svg 0.14.11 ships the hub built from claricle 0.4.12, carrying the full 17-format matrix).',
+      convert: 'Source-only: WMF → SVG, EMF, CGM, PDF, PS, PNG, DIB, JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL, HEIC and QR through WMF playback into the Eikogram Drawing Model. Requires the native hub library built from claricle 0.4.5 or later (eikogram-svg 0.14.12 ships claricle-ffi 0.1.1 rebuilt from claricle 0.4.12, carrying the full 17-format wire table).',
     },
     profileSummary:
       'No hub conformance profile: the hub answers Error::NoConformLens for WMF. The eikogram-emf lens covers the WMF, EMF and EMF+ rules under the strict and tolerant profiles.',
     withoutNativeHub: [],
     packages: ['eikogram-emf-gem', 'eikogram-emf-crate', 'claricle-gem', 'claricle-crate', 'eikogram-crate'],
     statusNote:
-      'WMF is a source-only hub format (introduced in the claricle 0.4.7 ledger, current hub 0.4.12): eikogram-emf 0.1.1 plays standard and placeable WMF into the Eikogram Drawing Model, and the claricle 0.3.14 Ruby handler inspects WMF and converts it through the native hub lane (built from claricle 0.4.12 and shipped in eikogram-svg 0.14.11). No WMF writer exists, so every pair targeting WMF is unsupported; the eikogram-emf 0.2.7 gem and its lens cover WMF records and rules.',
+      'WMF is a source-only hub format (introduced in the claricle 0.4.7 ledger, current hub 0.4.12): eikogram-emf 0.1.1 plays standard and placeable WMF into the Eikogram Drawing Model, and the claricle 0.3.15 Ruby handler inspects WMF and converts it through the native hub lane (claricle-ffi 0.1.1 built from claricle 0.4.12, shipped in eikogram-svg 0.14.12). No WMF writer exists, so every pair targeting WMF is unsupported; the eikogram-emf 0.2.7 gem and its lens cover WMF records and rules.',
     boundaries: [
       'Source-only: WMF converts to sixteen targets, and no format converts to WMF because the hub has no WMF writer.',
       'WMF playback records its stable wmf-* loss codes in the LossReport (unsupported records, escapes, versions, mapping modes, text options, pen styles), and a whole-projection playback failure answers Error::Projection with wmf-playback; on the canonical fixture WMF → PS refuses with shape-approximated and WMF → QR with empty-matrix, while the JPEG, AVIF and HEIC targets record their codec losses.',
       'No WMF conform lens in the hub; the eikogram-emf lens validates WMF rules under the strict and tolerant profiles in Ruby.',
-      'WMF conversion requires the native hub library built from claricle 0.4.5 or later (eikogram-svg 0.14.11 ships the hub built from claricle 0.4.12, carrying the full 17-format matrix); the claricle 0.3.14 Ruby handler adds WMF inspect and the hub conversion lane.',
+      'WMF conversion requires the native hub library built from claricle 0.4.5 or later (eikogram-svg 0.14.12 ships claricle-ffi 0.1.1 rebuilt from claricle 0.4.12, carrying the full 17-format wire table); the claricle 0.3.15 Ruby handler adds WMF inspect and the hub conversion lane.',
     ],
   },
   png: {
@@ -632,7 +633,7 @@ export const FORMATS: Record<FormatSlug, FormatEntry> = {
     withoutNativeHub: [],
     packages: ['eikopixel-png', 'eikopixel', 'claricle-gem', 'claricle-crate'],
     statusNote:
-      'eikopixel-png 0.2.2 carries the PNG/APNG/MNG/JNG lens and its Rust chunk core is published on crates.io; the eikopixel 0.2.0 Surface is the hub raster super-model; PNG conversion runs through claricle 0.4.12 (claricle-ffi 0.1.0), and PNG traces to the five vector formats through the eikogram tracing lane.',
+      'eikopixel-png 0.2.2 carries the PNG/APNG/MNG/JNG lens and its Rust chunk core is published on crates.io; the eikopixel 0.2.0 Surface is the hub raster super-model; PNG conversion runs through claricle 0.4.12 via claricle-ffi 0.1.1 (shipped in the eikogram-svg 0.14.12 platform gems), and PNG traces to the five vector formats through the eikogram tracing lane.',
     boundaries: [
       'PNG conversion requires the native hub library.',
       'Raster → vector tracing is polygonal and lossy: partial-alpha pixels, colour bands, dropped small regions, exhausted contour or vertex budgets and non-sRGB colour spaces are recorded in the LossReport.',
@@ -675,22 +676,22 @@ export const FORMATS: Record<FormatSlug, FormatEntry> = {
     model: 'surface',
     summary:
       'JPEG is a lossy raster codec of the Eikopixel Surface lane: eikopixel-jpeg 0.1.0 decodes and encodes JPEG over the eikopixel 0.2 Surface, and the hub converts JPEG to and from the other sixteen formats (WMF as source only).',
-    capabilities: { detect: false, inspect: false, conform: false, convert: true },
+    capabilities: { detect: true, inspect: false, conform: false, convert: true },
     capabilityNotes: {
-      detect: 'No built-in detector probe: the claricle Ruby detector does not recognise JPEG bytes; the hub addresses the format explicitly as Format::Jpeg.',
+      detect: 'Detected in Ruby by the claricle 0.3.15 handler from the JPEG SOI marker followed by the first byte of the next marker (FF D8 FF); the hub addresses the format as Format::Jpeg.',
       inspect: NO_INSPECT,
       conform: NO_LENS,
-      convert: 'Requires the native hub library; decode and encode compose through the Eikopixel Surface and eikopixel-jpeg 0.1.0.',
+      convert: 'Requires the native hub library (claricle-ffi 0.1.1 built from claricle 0.4.12, shipped in the eikogram-svg 0.14.12 platform gems); decode and encode compose through the Eikopixel Surface and eikopixel-jpeg 0.1.0.',
     },
     profileSummary: 'No conformance lens: conform answers unsupported rather than a fake pass.',
     withoutNativeHub: [],
     packages: ['eikopixel', 'claricle-gem', 'claricle-crate'],
     statusNote:
-      'eikopixel-jpeg 0.1.0 is published on crates.io as one of the eight raster codec crates of the eikopixel workspace; the hub claricle 0.4.12 wires JPEG into the matrix through eikopixel 0.2.0.',
+      'eikopixel-jpeg 0.1.0 is published on crates.io as one of the eight raster codec crates of the eikopixel workspace; the hub claricle 0.4.12 wires JPEG into the matrix through eikopixel 0.2.0, and the claricle 0.3.15 Ruby handler detects JPEG by its signature and converts it through the native hub lane (claricle-ffi 0.1.1, shipped in eikogram-svg 0.14.12).',
     boundaries: [
       'Lossy codec: the default encode is JPEG quality 85 with 4:2:0 chroma subsampling, and every JPEG decode or encode records its losses (alpha_dropped, chroma_subsampling, lossy_compression).',
       'Every supported JPEG source pair is lossy on the canonical fixture (decode losses composed into each target), and every target JPEG pair records alpha_dropped, chroma_subsampling and lossy_compression; JPEG → QR refuses with module-size.',
-      'No detection probe, inspect or conformance lens; conversion requires the native hub library.',
+      'Detected in Ruby by its signature; there is no inspect or conformance lens, and conversion requires the native hub library (claricle-ffi 0.1.1, shipped in eikogram-svg 0.14.12).',
     ],
   },
   webp: {
@@ -701,22 +702,22 @@ export const FORMATS: Record<FormatSlug, FormatEntry> = {
     model: 'surface',
     summary:
       'WebP is a raster codec of the Eikopixel Surface lane: eikopixel-webp 0.1.0 decodes and encodes WebP over the eikopixel 0.2 Surface, and the hub converts WebP to and from the other sixteen formats (WMF as source only).',
-    capabilities: { detect: false, inspect: false, conform: false, convert: true },
+    capabilities: { detect: true, inspect: false, conform: false, convert: true },
     capabilityNotes: {
-      detect: 'No built-in detector probe: the claricle Ruby detector does not recognise WebP bytes; the hub addresses the format explicitly as Format::Webp.',
+      detect: 'Detected in Ruby by the claricle 0.3.15 handler from the RIFF container with form type WEBP; the hub addresses the format as Format::Webp.',
       inspect: NO_INSPECT,
       conform: NO_LENS,
-      convert: 'Requires the native hub library; decode and encode compose through the Eikopixel Surface and eikopixel-webp 0.1.0.',
+      convert: 'Requires the native hub library (claricle-ffi 0.1.1 built from claricle 0.4.12, shipped in the eikogram-svg 0.14.12 platform gems); decode and encode compose through the Eikopixel Surface and eikopixel-webp 0.1.0.',
     },
     profileSummary: 'No conformance lens: conform answers unsupported rather than a fake pass.',
     withoutNativeHub: [],
     packages: ['eikopixel', 'claricle-gem', 'claricle-crate'],
     statusNote:
-      'eikopixel-webp 0.1.0 is published on crates.io as one of the eight raster codec crates of the eikopixel workspace; the hub claricle 0.4.12 wires WebP into the matrix through eikopixel 0.2.0.',
+      'eikopixel-webp 0.1.0 is published on crates.io as one of the eight raster codec crates of the eikopixel workspace; the hub claricle 0.4.12 wires WebP into the matrix through eikopixel 0.2.0, and the claricle 0.3.15 Ruby handler detects WebP by its signature and converts it through the native hub lane (claricle-ffi 0.1.1, shipped in eikogram-svg 0.14.12).',
     boundaries: [
       'The default WebP encode is lossless, so on the canonical fixture WebP → SVG/EMF/CGM/PDF/PS/PNG/DIB/TIFF/GIF/BMP/JPEG XL are faithful.',
       'WebP → JPEG, AVIF and HEIC are lossy on the canonical fixture, and WebP → QR refuses with module-size.',
-      'No detection probe, inspect or conformance lens; conversion requires the native hub library.',
+      'Detected in Ruby by its signature; there is no inspect or conformance lens, and conversion requires the native hub library (claricle-ffi 0.1.1, shipped in eikogram-svg 0.14.12).',
     ],
   },
   tiff: {
@@ -727,23 +728,23 @@ export const FORMATS: Record<FormatSlug, FormatEntry> = {
     model: 'surface',
     summary:
       'TIFF is a raster codec of the Eikopixel Surface lane: eikopixel-tiff 0.1.0 decodes and encodes TIFF over the eikopixel 0.2 Surface, and the hub converts TIFF to and from the other sixteen formats (WMF as source only).',
-    capabilities: { detect: false, inspect: false, conform: false, convert: true },
+    capabilities: { detect: true, inspect: false, conform: false, convert: true },
     capabilityNotes: {
-      detect: 'No built-in detector probe: the claricle Ruby detector does not recognise TIFF bytes; the hub addresses the format explicitly as Format::Tiff.',
+      detect: 'Detected in Ruby by the claricle 0.3.15 handler from the II*\\0 or MM\\0* TIFF signature; the hub addresses the format as Format::Tiff.',
       inspect: NO_INSPECT,
       conform: NO_LENS,
-      convert: 'Requires the native hub library; decode and encode compose through the Eikopixel Surface and eikopixel-tiff 0.1.0.',
+      convert: 'Requires the native hub library (claricle-ffi 0.1.1 built from claricle 0.4.12, shipped in the eikogram-svg 0.14.12 platform gems); decode and encode compose through the Eikopixel Surface and eikopixel-tiff 0.1.0.',
     },
     profileSummary: 'No conformance lens: conform answers unsupported rather than a fake pass.',
     withoutNativeHub: [],
     packages: ['eikopixel', 'claricle-gem', 'claricle-crate'],
     statusNote:
-      'eikopixel-tiff 0.1.0 is published on crates.io as one of the eight raster codec crates of the eikopixel workspace; the hub claricle 0.4.12 wires TIFF into the matrix through eikopixel 0.2.0.',
+      'eikopixel-tiff 0.1.0 is published on crates.io as one of the eight raster codec crates of the eikopixel workspace; the hub claricle 0.4.12 wires TIFF into the matrix through eikopixel 0.2.0, and the claricle 0.3.15 Ruby handler detects TIFF by its signature and converts it through the native hub lane (claricle-ffi 0.1.1, shipped in eikogram-svg 0.14.12).',
     boundaries: [
       'The default TIFF encode is uncompressed, so on the canonical fixture TIFF → SVG/EMF/CGM/PDF/PS/PNG/DIB/WebP/GIF/BMP/JPEG XL are faithful.',
       'TIFF → JPEG, AVIF and HEIC are lossy on the canonical fixture, and TIFF → QR refuses with module-size.',
       'Multi-page TIFF decodes its first page only (multi_page_first_page_only), and the 0.2-to-0.1 surface bridge records bit_depth_reduced for 16-bit channels and colorspace_converted for CMYK.',
-      'No detection probe, inspect or conformance lens; conversion requires the native hub library.',
+      'Detected in Ruby by its signature; there is no inspect or conformance lens, and conversion requires the native hub library (claricle-ffi 0.1.1, shipped in eikogram-svg 0.14.12).',
     ],
   },
   gif: {
@@ -754,23 +755,23 @@ export const FORMATS: Record<FormatSlug, FormatEntry> = {
     model: 'surface',
     summary:
       'GIF is a raster codec of the Eikopixel Surface lane: eikopixel-gif 0.1.0 decodes and encodes GIF over the eikopixel 0.2 Surface, and the hub converts GIF to and from the other sixteen formats (WMF as source only).',
-    capabilities: { detect: false, inspect: false, conform: false, convert: true },
+    capabilities: { detect: true, inspect: false, conform: false, convert: true },
     capabilityNotes: {
-      detect: 'No built-in detector probe: the claricle Ruby detector does not recognise GIF bytes; the hub addresses the format explicitly as Format::Gif.',
+      detect: 'Detected in Ruby by the claricle 0.3.15 handler from the GIF87a or GIF89a version tag; the hub addresses the format as Format::Gif.',
       inspect: NO_INSPECT,
       conform: NO_LENS,
-      convert: 'Requires the native hub library; decode and encode compose through the Eikopixel Surface and eikopixel-gif 0.1.0.',
+      convert: 'Requires the native hub library (claricle-ffi 0.1.1 built from claricle 0.4.12, shipped in the eikogram-svg 0.14.12 platform gems); decode and encode compose through the Eikopixel Surface and eikopixel-gif 0.1.0.',
     },
     profileSummary: 'No conformance lens: conform answers unsupported rather than a fake pass.',
     withoutNativeHub: [],
     packages: ['eikopixel', 'claricle-gem', 'claricle-crate'],
     statusNote:
-      'eikopixel-gif 0.1.0 is published on crates.io as one of the eight raster codec crates of the eikopixel workspace; the hub claricle 0.4.12 wires GIF into the matrix through eikopixel 0.2.0.',
+      'eikopixel-gif 0.1.0 is published on crates.io as one of the eight raster codec crates of the eikopixel workspace; the hub claricle 0.4.12 wires GIF into the matrix through eikopixel 0.2.0, and the claricle 0.3.15 Ruby handler detects GIF by its signature and converts it through the native hub lane (claricle-ffi 0.1.1, shipped in eikogram-svg 0.14.12).',
     boundaries: [
       'GIF records palette quantisation and alpha binarization; on the canonical fixture GIF → SVG/EMF/CGM/PDF/PS/PNG/DIB/WebP/TIFF/BMP/JPEG XL are faithful, while EMF → GIF records alpha_binarized.',
       'GIF → JPEG, AVIF and HEIC are lossy on the canonical fixture, and GIF → QR refuses with module-size.',
       'Animated GIF decodes its first frame only (animation_first_frame_only), and the default encode applies GIF’s palette and depth choices.',
-      'No detection probe, inspect or conformance lens; conversion requires the native hub library.',
+      'Detected in Ruby by its signature; there is no inspect or conformance lens, and conversion requires the native hub library (claricle-ffi 0.1.1, shipped in eikogram-svg 0.14.12).',
     ],
   },
   bmp: {
@@ -781,22 +782,22 @@ export const FORMATS: Record<FormatSlug, FormatEntry> = {
     model: 'surface',
     summary:
       'BMP is a raster codec of the Eikopixel Surface lane: eikopixel-bmp 0.1.0 decodes and encodes BMP over the eikopixel 0.2 Surface, and the hub converts BMP to and from the other sixteen formats (WMF as source only).',
-    capabilities: { detect: false, inspect: false, conform: false, convert: true },
+    capabilities: { detect: true, inspect: false, conform: false, convert: true },
     capabilityNotes: {
-      detect: 'No built-in detector probe: the claricle Ruby detector does not recognise BMP bytes; the hub addresses the format explicitly as Format::Bmp.',
+      detect: 'Detected in Ruby by the claricle 0.3.15 handler from the BM signature with a known DIB header size; the hub addresses the format as Format::Bmp.',
       inspect: NO_INSPECT,
       conform: NO_LENS,
-      convert: 'Requires the native hub library; decode and encode compose through the Eikopixel Surface and eikopixel-bmp 0.1.0.',
+      convert: 'Requires the native hub library (claricle-ffi 0.1.1 built from claricle 0.4.12, shipped in the eikogram-svg 0.14.12 platform gems); decode and encode compose through the Eikopixel Surface and eikopixel-bmp 0.1.0.',
     },
     profileSummary: 'No conformance lens: conform answers unsupported rather than a fake pass.',
     withoutNativeHub: [],
     packages: ['eikopixel', 'claricle-gem', 'claricle-crate'],
     statusNote:
-      'eikopixel-bmp 0.1.0 is published on crates.io as one of the eight raster codec crates of the eikopixel workspace; the hub claricle 0.4.12 wires BMP into the matrix through eikopixel 0.2.0.',
+      'eikopixel-bmp 0.1.0 is published on crates.io as one of the eight raster codec crates of the eikopixel workspace; the hub claricle 0.4.12 wires BMP into the matrix through eikopixel 0.2.0, and the claricle 0.3.15 Ruby handler detects BMP by its signature and converts it through the native hub lane (claricle-ffi 0.1.1, shipped in eikogram-svg 0.14.12).',
     boundaries: [
       'The default BMP encode uses the codec crate’s depth choice; a 24-bit BMP target drops alpha and records alpha_dropped. On the canonical fixture BMP → SVG/EMF/CGM/PDF/PS/PNG/DIB/WebP/TIFF/GIF/JPEG XL are faithful.',
       'BMP → JPEG, AVIF and HEIC are lossy on the canonical fixture, and BMP → QR refuses with module-size.',
-      'No detection probe, inspect or conformance lens; conversion requires the native hub library.',
+      'Detected in Ruby by its signature; there is no inspect or conformance lens, and conversion requires the native hub library (claricle-ffi 0.1.1, shipped in eikogram-svg 0.14.12).',
     ],
   },
   avif: {
@@ -807,22 +808,22 @@ export const FORMATS: Record<FormatSlug, FormatEntry> = {
     model: 'surface',
     summary:
       'AVIF is a lossy raster codec of the Eikopixel Surface lane: eikopixel-avif 0.1.0 decodes AVIF with heifer and encodes it with ravif/rav1e over the eikopixel 0.2 Surface, and the hub converts AVIF to and from the other sixteen formats (WMF as source only).',
-    capabilities: { detect: false, inspect: false, conform: false, convert: true },
+    capabilities: { detect: true, inspect: false, conform: false, convert: true },
     capabilityNotes: {
-      detect: 'No built-in detector probe: the claricle Ruby detector does not recognise AVIF bytes; the hub addresses the format explicitly as Format::Avif.',
+      detect: 'Detected in Ruby by the claricle 0.3.15 handler from an ISO-BMFF ftyp box carrying an avif or avis brand; the hub addresses the format as Format::Avif.',
       inspect: NO_INSPECT,
       conform: NO_LENS,
-      convert: 'Requires the native hub library; decode and encode compose through the Eikopixel Surface and eikopixel-avif 0.1.0.',
+      convert: 'Requires the native hub library (claricle-ffi 0.1.1 built from claricle 0.4.12, shipped in the eikogram-svg 0.14.12 platform gems); decode and encode compose through the Eikopixel Surface and eikopixel-avif 0.1.0.',
     },
     profileSummary: 'No conformance lens: conform answers unsupported rather than a fake pass.',
     withoutNativeHub: [],
     packages: ['eikopixel', 'claricle-gem', 'claricle-crate'],
     statusNote:
-      'eikopixel-avif 0.1.0 is published on crates.io as one of the eight raster codec crates of the eikopixel workspace; the hub claricle 0.4.12 wires AVIF into the matrix through eikopixel 0.2.0.',
+      'eikopixel-avif 0.1.0 is published on crates.io as one of the eight raster codec crates of the eikopixel workspace; the hub claricle 0.4.12 wires AVIF into the matrix through eikopixel 0.2.0, and the claricle 0.3.15 Ruby handler detects AVIF from its ISO-BMFF ftyp brands and converts it through the native hub lane (claricle-ffi 0.1.1, shipped in eikogram-svg 0.14.12).',
     boundaries: [
       'Lossy codec: the default encode is AVIF quality 80 at speed 6 with alpha quality 80, and every pair targeting AVIF records lossy_compression.',
       'Every supported AVIF source pair is lossy on the canonical fixture (decode lossy_compression, plus partial-alpha on vector tracing, alpha_binarized on GIF and alpha_dropped/chroma_subsampling on JPEG); AVIF → QR refuses with module-size.',
-      'No detection probe, inspect or conformance lens; conversion requires the native hub library.',
+      'Detected in Ruby by its signature; there is no inspect or conformance lens, and conversion requires the native hub library (claricle-ffi 0.1.1, shipped in eikogram-svg 0.14.12).',
     ],
   },
   jxl: {
@@ -833,22 +834,22 @@ export const FORMATS: Record<FormatSlug, FormatEntry> = {
     model: 'surface',
     summary:
       'JPEG XL is a raster codec of the Eikopixel Surface lane: eikopixel-jxl 0.1.0 decodes with jxl-oxide and encodes with jixel over the eikopixel 0.2 Surface at lossless distance 0 by default, and the hub converts JPEG XL to and from the other sixteen formats (WMF as source only).',
-    capabilities: { detect: false, inspect: false, conform: false, convert: true },
+    capabilities: { detect: true, inspect: false, conform: false, convert: true },
     capabilityNotes: {
-      detect: 'No built-in detector probe: the claricle Ruby detector does not recognise JPEG XL bytes; the hub addresses the format explicitly as Format::Jxl.',
+      detect: 'Detected in Ruby by the claricle 0.3.15 handler from the bare FF 0A codestream signature, the JXL container signature box or an ISO-BMFF ftyp brand of jxl; the hub addresses the format as Format::Jxl.',
       inspect: NO_INSPECT,
       conform: NO_LENS,
-      convert: 'Requires the native hub library; decode and encode compose through the Eikopixel Surface and eikopixel-jxl 0.1.0.',
+      convert: 'Requires the native hub library (claricle-ffi 0.1.1 built from claricle 0.4.12, shipped in the eikogram-svg 0.14.12 platform gems); decode and encode compose through the Eikopixel Surface and eikopixel-jxl 0.1.0.',
     },
     profileSummary: 'No conformance lens: conform answers unsupported rather than a fake pass.',
     withoutNativeHub: [],
     packages: ['eikopixel', 'claricle-gem', 'claricle-crate'],
     statusNote:
-      'eikopixel-jxl 0.1.0 is published on crates.io as one of the eight raster codec crates of the eikopixel workspace; the hub claricle 0.4.12 wires JPEG XL (format name jxl) into the matrix through eikopixel 0.2.0.',
+      'eikopixel-jxl 0.1.0 is published on crates.io as one of the eight raster codec crates of the eikopixel workspace; the hub claricle 0.4.12 wires JPEG XL (format name jxl) into the matrix through eikopixel 0.2.0, and the claricle 0.3.15 Ruby handler detects JPEG XL from its codestream, container and ftyp signatures and converts it through the native hub lane (claricle-ffi 0.1.1, shipped in eikogram-svg 0.14.12).',
     boundaries: [
       'The default encode is lossless (distance 0, effort 2), so on the canonical fixture JPEG XL → SVG/EMF/CGM/PDF/PS/PNG/DIB/WebP/TIFF/GIF/BMP are faithful, as are every other source targeting JPEG XL except JPEG (decode losses).',
       'JPEG XL → JPEG, AVIF and HEIC are lossy; JPEG XL → QR refuses with module-size. A decode of a VarDCT/XYB frame records lossy_compression.',
-      'No detection probe, inspect or conformance lens; conversion requires the native hub library.',
+      'Detected in Ruby by its signature; there is no inspect or conformance lens, and conversion requires the native hub library (claricle-ffi 0.1.1, shipped in eikogram-svg 0.14.12).',
     ],
   },
   heic: {
@@ -859,22 +860,22 @@ export const FORMATS: Record<FormatSlug, FormatEntry> = {
     model: 'surface',
     summary:
       'HEIC is a lossy raster codec of the Eikopixel Surface lane: eikopixel-heic 0.1.0 decodes and encodes HEIC with heifer over the eikopixel 0.2 Surface, and the hub converts HEIC to and from the other sixteen formats (WMF as source only).',
-    capabilities: { detect: false, inspect: false, conform: false, convert: true },
+    capabilities: { detect: true, inspect: false, conform: false, convert: true },
     capabilityNotes: {
-      detect: 'No built-in detector probe: the claricle Ruby detector does not recognise HEIC bytes; the hub addresses the format explicitly as Format::Heic.',
+      detect: 'Detected in Ruby by the claricle 0.3.15 handler from an ISO-BMFF ftyp box carrying a HEIF brand (heic, heix, hevc, hevx, mif1, msf1, heim, heis, hevm, hevs); the hub addresses the format as Format::Heic.',
       inspect: NO_INSPECT,
       conform: NO_LENS,
-      convert: 'Requires the native hub library; decode and encode compose through the Eikopixel Surface and eikopixel-heic 0.1.0.',
+      convert: 'Requires the native hub library (claricle-ffi 0.1.1 built from claricle 0.4.12, shipped in the eikogram-svg 0.14.12 platform gems); decode and encode compose through the Eikopixel Surface and eikopixel-heic 0.1.0.',
     },
     profileSummary: 'No conformance lens: conform answers unsupported rather than a fake pass.',
     withoutNativeHub: [],
     packages: ['eikopixel', 'claricle-gem', 'claricle-crate'],
     statusNote:
-      'eikopixel-heic 0.1.0 is published on crates.io as one of the eight raster codec crates of the eikopixel workspace; the hub claricle 0.4.12 wires HEIC into the matrix through eikopixel 0.2.0.',
+      'eikopixel-heic 0.1.0 is published on crates.io as one of the eight raster codec crates of the eikopixel workspace; the hub claricle 0.4.12 wires HEIC into the matrix through eikopixel 0.2.0, and the claricle 0.3.15 Ruby handler detects HEIC from its ISO-BMFF ftyp brands and converts it through the native hub lane (claricle-ffi 0.1.1, shipped in eikogram-svg 0.14.12).',
     boundaries: [
       'Lossy codec: the default encode is HEIC quality 80 in YCbCr 4:2:0 at the medium speed preset, and every pair targeting HEIC records chroma_subsampling and lossy_compression.',
       'Every supported HEIC source pair is lossy on the canonical fixture (decode lossy_compression, plus partial-alpha on vector tracing, alpha_binarized on GIF and alpha_dropped/chroma_subsampling on JPEG); HEIC → QR refuses with module-size.',
-      'No detection probe, inspect or conformance lens; conversion requires the native hub library.',
+      'Detected in Ruby by its signature; there is no inspect or conformance lens, and conversion requires the native hub library (claricle-ffi 0.1.1, shipped in eikogram-svg 0.14.12).',
     ],
   },
   qr: {

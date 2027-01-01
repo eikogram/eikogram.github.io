@@ -18,7 +18,7 @@ const modelGems = [
 const hubCrate = PACKAGES['claricle-crate'];
 
 const DESCRIPTION =
-  'Ruby quickstart for eikogram: install the claricle 0.3.14 gem, convert between SVG, EMF, EPS, PS, CGM, PDF, WMF, PNG, DIB and QR (with the raster codec formats through the Rust hub), read the lossiness verdict, write and verify Ed25519-signable conversion receipts, repair SVG deterministically, publish figures with Claricle::Publish and the claricle/asciidoctor extension, and run the embedded conformance lenses.';
+  'Ruby quickstart for eikogram: install the claricle 0.3.15 gem, convert between SVG, EMF, EPS, PS, CGM, PDF, WMF, PNG, DIB and QR (with the raster codec formats through the Rust hub), read the lossiness verdict, write and verify Ed25519-signable conversion receipts, repair SVG deterministically, publish figures with Claricle::Publish and the claricle/asciidoctor extension, and run the embedded conformance lenses.';
 
 const subnav = DEVELOPER_SUBNAV;
 ---
@@ -45,7 +45,7 @@ const subnav = DEVELOPER_SUBNAV;
         model over detection, inspection, conformance, conversion,
         deterministic SVG repair and verifiable conversion receipts, with the
         native hub lane loaded from the eikogram-svg platform gems through
-        claricle-ffi 0.1.0.
+        claricle-ffi 0.1.1.
       </p>
     </header>
 
@@ -233,10 +233,10 @@ Claricle.image_resize(svg_node, "logo.png", max_height, max_width)</code></pre>
         <h2 id="native-heading">The native hub lane</h2>
       </header>
       <ul class="ia-status-list">
-        <li>With the native hub library loaded (<code>claricle-ffi</code> 0.1.0, published on crates.io; eikogram-svg 0.14.11 ships the library rebuilt from claricle 0.4.12, with eikogram-svg 0.2.3, eikogram-emf 0.1.1 and eikogram-ps 0.1.6, in its ten platform gems), the Ruby lane gains the full 17-format matrix of 256 wired pairs (289 ordered pairs): WMF source conversions (WMF → SVG/EMF/CGM/PDF/PS/PNG/DIB/QR and the eight raster codec formats), PNG, DIB, JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL and HEIC conversion and raster → vector tracing, plus the Rust SVG, PNG, EMF, PDF, CGM and PostScript conform lenses. The Rust hub crate <code>claricle</code> {hubCrate.version} carries the same matrix (the ledger is unchanged from 0.4.7).</li>
-        <li>Without it, the Ruby handlers cover SVG, EMF, EPS and PS conversions plus CGM → PDF; CGM inspect and conform are registered since 0.3.9 and the WMF handler (inspect and hub conversion) since 0.3.12. Other conversions raise <code>Claricle::UnsupportedFormat</code>.</li>
-        <li>DIB, QR, WMF and the raster codec formats are hub-lane formats: DIB and QR appear in <code>Claricle.formats</code> only when the native hub lane is loadable, and WMF conversion needs a hub library built from claricle 0.4.5+.</li>
-        <li>The claricle 0.3.14 Ruby CLI registers conform for SVG, PDF, EMF, PNG, CGM (WebCGM 2.1) and PostScript/EPS (levels 1–3); there is no WMF conform lens. The Rust hub's conform composes the folded SVG, PDF, CGM and PostScript lenses plus the hub's PNG and EMF lenses and answers <code>Error::NoConformLens</code> for the others.</li>
+        <li>With the native hub library loaded (<code>claricle-ffi</code> 0.1.1, published on crates.io; eikogram-svg 0.14.12 ships the library rebuilt from claricle 0.4.12, with the full 17-format wire table, eikogram-svg 0.2.3, eikogram-emf 0.1.1 and eikogram-ps 0.1.6, in its ten platform gems), the Ruby lane gains the full 17-format matrix of 256 wired pairs (289 ordered pairs): WMF source conversions (WMF → SVG/EMF/CGM/PDF/PS/PNG/DIB/QR and the eight raster codec formats), PNG, DIB, JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL and HEIC conversion and raster → vector tracing, plus the Rust SVG, PNG, EMF, PDF, CGM and PostScript conform lenses. The Rust hub crate <code>claricle</code> {hubCrate.version} carries the same matrix (the ledger is unchanged from 0.4.7).</li>
+        <li>Without it, the Ruby handlers cover SVG, EMF, EPS and PS conversions plus CGM → PDF; CGM inspect and conform are registered since 0.3.9 and the WMF handler (inspect and hub conversion) since 0.3.12. The eight raster codec formats (JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL and HEIC) are detected in Ruby from their magic signatures, so <code>Claricle.detect</code> recognises them without the hub library; their inspect and conform are unsupported, and their conversion raises <code>Claricle::UnsupportedFormat</code> until a hub library carrying the codec lane (claricle 0.4.12 / claricle-ffi 0.1.1, eikogram-svg 0.14.12+) is loaded. Other conversions raise <code>Claricle::UnsupportedFormat</code>.</li>
+        <li>DIB, QR and the eight raster codec formats are hub-only formats: they appear in <code>Claricle.formats</code> only when the native hub lane is loadable. WMF is listed either way because its inspect handler is pure Ruby, and WMF conversion needs a hub library built from claricle 0.4.5+.</li>
+        <li>The claricle 0.3.15 Ruby CLI registers conform for SVG, PDF, EMF, PNG, CGM (WebCGM 2.1) and PostScript/EPS (levels 1–3); there is no WMF conform lens. The Rust hub's conform composes the folded SVG, PDF, CGM and PostScript lenses plus the hub's PNG and EMF lenses and answers <code>Error::NoConformLens</code> for the others.</li>
       </ul>
     </section>
 

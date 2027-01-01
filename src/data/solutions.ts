@@ -69,11 +69,11 @@ export const SOLUTIONS: Solution[] = [
       },
       {
         title: 'CGM to SVG and PDF',
-        body: 'The hub converts CGM to fifteen targets — SVG, EMF, PDF, PS, PNG, DIB, JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL, HEIC and QR; cgm → pdf runs in pure Ruby and the remaining targets run through the Rust hub claricle 0.4.12. CGM inspect and conform are registered in the claricle 0.3.14 Ruby CLI.',
+        body: 'The hub converts CGM to fifteen targets — SVG, EMF, PDF, PS, PNG, DIB, JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL, HEIC and QR; cgm → pdf runs in pure Ruby and the remaining targets run through the Rust hub claricle 0.4.12. CGM inspect and conform are registered in the claricle 0.3.15 Ruby CLI.',
       },
       {
         title: 'EMF, SVG, PostScript and PDF conversions',
-        body: 'claricle 0.3.14 carries the svg ↔ emf and svg ↔ ps/eps transformers, the WMF handler and the legacy 0.13.7 parity surface (Claricle::Publish, PNG render options, Claricle.image_resize and the Asciidoctor extension), and the Rust hub wires 256 directed pairs among the seventeen hub formats (289 ordered pairs) — including raster-to-vector tracing of the ten raster formats and the eight raster codecs — each with a LossReport.',
+        body: 'claricle 0.3.15 carries the svg ↔ emf and svg ↔ ps/eps transformers, the WMF handler, the eight raster codec hub-only handlers with Ruby magic detection, and the legacy 0.13.7 parity surface (Claricle::Publish, PNG render options, Claricle.image_resize and the Asciidoctor extension), and the Rust hub wires 256 directed pairs among the seventeen hub formats (289 ordered pairs) — including raster-to-vector tracing of the ten raster formats and the eight raster codecs — each with a LossReport.',
       },
       {
         title: 'Verifiable conversion receipts',
@@ -253,7 +253,7 @@ wt1a.profile.id # => "wtpdf-1-0-accessibility"
 
 wt1r = Eikogram::Pdf.validate_file("report.pdf", profile: :wtpdf, level: :wt1r)
 wt1r.valid # => true or false`,
-      note: 'PDF/UA-1 is the default :pdf_ua level (:ua1) and WTPDF 1.0 Accessibility the default :wtpdf level (:wt1a). In Rust, claricle::conform(&bytes, Format::Pdf, Some("pdfua2")) and Some("wtpdf") return the diagnostics-v1 report. The claricle 0.3.14 CLI’s :pdf_ua profile family does not yet expose levels or a :wtpdf family; use Eikogram::Pdf.validate_file for PDF/UA-2 and WTPDF.',
+      note: 'PDF/UA-1 is the default :pdf_ua level (:ua1) and WTPDF 1.0 Accessibility the default :wtpdf level (:wt1a). In Rust, claricle::conform(&bytes, Format::Pdf, Some("pdfua2")) and Some("wtpdf") return the diagnostics-v1 report. The claricle 0.3.15 CLI’s :pdf_ua profile family does not yet expose levels or a :wtpdf family; use Eikogram::Pdf.validate_file for PDF/UA-2 and WTPDF.',
     },
     integration: {
       title: 'Integration: gating an accessible PDF release with PDF/UA-2 and WTPDF checks',
@@ -395,7 +395,7 @@ claricle verify-receipt drawing.receipt.json --output drawing.pdf`,
 claricle repair draft.svg --output draft.fixed.svg --json
 claricle convert draft.fixed.svg --to pdf --output draft.pdf --receipt draft.receipt.json
 claricle verify-receipt draft.receipt.json --output draft.pdf`,
-      note: 'The MCP server exposes claricle_formats, claricle_supports, claricle_convert, claricle_conform and claricle_repair over stdio; receipt writing and verify-receipt run through the claricle 0.3.14 CLI and Ruby API. A receipt records bytes and lossiness, not a conformance verdict.',
+      note: 'The MCP server exposes claricle_formats, claricle_supports, claricle_convert, claricle_conform and claricle_repair over stdio; receipt writing and verify-receipt run through the claricle 0.3.15 CLI and Ruby API. A receipt records bytes and lossiness, not a conformance verdict.',
     },
     links: [
       { label: '2027 AI-agent graphics pipelines', href: '/guide/ai-agent-graphics-pipelines/' },
@@ -439,7 +439,7 @@ claricle verify-receipt draft.receipt.json --output draft.pdf`,
       },
       {
         title: 'Signed release provenance',
-        body: 'Releases of eikogram and eikogram-svg attach a SHA256SUMS manifest and a Sigstore provenance bundle with SLSA build provenance; an unattested build does not reach RubyGems, and script/verify_release_provenance verifies the manifest, the exact asset set and the attestation signer. claricle-ffi 0.1.0 is published on crates.io.',
+        body: 'Releases of eikogram and eikogram-svg attach a SHA256SUMS manifest and a Sigstore provenance bundle with SLSA build provenance; an unattested build does not reach RubyGems, and script/verify_release_provenance verifies the manifest, the exact asset set and the attestation signer. claricle-ffi 0.1.1 is published on crates.io.',
       },
     ],
     formats: ['svg', 'pdf', 'emf', 'cgm', 'ps', 'png', 'dib', 'qr', 'jpeg', 'jxl'],

@@ -56,8 +56,9 @@ const subnav = [
           Rows are source formats and columns are target formats. A tick marks
           a directed conversion wired in the Rust hub crate <code>claricle</code>
           0.4.12 (its ledger is unchanged from claricle {MATRIX_SOURCE.hubVersion}),
-          exposed to Ruby through <code>claricle-ffi</code> 0.1.0 (shipped in the
-          eikogram-svg 0.14.11 platform gems, rebuilt from claricle 0.4.12). The {stats.orderedPairs}
+          exposed to Ruby through <code>claricle-ffi</code> 0.1.1 (shipped in the
+          eikogram-svg 0.14.12 platform gems, rebuilt from claricle 0.4.12 with
+          the full 17-format wire table). The {stats.orderedPairs}
           ordered pairs hold {pairCount} wired conversions and {stats.unsupported}
           unsupported pairs ({stats.sameFormat} same-format and {stats.targetWmf}
           targeting source-only WMF); on the canonical source fixtures the wired
@@ -107,11 +108,14 @@ const subnav = [
         <div class="ia-card">
           <h3>Without the native hub library</h3>
           <p>
-            The Ruby handlers in <code>claricle</code> 0.3.14 cover SVG, EMF,
-            EPS and PS conversions plus CGM → PDF and WMF inspect on their own.
-            The full 17-format matrix loads through <code>claricle-ffi</code>
-            0.1.0 (eikogram-svg 0.14.11 ships the hub built from claricle
-            0.4.12 in its ten platform gems); without it, conversions the
+            The Ruby handlers in <code>claricle</code> 0.3.15 cover SVG, EMF,
+            EPS and PS conversions plus CGM → PDF and WMF inspect on their own;
+            the eight raster codec formats (JPEG, WebP, TIFF, GIF, BMP, AVIF,
+            JPEG XL and HEIC) are detected in Ruby from their magic signatures
+            and are hub-only for conversion. The full 17-format matrix loads
+            through <code>claricle-ffi</code> 0.1.1 (eikogram-svg 0.14.12 ships
+            the hub built from claricle 0.4.12 with the full 17-format wire
+            table in its ten platform gems); without it, conversions the
             handlers do not declare raise an unsupported-format error.
           </p>
         </div>
