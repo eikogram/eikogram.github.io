@@ -21,9 +21,9 @@ const PREBUILD = `#!/bin/sh
 set -eu
 
 # Figure step for an Asciidoctor or Metanorma build.
-# Requires the claricle 0.3.14 gem and the native hub library (shipped in the
-# eikogram-svg 0.14.11 platform gems through claricle-ffi 0.1.0, the hub
-# rebuilt from claricle 0.4.12).
+# Requires the claricle 0.3.15 gem and the native hub library (shipped in the
+# eikogram-svg 0.14.12 platform gems through claricle-ffi 0.1.1, the hub
+# rebuilt from claricle 0.4.12 with the full 17-format wire table).
 #
 # For every EMF source in figures/, emit the HTML target (SVG) and the print
 # target (PNG) with a conversion receipt, check what can be checked, and keep
@@ -81,8 +81,8 @@ end`;
   </p>
   <p>
     There are two supported ways in: the Asciidoctor extension — shipped in
-    <code>claricle</code> 0.3.14 for local EMF, PS, EPS and SVG figures, with
-    the SVG-only extension in <code>eikogram-svg</code> 0.14.11 — and the
+    <code>claricle</code> 0.3.15 for local EMF, PS, EPS and SVG figures, with
+    the SVG-only extension in <code>eikogram-svg</code> 0.14.12 — and the
     <code>claricle</code> CLI for any figure format in the 17-format hub
     matrix. Both produce SVG and PNG through the same eikogram projection and
     the same conformance lenses.
@@ -90,7 +90,7 @@ end`;
 
   <h2>Option 1: the Asciidoctor extensions</h2>
   <p>
-    <code>claricle</code> 0.3.14 ships an Asciidoctor extension for block
+    <code>claricle</code> 0.3.15 ships an Asciidoctor extension for block
     images whose local target ends in <code>.emf</code>, <code>.ps</code>,
     <code>.eps</code> or <code>.svg</code>. Load it with
     <code>-r claricle/asciidoctor</code> after Asciidoctor; its policy
@@ -109,7 +109,7 @@ end`;
   <pre><code class="lang-sh">asciidoctor -r claricle/asciidoctor document.adoc
 asciidoctor -r claricle/asciidoctor -b html5 -a claricle-conformance=error document.adoc</code></pre>
   <p>
-    <code>eikogram-svg</code> 0.14.11 also keeps its SVG-only extension:
+    <code>eikogram-svg</code> 0.14.12 also keeps its SVG-only extension:
     <code>-r eikogram/svg/asciidoctor</code> handles block images whose local
     target ends in <code>.svg</code>, uses the
     <code>eikogram-svg-conformance</code> attribute, sets the
@@ -159,9 +159,9 @@ asciidoctor -r claricle/asciidoctor -b html5 -a claricle-conformance=error docum
   <pre><code class="lang-sh">{PREBUILD}</code></pre>
   <p>
     The script assumes the native hub library is loaded (the ten platform
-    gems of <code>eikogram-svg</code> 0.14.11 ship it through
-    <code>claricle-ffi</code> 0.1.0, rebuilt from claricle 0.4.12 with the
-    full 17-format matrix); without it the Ruby handlers cover SVG ↔ EMF,
+    gems of <code>eikogram-svg</code> 0.14.12 ship it through
+    <code>claricle-ffi</code> 0.1.1, rebuilt from claricle 0.4.12 with the
+    full 17-format wire table); without it the Ruby handlers cover SVG ↔ EMF,
     SVG ↔ EPS/PS and CGM → PDF only. It records two distinct
     pieces of evidence per figure: the conversion receipt (source and target
     SHA-256, byte size, lossiness and loss entries, optional
@@ -186,7 +186,7 @@ asciidoctor -r claricle/asciidoctor -b html5 -a claricle-conformance=error docum
 
   <h2>Asciidoctor and Metanorma</h2>
   <ul>
-    <li><strong>Plain Asciidoctor.</strong> The claricle extension is the shortest path for EMF, PS, EPS and SVG figures: it loads with <code>-r claricle/asciidoctor</code>, picks html (SVG) or print (EPS, PNG) from the backend, and only processes local block images whose target ends in <code>.emf</code>, <code>.ps</code>, <code>.eps</code> or <code>.svg</code>. The SVG-only <code>-r eikogram/svg/asciidoctor</code> remains available in eikogram-svg 0.14.11.</li>
+    <li><strong>Plain Asciidoctor.</strong> The claricle extension is the shortest path for EMF, PS, EPS and SVG figures: it loads with <code>-r claricle/asciidoctor</code>, picks html (SVG) or print (EPS, PNG) from the backend, and only processes local block images whose target ends in <code>.emf</code>, <code>.ps</code>, <code>.eps</code> or <code>.svg</code>. The SVG-only <code>-r eikogram/svg/asciidoctor</code> remains available in eikogram-svg 0.14.12.</li>
     <li><strong>Metanorma.</strong> Metanorma processes AsciiDoc through Asciidoctor and its own output backends. The extension's backend selection targets Asciidoctor's <code>html5</code>, <code>pdf</code> and <code>docx</code> backends, so for a Metanorma build the reliable integration is the CLI pre-build step above: generate the SVG and PNG targets (and for print, the formats the Metanorma flavour's pipeline consumes), keep the receipts and lens reports beside them, and reference the generated files in the source.</li>
     <li><strong>Cross-format figures.</strong> The claricle extension handles <code>.emf</code>, <code>.ps</code>, <code>.eps</code> and <code>.svg</code> block images; CGM, PDF, WMF and raster figures go through the claricle step first; conversion to SVG or PNG then gives the document a figure it can embed. The eikogram-svg extension handles <code>.svg</code> only.</li>
   </ul>

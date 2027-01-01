@@ -161,11 +161,12 @@ figure.svg: valid`;
     crates.
   </p>
   <p class="ia-note">
-    The native hub library (claricle-ffi 0.1.0, shipped in the eikogram-svg
+    The native hub library (claricle-ffi 0.1.1, shipped in the eikogram-svg
     platform gems) carries the hub conversions and the raster targets. Without
-    it the claricle 0.3.14 gem's Ruby handlers cover SVG, EMF, EPS and PS in
+    it the claricle 0.3.15 gem's Ruby handlers cover SVG, EMF, EPS and PS in
     every direction and CGM → PDF; with it the full matrix is available
-    (eikogram-svg 0.14.11 ships the native hub rebuilt from claricle 0.4.12).
+    (eikogram-svg 0.14.12 ships claricle-ffi 0.1.1 rebuilt from claricle
+    0.4.12 with the full 17-format wire table).
   </p>
 
   <h2>Side by side</h2>
@@ -220,7 +221,7 @@ figure.svg: valid`;
   </p>
   <pre><code class="lang-sh">{VALIDATE}</code></pre>
   <p>
-    The claricle 0.3.14 CLI exposes <code>pdf_a</code> levels a1b, a1a, a2b,
+    The claricle 0.3.15 CLI exposes <code>pdf_a</code> levels a1b, a1a, a2b,
     a2a, a3b, a3a and a4, and <code>pdf_ua</code> at its default level. The
     eikogram-pdf 0.8.19 gem adds the PDF/A-2u, 3u, 4e and 4f levels, PDF/UA-2
     and WTPDF 1.0 (wt1a Accessibility and wt1r Reuse) through

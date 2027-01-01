@@ -92,8 +92,8 @@ Claricle::ImageResize.new.call(svg_node, "logo.png", maxheight, maxwidth)
   <h2>What happened to vectory</h2>
   <p>
     This guide maps the <code>vectory</code> Ruby gem (the frozen 0.13.7 API)
-    to the current <code>claricle</code> gem (0.3.14) and
-    <code>eikogram-svg</code> (0.14.11). The <code>vectory</code> gem is
+    to the current <code>claricle</code> gem (0.3.15) and
+    <code>eikogram-svg</code> (0.14.12). The <code>vectory</code> gem is
     frozen and the <code>vectory</code> name is retired. The Ruby hub, CLI,
     figure publishing and the Asciidoctor extension now live in
     <code>claricle</code>; the SVG model, the PNG renderer, font manifests and
@@ -118,17 +118,17 @@ Claricle::ImageResize.new.call(svg_node, "logo.png", maxheight, maxwidth)
     Asciidoctor extension.
   </p>
   <p>
-    The current packages are <code>eikogram-svg</code> 0.14.11 on RubyGems
+    The current packages are <code>eikogram-svg</code> 0.14.12 on RubyGems
     (10 platform gems plus the portable <code>ruby</code> gem, including
     <code>x86_64-linux-musl</code>, <code>aarch64-linux-musl</code> and
     <code>arm-linux-musl</code>; its 10 platform gems ship the native hub
-    library rebuilt from claricle 0.4.12, carrying the full 17-format
-    conversion matrix),
-    <code>claricle</code> 0.3.14 on RubyGems (it depends on
+    library rebuilt from claricle 0.4.12 through claricle-ffi 0.1.1 with the
+    full 17-format wire table),
+    <code>claricle</code> 0.3.15 on RubyGems (it depends on
     <code>eikogram-svg ~&gt; 0.14</code>; <code>require "claricle"</code>),
     the <code>claricle</code> Rust crate 0.4.12 on crates.io, the Rust crate
     <code>eikogram</code> 0.1.7 on crates.io, and
-    <code>claricle-ffi</code> 0.1.0 as the C ABI hub library loaded through
+    <code>claricle-ffi</code> 0.1.1 as the C ABI hub library loaded through
     the eikogram-svg platform gems.
   </p>
   <p class="ia-note">
@@ -457,13 +457,13 @@ Claricle::ImageResize.new.call(svg_node, "logo.png", maxheight, maxwidth)
     required for publish.
   </p>
   <p class="ia-note">
-    <code>eikogram-svg</code> 0.14.11 keeps its own SVG-only
+    <code>eikogram-svg</code> 0.14.12 keeps its own SVG-only
     <code>Eikogram::Svg::Publish</code> (<code>html</code> → SVG,
     <code>print</code> → PNG) and <code>eikogram-svg publish</code> CLI for
     SVG figures. The Vectory-compatible publishing surface — EMF/PS/EPS/SVG
     inputs, the EPS + PNG print target, <code>Claricle::Publish</code> and
     the <code>claricle publish</code> CLI — lives in <code>claricle</code>
-    0.3.14.
+    0.3.15.
   </p>
 
   <h2 id="asciidoctor">Asciidoctor extension</h2>

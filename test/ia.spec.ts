@@ -400,10 +400,10 @@ describe('format register and conversion matrix', () => {
 
   it('states only the published package versions', () => {
     const expected: Record<string, string> = {
-      'claricle-gem': '0.3.14',
+      'claricle-gem': '0.3.15',
       'claricle-crate': '0.4.12',
       'eikogram-crate': '0.1.7',
-      'eikogram-svg-gem': '0.14.11',
+      'eikogram-svg-gem': '0.14.12',
       'eikogram-ps-gem': '0.2.9',
       'eikogram-ps-crate': '0.1.6',
       'eikogram-pdf-gem': '0.8.19',
@@ -418,6 +418,27 @@ describe('format register and conversion matrix', () => {
     for (const [id, version] of Object.entries(expected)) {
       expect(PACKAGES[id].version, id).toBe(version);
     }
+  });
+
+  it('states the 0.3.15 raster codec handlers and the 0.14.12 17-format wire table', () => {
+    const codecs: FormatSlug[] = ['jpeg', 'webp', 'tiff', 'gif', 'bmp', 'avif', 'jxl', 'heic'];
+    for (const slug of codecs) {
+      const entry = FORMATS[slug];
+      expect(entry.capabilities.detect, `${slug} detect`).toBe(true);
+      expect(entry.capabilities.inspect, `${slug} inspect`).toBe(false);
+      expect(entry.capabilities.conform, `${slug} conform`).toBe(false);
+      expect(entry.capabilityNotes?.detect, `${slug} detect note`).toContain('0.3.15');
+      expect(entry.capabilityNotes?.detect, `${slug} detect note`).toMatch(
+        /signature|RIFF|marker|version tag|ftyp|brands/i
+      );
+      expect(entry.statusNote, `${slug} status`).toContain('0.3.15');
+      expect(entry.statusNote, `${slug} status`).toContain('0.1.1');
+    }
+    expect(PACKAGES['claricle-gem'].version).toBe('0.3.15');
+    expect(PACKAGES['claricle-gem'].note).toContain('magic detection');
+    expect(PACKAGES['eikogram-svg-gem'].version).toBe('0.14.12');
+    expect(PACKAGES['eikogram-svg-gem'].note).toContain('17-format wire table');
+    expect(PACKAGES['eikogram-svg-gem'].note).toContain('claricle-ffi 0.1.1');
   });
 });
 
@@ -695,6 +716,10 @@ describe('built information architecture', () => {
     expect(text).toContain('33 unsupported pairs');
     expect(text).toContain('claricle 0.4.12');
     expect(text).toContain('0.4.7');
+    expect(text).toContain('0.3.15');
+    expect(text).toContain('0.14.12');
+    expect(text).toContain('0.1.1');
+    expect(text).toContain('full 17-format wire table');
     expect(text).toContain('LossReport');
     expect(text).toContain('WMF is source-only: it plays into the Drawing Model');
     expect(text).not.toContain('detect-only');
@@ -762,6 +787,10 @@ describe('built information architecture', () => {
       }
       if (slug === 'jpeg' || slug === 'avif' || slug === 'heic') {
         expect(text).toContain('lossy_compression');
+      }
+      if (['jpeg', 'webp', 'tiff', 'gif', 'bmp', 'avif', 'jxl', 'heic'].includes(slug)) {
+        expect(text, `${slug} Ruby detection`).toContain('Detected in Ruby');
+        expect(text, `${slug} wire table`).toContain('17-format wire table');
       }
       if (slug === 'jxl') {
         expect(text).toContain('lossless distance 0');
@@ -903,7 +932,7 @@ describe('built information architecture', () => {
     expect(text).toContain('emf-rs');
     expect(text).toContain('eikogram-ps');
     expect(text).toContain('eikopixel-png');
-    for (const term of ['180/180', 'veraPDF 1.30.2', 'Ed25519', 'claricle.receipt', 'verify-receipt', 'claricle 0.4.12', '0.4.7', 'eikogram tracing lane', 'Comparative benchmarks']) {
+    for (const term of ['180/180', 'veraPDF 1.30.2', 'Ed25519', 'claricle.receipt', 'verify-receipt', 'claricle 0.4.12', '0.4.7', 'claricle-ffi 0.1.1', 'eikogram tracing lane', 'Comparative benchmarks']) {
       expect(text, `trust evidence ${term}`).toContain(term);
     }
     expect(html).toContain('href="/benchmarks/"');
@@ -1223,10 +1252,12 @@ describe('built information architecture', () => {
     for (const term of [
       'vectory',
       'eikogram-svg',
-      '0.14.11',
-      'claricle 0.3.14',
+      '0.14.12',
+      'claricle 0.3.15',
       'claricle 0.4.12',
       'eikogram 0.1.7',
+      '0.1.1',
+      '17-format wire table',
       '10 platform gems',
       'x86_64-linux-musl',
       'aarch64-linux-musl',
@@ -1440,11 +1471,12 @@ describe('built information architecture', () => {
       'PyPI',
       'npm',
       'claricle',
-      '0.3.14',
+      '0.3.15',
       '0.4.12',
-      '0.14.11',
+      '0.14.12',
       '0.1.7',
-      '0.1.0',
+      '0.1.1',
+      '17-format wire table',
       'claricle-ffi',
       'claricle publish',
       'eikogram-svg',

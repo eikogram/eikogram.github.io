@@ -225,8 +225,8 @@ const description = `${entry.summary} Detect, inspect, conform and convert ${ent
       {targets.length > 0 && entry.withoutNativeHub.length === 0 && (
         <p class="ia-note conversion-note">
           {slug === 'wmf'
-            ? `WMF conversion runs through the native hub library built from claricle 0.4.5 or later (eikogram-svg 0.14.11 ships the hub built from claricle 0.4.12, carrying the full 17-format matrix); the claricle ${gemVersion} Ruby handler inspects WMF and converts it through that lane.`
-            : `Conversions for ${entry.name} run through the native hub library (claricle-ffi 0.1.0 built from claricle 0.4.12, shipped in the eikogram-svg 0.14.11 platform gems).`}
+            ? `WMF conversion runs through the native hub library built from claricle 0.4.5 or later (eikogram-svg 0.14.12 ships claricle-ffi 0.1.1 rebuilt from claricle 0.4.12, carrying the full 17-format wire table); the claricle ${gemVersion} Ruby handler inspects WMF and converts it through that lane.`
+            : `Conversions for ${entry.name} run through the native hub library (claricle-ffi 0.1.1 built from claricle 0.4.12, shipped in the eikogram-svg 0.14.12 platform gems with the full 17-format wire table).`}
         </p>
       )}
       {isRaster(slug) && (
