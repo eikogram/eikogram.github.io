@@ -120,8 +120,8 @@ const fixed = repair(svgBytes, "svg");            // { bytes, fixes, changed }`;
         </tr>
         <tr>
           <th scope="row"><code>claricle</code> Rust crate</th>
-          <td><code>claricle::convert</code>, <code>claricle::conform</code> and <code>claricle::repair</code> over the 17-format matrix</td>
-          <td>Published on crates.io as 0.4.12</td>
+          <td><code>claricle::convert</code>, <code>claricle::conform</code> and <code>claricle::repair</code> over the 22-format matrix (main after 0.4.13), with <code>convert_with_options</code> and <code>embed_c2pa</code>/<code>validate_c2pa</code></td>
+          <td>Published on crates.io as 0.4.13 (17-format ledger); main after 0.4.13 adds the 22-format matrix, ConvertOptions and the C2PA lane</td>
         </tr>
         <tr>
           <th scope="row">conversion receipts</th>
@@ -147,7 +147,7 @@ const fixed = repair(svgBytes, "svg");            // { bytes, fixes, changed }`;
         <tr>
           <th scope="row"><code>claricle_formats</code></th>
           <td>none</td>
-          <td>Discovering the 17 format names, their conformance lens and the 289-pair matrix.</td>
+          <td>Discovering the 22 format names, their conformance lens and the 484-pair matrix.</td>
         </tr>
         <tr>
           <th scope="row"><code>claricle_supports</code></th>
@@ -156,8 +156,8 @@ const fixed = repair(svgBytes, "svg");            // { bytes, fixes, changed }`;
         </tr>
         <tr>
           <th scope="row"><code>claricle_convert</code></th>
-          <td><code>&#123; bytes_base64, from, to &#125;</code></td>
-          <td>Converting bytes; returns converted base64 and the LossReport (<code>faithful</code>, <code>entries</code>). A projection refusal is an error result carrying the loss report, not a damaged file.</td>
+          <td><code>&#123; bytes_base64, from, to, page?, options? &#125;</code></td>
+          <td>Converting bytes; returns converted base64 and the LossReport (<code>faithful</code>, <code>entries</code>); optional zero-based PDF <code>page</code> selection and optional ConvertOptions (resize, color, tracing, background). A projection refusal is an error result carrying the loss report, not a damaged file.</td>
         </tr>
         <tr>
           <th scope="row"><code>claricle_conform</code></th>

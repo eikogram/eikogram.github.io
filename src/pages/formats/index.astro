@@ -17,7 +17,7 @@ import { webPageLd, breadcrumbLd } from '../../data/seo';
 
 const pairCount = conversionPairCount();
 const stats = MATRIX_STATS;
-const DESCRIPTION = `The eikogram format matrix: ${stats.formats} hub formats — SVG, EMF, CGM, PDF, PostScript/EPS, WMF, PNG, DIB, JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL, HEIC and QR — across ${stats.orderedPairs} ordered pairs with ${pairCount} wired conversions (${stats.faithful} faithful, ${stats.lossy} lossy, ${stats.refused} refused on the canonical fixtures) through three typed super-models, including raster-to-vector tracing. WMF is source-only.`;
+const DESCRIPTION = `The eikogram format matrix: ${stats.formats} hub formats — SVG, EMF, CGM, PDF, PostScript/EPS, WMF, PNG, DIB, JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL, HEIC, PSD, PNM, TGA, QOI, DDS and QR — across ${stats.orderedPairs} ordered pairs with ${pairCount} wired conversions (${stats.faithful} faithful, ${stats.lossy} lossy, ${stats.refused} refused on the canonical fixtures) through typed super-models, including raster-to-vector tracing. WMF converts both ways through playback and a WMF writer.`;
 
 const subnav = [
   { href: '/formats/', label: 'Overview' },
@@ -38,11 +38,15 @@ const subnav = [
       <p class="eyebrow">Formats</p>
       <h1>One model per format. Every conversion through a super-model.</h1>
       <p class="ia-lede">
-        Seventeen hub formats convert through three typed super-models — the
+        Twenty-two hub formats convert through typed super-models — the
         Eikogram Drawing Model for vector drawings, the Eikopixel Surface for
-        raster images, and the Eikomatrix Matrix for QR symbols. WMF is
-        source-only: it plays into the Drawing Model and converts to sixteen
-        targets, and the hub has no WMF writer.
+        raster images, and the Eikomatrix Matrix for QR symbols. WMF converts
+        both ways: it plays into the Drawing Model and the eikogram-emf 0.1.2
+        WMF writer lowers placeable WMF from a drawing, so every other format
+        is both a source and a target of WMF. The linear bar-code sibling,
+        the Eikobar Bar Symbol Model (<code>eikobar</code>: Code 128, EAN-13,
+        UPC-A, Code 39 and PDF417), sits alongside the hub's three
+        super-models and is not yet part of the conversion matrix.
       </p>
     </header>
 
@@ -55,13 +59,15 @@ const subnav = [
         <p>
           Rows are source formats and columns are target formats. A tick marks
           a directed conversion wired in the Rust hub crate <code>claricle</code>
-          0.4.12 (its ledger is unchanged from claricle {MATRIX_SOURCE.hubVersion}),
-          exposed to Ruby through <code>claricle-ffi</code> 0.1.1 (shipped in the
-          eikogram-svg 0.14.12 platform gems, rebuilt from claricle 0.4.12 with
-          the full 17-format wire table). The {stats.orderedPairs}
+          on main after the 0.4.13 release (Cargo.toml version
+          {MATRIX_SOURCE.hubVersion}; the published claricle 0.4.13 crate
+          carries the earlier 17-format, 289-pair ledger). The published
+          <code>claricle-ffi</code> 0.1.1 (shipped in the eikogram-svg 0.14.12
+          platform gems, rebuilt from claricle 0.4.12) carries the 17-format
+          wire table. The {stats.orderedPairs}
           ordered pairs hold {pairCount} wired conversions and {stats.unsupported}
-          unsupported pairs ({stats.sameFormat} same-format and {stats.targetWmf}
-          targeting source-only WMF); on the canonical source fixtures the wired
+          unsupported pairs ({stats.sameFormat} same-format pairs only; WMF
+          converts both ways); on the canonical source fixtures the wired
           pairs measure {stats.faithful} faithful, {stats.lossy} lossy and
           {stats.refused} refused, and every cell’s title carries its loss codes
           from the conversion ledger.
@@ -76,24 +82,25 @@ const subnav = [
       </header>
       <div class="ia-grid ia-grid-2">
         <div class="ia-card">
-          <h3>Every targetable vector format converts to every other</h3>
+          <h3>Every vector format converts to every other</h3>
           <p>
-            SVG, EMF, CGM, PDF and PostScript/EPS project to the Eikogram
-            Drawing Model and back, so each of the five converts to the other
-            four in both directions and rasterises to all ten raster formats.
-            WMF plays into the same model as a source and converts to sixteen
-            targets; the hub has no WMF writer.
+            SVG, EMF, CGM, PDF, PostScript/EPS and WMF project to the Eikogram
+            Drawing Model and back, so each of the six converts to the other
+            five in both directions and rasterises to all fifteen raster
+            formats. eikogram-emf 0.1.2 plays WMF into the model and writes
+            placeable WMF from a drawing, so WMF is both a source and a target.
           </p>
         </div>
         <div class="ia-card">
           <h3>Raster and matrix lanes</h3>
           <p>
-            PNG, DIB, JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL and HEIC compose
-            through the Eikopixel Surface: every raster format converts to every
-            other and to QR, and every raster format traces to the five vector
-            formats through the eikogram tracing lane — polygonal and lossy,
-            with loud loss codes. QR converts to fifteen targets and accepts
-            sixteen sources through the Eikomatrix Matrix.
+            PNG, DIB, JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL, HEIC, PSD,
+            PNM, TGA, QOI and DDS compose through the Eikopixel Surface: every
+            raster format converts to every other and to QR, and every raster
+            format traces to the six vector formats through the eikogram
+            tracing lane — polygonal and lossy, with loud loss codes. QR
+            converts to twenty-one targets and accepts twenty-one sources
+            through the Eikomatrix Matrix.
           </p>
         </div>
         <div class="ia-card">
@@ -112,11 +119,13 @@ const subnav = [
             EPS and PS conversions plus CGM → PDF and WMF inspect on their own;
             the eight raster codec formats (JPEG, WebP, TIFF, GIF, BMP, AVIF,
             JPEG XL and HEIC) are detected in Ruby from their magic signatures
-            and are hub-only for conversion. The full 17-format matrix loads
-            through <code>claricle-ffi</code> 0.1.1 (eikogram-svg 0.14.12 ships
-            the hub built from claricle 0.4.12 with the full 17-format wire
-            table in its ten platform gems); without it, conversions the
-            handlers do not declare raise an unsupported-format error.
+            and are hub-only for conversion, and the later PSD, PNM, TGA, QOI
+            and DDS formats are addressed only by the Rust hub. The published
+            claricle-ffi 0.1.1 (eikogram-svg 0.14.12 ships the hub built from
+            claricle 0.4.12 with the 17-format wire table in its ten platform
+            gems) carries those 17 formats; the claricle-rs main hub after
+            0.4.13 wires all 22 formats, and conversions the handlers do not
+            declare raise an unsupported-format error.
           </p>
         </div>
       </div>
@@ -159,10 +168,13 @@ const subnav = [
     <section class="ia-section" aria-labelledby="models-heading">
       <header class="ia-section-head">
         <p class="eyebrow">The super-models</p>
-        <h2 id="models-heading">Three typed super-models</h2>
+        <h2 id="models-heading">Typed super-models</h2>
         <p>
           A format is a projection of its super-model. Adding a format adds a
-          projection, not a converter for every pair.
+          projection, not a converter for every pair. The three hub super-models
+          carry the conversion matrix; the fourth, the Eikobar Bar Symbol Model
+          (<code>eikobar</code>), carries linear bar codes (Code 128, EAN-13,
+          UPC-A, Code 39 and PDF417).
         </p>
       </header>
       <div class="ia-grid">

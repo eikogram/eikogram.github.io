@@ -30,9 +30,12 @@ const published = Object.values(PACKAGES);
       <p class="eyebrow">Developers</p>
       <h1>Build with models, not converters</h1>
       <p class="ia-lede">
-        One API over three super-models, in Rust, Ruby, Python, TypeScript and
-        the command line. Every conversion returns a LossReport and every
-        conformance check returns a diagnostics-v1 report.
+        Four typed super-models — the Eikogram Drawing Model, the Eikopixel
+        Surface, the Eikomatrix Matrix and the Eikobar Bar Symbol Model (linear
+        bar codes: Code 128, EAN-13, UPC-A, Code 39 and PDF417) — exposed in
+        Rust, Ruby, Python, TypeScript and the command line. Every conversion
+        returns a LossReport and every conformance check returns a
+        diagnostics-v1 report.
       </p>
     </header>
 
@@ -158,15 +161,17 @@ const published = Object.values(PACKAGES);
         <p>
           The claricle-mcp crate in claricle/claricle-rs is a Model Context
           Protocol server over stdio with five tools: claricle_formats,
-          claricle_supports, claricle_convert, claricle_conform and
+          claricle_supports, claricle_convert (optional page and ConvertOptions:
+          resize, colour, tracing, background), claricle_conform and
           claricle_repair. It is a local binary built from the workspace and
-          makes no network calls. Alongside it, claricle 0.3.10–0.3.15 add
-          verifiable conversion receipts, deterministic SVG repair with
-          remediation hints, the WMF handler, repair receipts, the 0.13.7
-          parity surface — Publish and the publish CLI, PNG render options on
-          convert, image resize and the Asciidoctor extension — and the eight
-          raster codec hub-only handlers with Ruby magic detection and the
-          17-format wire table.
+          makes no network calls. Alongside it, claricle 0.3.15 adds verifiable
+          conversion receipts, deterministic SVG repair with remediation hints,
+          the WMF handler, repair receipts, the 0.13.7 parity surface — Publish
+          and the publish CLI, PNG render options on convert, image resize and
+          the Asciidoctor extension — and the eight raster codec hub-only
+          handlers with Ruby magic detection and the 17-format wire table; the
+          claricle-rs main hub after 0.4.13 adds the 22-format matrix, the WMF
+          writer, ConvertOptions and the C2PA-compatible manifest lane.
         </p>
       </header>
       <div class="ia-grid ia-grid-2">

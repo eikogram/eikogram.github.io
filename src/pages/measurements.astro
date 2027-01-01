@@ -67,7 +67,7 @@ const statusMatrixFormats = conformanceMatrixFormats();
       <div><dt>Ordered pairs</dt><dd>{matrix.orderedPairs}</dd></div>
       <div><dt>Wired conversions</dt><dd>{pairCount}</dd></div>
       <div><dt>Faithful / lossy / refused</dt><dd>{matrix.faithful} / {matrix.lossy} / {matrix.refused}</dd></div>
-      <div><dt>Unsupported</dt><dd>{matrix.unsupported} ({matrix.sameFormat} same-format, {matrix.targetWmf} target-WMF)</dd></div>
+      <div><dt>Unsupported</dt><dd>{matrix.unsupported} ({matrix.sameFormat} same-format)</dd></div>
     </dl>
     <p class="group-source">
       A wired pair succeeds and returns its target bytes: <strong>faithful</strong>
@@ -75,9 +75,13 @@ const statusMatrixFormats = conformanceMatrixFormats();
       recorded loss codes, and <strong>refused</strong> when the projection
       answers <code>Error::Projection</code> with the loss report on the
       canonical fixture. Unsupported pairs are the {matrix.sameFormat}
-      same-format rows and the {matrix.targetWmf} rows targeting WMF, which is
-      source-only; WMF itself is wired to sixteen targets. PNG and DIB project
-      through the eikopixel 0.1 line and the eight codec formats through
+      same-format rows only; WMF converts both ways through playback and the
+      eikogram-emf 0.1.2 WMF writer. The ledger is claricle-rs
+      <code>tests/fixtures/conversion-matrix.tsv</code> on main after the
+      0.4.13 release; the published claricle 0.4.13 crate carries the
+      17-format, 289-pair ledger and claricle-ffi 0.1.1 carries the 17-format
+      wire table. PNG and DIB project
+      through the eikopixel 0.1 line and the codec formats through
       eikopixel 0.2, with the surface bridge recording
       <code>bit_depth_reduced</code> and <code>colorspace_converted</code> where
       it applies.
@@ -93,7 +97,8 @@ const statusMatrixFormats = conformanceMatrixFormats();
       the status, and links to the lens repository paths. The matrix is
       assembled from the per-profile measurement sections below, the recorded
       veraPDF parity evidence of eikogram-pdf 0.8.19, and the Rust hub conform
-      entry point of claricle 0.4.12. The same data is published as
+      entry point of claricle-rs main after the 0.4.13 release (Cargo.toml
+      version 0.4.13). The same data is published as
       <a href="/conformance-matrix.json">conformance-matrix.json</a>
       (<code>{CONFORMANCE_MATRIX_SCHEMA}</code>).
     </p>

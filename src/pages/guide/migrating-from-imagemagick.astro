@@ -76,8 +76,8 @@ claricle verify-receipt draft.png.receipt.json --output draft.png`;
   <p>
     eikogram is not an image editor, and this guide does not suggest
     replacing ImageMagick's editing, compositing or retouching work. It
-    replaces the conversion and conformance jobs: the 17-format hub matrix,
-    model-native vector conversions, ten raster formats over the Eikopixel
+    replaces the conversion and conformance jobs: the 22-format hub matrix,
+    model-native vector conversions, fifteen raster formats over the Eikopixel
     Surface, a deterministic
     <a class="ia-link" href="/developers/loss-report/">LossReport</a> on every
     conversion, embedded conformance lenses and verifiable conversion
@@ -104,17 +104,17 @@ claricle verify-receipt draft.png.receipt.json --output draft.png`;
         <tr>
           <th scope="row">Format matrix</th>
           <td>Large catalogue, coders and host-dependent delegates</td>
-          <td>17 hub formats, 289 ordered pairs: 256 wired, 33 unsupported (17 same-format, 16 targeting source-only WMF)</td>
+          <td>22 hub formats, 484 ordered pairs: 462 wired, 22 unsupported (same-format only; WMF converts both ways)</td>
         </tr>
         <tr>
           <th scope="row">Vector conversions: SVG, PDF, PS/EPS, CGM, EMF</th>
           <td>Through delegates; support varies by host</td>
-          <td>Parsed into typed models and projected through the Eikogram Drawing Model; WMF is source-only</td>
+          <td>Parsed into typed models and projected through the Eikogram Drawing Model; WMF converts both ways (playback and writer)</td>
         </tr>
         <tr>
-          <th scope="row">Raster codecs: JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL, HEIC</th>
+          <th scope="row">Raster codecs: JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL, HEIC, PSD, PNM, TGA, QOI, DDS</th>
           <td>Coders and delegates, depending on the build</td>
-          <td>Eight published pure-Rust codec crates over the Eikopixel Surface, plus PNG and DIB models</td>
+          <td>Twelve published pure-Rust codec crates plus the eikopixel-psd model over the Eikopixel Surface, plus PNG and DIB models</td>
         </tr>
         <tr>
           <th scope="row">Loss reporting</th>
@@ -148,7 +148,7 @@ claricle verify-receipt draft.png.receipt.json --output draft.png`;
   </p>
   <div class="table-scroll" role="region" aria-label="Conversion matrix lanes" tabindex="0">
     <table>
-      <caption>The three lanes of the 17-format conversion matrix.</caption>
+      <caption>The three lanes of the 22-format conversion matrix.</caption>
       <thead>
         <tr>
           <th scope="col">Lane</th>
@@ -159,26 +159,27 @@ claricle verify-receipt draft.png.receipt.json --output draft.png`;
       <tbody>
         <tr>
           <th scope="row">Vector (Drawing Model)</th>
-          <td>SVG, EMF, CGM, PDF, PS/EPS, WMF (source-only)</td>
-          <td>SVG, EMF, CGM, PDF and PostScript/EPS convert in every direction; WMF plays into the model and converts to 16 targets; no WMF writer.</td>
+          <td>SVG, EMF, CGM, PDF, PS/EPS, WMF</td>
+          <td>All six vector formats convert in every direction; WMF plays into the model and the eikogram-emf 0.1.2 WMF writer lowers placeable WMF from a drawing.</td>
         </tr>
         <tr>
           <th scope="row">Raster (Eikopixel Surface)</th>
-          <td>PNG, DIB, JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL, HEIC</td>
-          <td>Every raster format converts to every other raster format and to QR, and every raster format traces to SVG, EMF, CGM, PDF and PostScript through the eikogram tracing lane (polygonal, lossy).</td>
+          <td>PNG, DIB, JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL, HEIC, PSD, PNM, TGA, QOI, DDS</td>
+          <td>Every raster format converts to every other raster format and to QR, and every raster format traces to SVG, EMF, CGM, PDF, PostScript and WMF through the eikogram tracing lane (polygonal, lossy).</td>
         </tr>
         <tr>
           <th scope="row">Matrix (Eikomatrix Matrix)</th>
           <td>QR</td>
-          <td>QR converts to 15 targets and accepts 16 sources; its canonical bytes are a PNG rendering and the QR lane is selected explicitly.</td>
+          <td>QR converts to 21 targets and accepts 21 sources; its canonical bytes are a PNG rendering and the QR lane is selected explicitly.</td>
         </tr>
       </tbody>
     </table>
   </div>
   <p>
-    On the canonical source fixtures 148 of the 256 wired pairs are faithful,
-    86 are lossy and 22 are refused; the ledger is
-    <code>tests/fixtures/conversion-matrix.tsv</code> in claricle-rs, and the
+    On the canonical source fixtures 299 of the 462 wired pairs are faithful,
+    136 are lossy and 27 are refused; the ledger is
+    <code>tests/fixtures/conversion-matrix.tsv</code> in claricle-rs (main
+    after the 0.4.13 release), and the
     per-pair outcomes are shown on the <a class="ia-link" href="/formats/">format matrix</a>.
   </p>
 
@@ -332,11 +333,11 @@ claricle verify-receipt draft.png.receipt.json --output draft.png`;
   <h2>Boundaries</h2>
   <ul>
     <li><strong>No image editing.</strong> Resizing, cropping, filters, compositing, retouching and pixel-level batch transforms are ImageMagick's domain and are not eikogram capabilities.</li>
-    <li><strong>No WMF writer.</strong> WMF is source-only: it converts to 16 targets and no conversion targets WMF; same-format pairs are unsupported.</li>
-    <li><strong>Raster → vector tracing is polygonal and lossy.</strong> Every raster format traces to SVG, EMF, CGM, PDF and PostScript, but the trace is an exact pixel-boundary polygon projection under the tracer's budgets, not a reconstructed drawing; the tracer records its loss codes in the LossReport.</li>
-    <li><strong>Text and rasterisation.</strong> The eikogram raster lane renders clip-from-path, pattern and hatch fills, embedded PNG/JPEG images and gradient fills; text runs remain lossy and recorded as <code>text</code>. The Ruby PNG path requires explicit fonts and never searches system fonts.</li>
-    <li><strong>Raster source detection.</strong> The claricle 0.3.15 Ruby detector recognises PNG, SVG, EMF, WMF, EPS/PS, PDF, CGM, DIB and the eight raster codec formats (JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL and HEIC) by their signatures. The codec formats are hub-only: inspect and conform are unsupported, and conversion runs through the native hub library (claricle-ffi 0.1.1, shipped in eikogram-svg 0.14.12).</li>
-    <li><strong>PDF is a one-page projection and has no editing or signing.</strong> PDF sources project their first page; claricle does not edit existing PDFs or sign them, and tagged generation remains roadmap. PDF/A-4, PDF/UA-2 and WTPDF validation shipped in eikogram-pdf 0.8.19.</li>
+    <li><strong>WMF converts both ways.</strong> Playback into the Drawing Model and the eikogram-emf 0.1.2 WMF writer (placeable WMF output with <code>wmf-lower-*</code> loss codes); only same-format pairs are unsupported.</li>
+    <li><strong>Raster → vector tracing is polygonal and lossy.</strong> Every raster format traces to SVG, EMF, CGM, PDF, PostScript and WMF, but the trace is an exact pixel-boundary polygon projection under the tracer's budgets, not a reconstructed drawing; the tracer records its loss codes in the LossReport.</li>
+    <li><strong>Text and rasterisation.</strong> The eikogram raster lane renders clip-from-path, pattern and hatch fills, embedded PNG/JPEG images and gradient fills, and text runs when fonts are supplied (eikogram 0.1.7; 0.1.8 adds tracing, layout and pathops); without fonts text runs remain lossy and recorded as <code>text</code>. The Ruby PNG path requires explicit fonts and never searches system fonts.</li>
+    <li><strong>Raster source detection.</strong> The claricle 0.3.15 Ruby detector recognises PNG, SVG, EMF, WMF, EPS/PS, PDF, CGM, DIB and the eight raster codec formats (JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL and HEIC) by their signatures; PSD, PNM, TGA, QOI and DDS are reached through the claricle-rs main hub after 0.4.13. The codec formats are hub-only: inspect and conform are unsupported, and conversion runs through the native hub library (claricle-ffi 0.1.1 carries the 17-format wire table; the main hub after 0.4.13 wires all 22 formats).</li>
+    <li><strong>PDF is a one-page projection and has no editing or signing.</strong> PDF sources project their first page; claricle does not edit existing PDFs or sign them. PDF/A-4, PDF/UA-2 and WTPDF validation shipped in eikogram-pdf 0.8.19, and eikogram-pdf 0.1.5 adds prepress PDF/X-4, PDF/X-1a:2003 and PDF/A-2b writers plus an attachments API.</li>
     <li><strong>No speed claim.</strong> The <a class="ia-link" href="/benchmarks/">benchmarks page</a> publishes dated, reproducible runs including ImageMagick rows on the recorded host; this page makes no comparative performance claim.</li>
   </ul>
 
@@ -344,7 +345,7 @@ claricle verify-receipt draft.png.receipt.json --output draft.png`;
   <ul>
     <li><a class="ia-link" href="/guide/migrating-from-ghostscript/">Migrating from Ghostscript to claricle</a></li>
     <li><a class="ia-link" href="/guide/clean-room-no-gpl/">Clean-room, no-GPL conversion</a></li>
-    <li><a class="ia-link" href="/formats/">The 17-format conversion matrix</a></li>
+    <li><a class="ia-link" href="/formats/">The 22-format conversion matrix</a></li>
     <li><a class="ia-link" href="/developers/loss-report/">How the LossReport works</a></li>
     <li><a class="ia-link" href="/developers/cli/">CLI quickstart</a> and <a class="ia-link" href="/developers/quickstarts/">Quickstarts and MCP clients</a></li>
     <li><a class="ia-link" href="/compare/">Compare: different tools, different jobs</a></li>

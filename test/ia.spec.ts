@@ -141,7 +141,7 @@ const internalHrefs = (html: string): string[] =>
 const stripTags = (html: string): string => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
 describe('format register and conversion matrix', () => {
-  it('covers the seventeen hub formats and the 289 ordered pairs exactly once', () => {
+  it('covers the twenty-two hub formats and the 484 ordered pairs exactly once', () => {
     expect(HUB_FORMATS).toEqual([
       'svg',
       'emf',
@@ -159,6 +159,11 @@ describe('format register and conversion matrix', () => {
       'avif',
       'jxl',
       'heic',
+      'psd',
+      'pnm',
+      'tga',
+      'qoi',
+      'dds',
       'qr',
     ]);
     expect(ALL_FORMATS).toEqual(HUB_FORMATS);
@@ -167,9 +172,9 @@ describe('format register and conversion matrix', () => {
       expect(FORMATS[slug], `${slug} missing from FORMATS`).toBeDefined();
       expect(FORMATS[slug].slug).toBe(slug);
     }
-    expect(MATRIX_ROWS).toHaveLength(289);
+    expect(MATRIX_ROWS).toHaveLength(484);
     const pairs = new Set(MATRIX_ROWS.map((row) => `${row.from}->${row.to}`));
-    expect(pairs.size).toBe(289);
+    expect(pairs.size).toBe(484);
     for (const from of ALL_FORMATS) {
       for (const to of ALL_FORMATS) {
         expect(pairs.has(`${from}->${to}`), `${from}->${to}`).toBe(true);
@@ -177,36 +182,33 @@ describe('format register and conversion matrix', () => {
     }
   });
 
-  it('imports the ledger counts: 256 wired (148 faithful, 86 lossy, 22 refused) and 33 unsupported', () => {
+  it('imports the ledger counts: 462 wired (299 faithful, 136 lossy, 27 refused) and 22 same-format unsupported', () => {
     expect(MATRIX_STATS).toEqual({
-      formats: 17,
-      orderedPairs: 289,
-      supported: 256,
-      faithful: 148,
-      lossy: 86,
-      refused: 22,
-      unsupported: 33,
-      sameFormat: 17,
-      targetWmf: 16,
+      formats: 22,
+      orderedPairs: 484,
+      supported: 462,
+      faithful: 299,
+      lossy: 136,
+      refused: 27,
+      unsupported: 22,
+      sameFormat: 22,
     });
-    expect(conversionPairCount()).toBe(256);
-    expect(matrixPairCount()).toBe(289);
+    expect(conversionPairCount()).toBe(462);
+    expect(matrixPairCount()).toBe(484);
     const supported = MATRIX_ROWS.filter((row) => row.status === 'supported');
     const unsupported = MATRIX_ROWS.filter((row) => row.status === 'unsupported');
-    expect(supported).toHaveLength(256);
-    expect(supported.filter((row) => row.outcome === 'faithful')).toHaveLength(148);
-    expect(supported.filter((row) => row.outcome === 'lossy')).toHaveLength(86);
-    expect(supported.filter((row) => row.outcome === 'refused')).toHaveLength(22);
-    expect(unsupported).toHaveLength(33);
+    expect(supported).toHaveLength(462);
+    expect(supported.filter((row) => row.outcome === 'faithful')).toHaveLength(299);
+    expect(supported.filter((row) => row.outcome === 'lossy')).toHaveLength(136);
+    expect(supported.filter((row) => row.outcome === 'refused')).toHaveLength(27);
+    expect(unsupported).toHaveLength(22);
     for (const row of unsupported) {
-      if (row.from === row.to) {
-        expect(row.reason, `${row.from}->${row.to}`).toBe('same-format');
-      } else {
-        expect(row.to, `${row.from}->${row.to}`).toBe('wmf');
-        expect(row.reason, `${row.from}->${row.to}`).toBe('no-projection');
-      }
+      expect(row.from, `${row.from}->${row.to}`).toBe(row.to);
+      expect(row.reason, `${row.from}->${row.to}`).toBe('same-format');
     }
-    expect(MATRIX_SOURCE.hubVersion).toBe('0.4.7');
+    expect(MATRIX_SOURCE.hubVersion).toBe('0.4.13');
+    expect(MATRIX_SOURCE.hubStatus).toContain('main after the 0.4.13 release');
+    expect(MATRIX_SOURCE.hubStatus).toContain('17-format, 289-pair ledger');
     expect(MATRIX_SOURCE.commit).toMatch(/^[0-9a-f]{40}$/);
   });
 
@@ -217,14 +219,14 @@ describe('format register and conversion matrix', () => {
       ).map((row) => row.to);
       expect(CONVERSION_MATRIX[from], from).toEqual(targetFromRows);
       expect(CONVERSION_MATRIX[from]).not.toContain(from);
-      expect(CONVERSION_MATRIX[from]).not.toContain('wmf');
+      expect(CONVERSION_MATRIX[from]).toHaveLength(21);
     }
     for (const row of MATRIX_ROWS.filter((item) => item.status === 'supported')) {
       expect(CONVERSION_MATRIX[row.from], `${row.from}->${row.to}`).toContain(row.to);
     }
   });
 
-  it('wires the lanes: vectors, ten rasters, source-only WMF and QR', () => {
+  it('wires the lanes: six vectors, fifteen rasters and QR, every format to every other', () => {
     expect(VECTOR_FORMATS).toEqual(['svg', 'emf', 'cgm', 'pdf', 'ps', 'wmf']);
     expect(RASTER_FORMATS).toEqual([
       'png',
@@ -237,41 +239,44 @@ describe('format register and conversion matrix', () => {
       'avif',
       'jxl',
       'heic',
+      'psd',
+      'pnm',
+      'tga',
+      'qoi',
+      'dds',
     ]);
     expect(MATRIX_FORMATS).toEqual(['qr']);
-    expect(SOURCE_ONLY_FORMATS).toEqual(['wmf']);
-    expect(TRACING_TARGETS).toEqual(['svg', 'emf', 'cgm', 'pdf', 'ps']);
+    expect(SOURCE_ONLY_FORMATS).toEqual([]);
+    expect(TRACING_TARGETS).toEqual(['svg', 'emf', 'cgm', 'pdf', 'ps', 'wmf']);
     for (const source of VECTOR_FORMATS) {
       const targets = CONVERSION_MATRIX[source];
       for (const other of VECTOR_FORMATS) {
         if (other === source) continue;
-        if (other === 'wmf') expect(targets, `${source} -> wmf`).not.toContain('wmf');
-        else expect(targets, `${source} -> ${other}`).toContain(other);
+        expect(targets, `${source} -> ${other}`).toContain(other);
       }
       for (const raster of RASTER_FORMATS) {
         expect(targets, `${source} -> ${raster}`).toContain(raster);
       }
       expect(targets, `${source} -> qr`).toContain('qr');
     }
-    expect(CONVERSION_MATRIX.wmf).toHaveLength(16);
+    expect(CONVERSION_MATRIX.wmf).toHaveLength(21);
     expect(CONVERSION_MATRIX.wmf).not.toContain('wmf');
     expect(CONVERSION_MATRIX.wmf).toContain('svg');
     expect(CONVERSION_MATRIX.wmf).toContain('qr');
     for (const source of RASTER_FORMATS) {
       const targets = CONVERSION_MATRIX[source];
-      expect(targets, source).toHaveLength(15);
-      for (const target of [...TRACING_TARGETS, ...RASTER_FORMATS, 'qr']) {
+      expect(targets, source).toHaveLength(21);
+      for (const target of [...VECTOR_FORMATS, ...RASTER_FORMATS, 'qr']) {
         if (target !== source) {
           expect(targets, `${source} -> ${target}`).toContain(target);
         }
       }
-      expect(targets).not.toContain('wmf');
     }
-    expect(CONVERSION_MATRIX.qr).toHaveLength(15);
-    expect(CONVERSION_MATRIX.qr).not.toContain('wmf');
+    expect(CONVERSION_MATRIX.qr).toHaveLength(21);
+    expect(CONVERSION_MATRIX.qr).not.toContain('qr');
     for (const source of ALL_FORMATS) {
-      if (source === 'wmf') continue;
-      expect(CONVERSION_MATRIX[source], `${source} targets`).toHaveLength(15);
+      expect(CONVERSION_MATRIX[source], `${source} targets`).toHaveLength(21);
+      expect(CONVERSION_MATRIX[source]).not.toContain(source);
     }
   });
 
@@ -337,9 +342,20 @@ describe('format register and conversion matrix', () => {
       loss_codes: ['shape-approximated'],
     });
     expect(matrixRow('dib', 'wmf')).toMatchObject({
-      status: 'unsupported',
-      reason: 'no-projection',
+      status: 'supported',
+      outcome: 'faithful',
     });
+    expect(matrixRow('svg', 'wmf')).toMatchObject({ status: 'supported', outcome: 'faithful' });
+    expect(matrixRow('psd', 'svg')).toMatchObject({
+      outcome: 'lossy',
+      loss_codes: ['layers_flattened'],
+    });
+    expect(matrixRow('svg', 'psd')).toMatchObject({ outcome: 'faithful', loss_codes: [] });
+    expect(matrixRow('psd', 'qr')).toMatchObject({
+      outcome: 'refused',
+      loss_codes: ['module-size'],
+    });
+    expect(matrixRow('png', 'wmf')).toMatchObject({ status: 'supported', outcome: 'faithful' });
   });
 
   it('classifies every matrix cell without ambiguity', () => {
@@ -356,8 +372,6 @@ describe('format register and conversion matrix', () => {
           expect(cell.outcome).toBe(row.outcome);
           expect(cell.lossCodes).toEqual(row.loss_codes);
           expect(cell.note).toContain(row.outcome!);
-        } else if (target === 'wmf') {
-          expect(cell.status).toBe('source-only-target');
         } else {
           expect(cell.status).toBe('unsupported');
         }
@@ -424,20 +438,30 @@ describe('format register and conversion matrix', () => {
   it('states only the published package versions', () => {
     const expected: Record<string, string> = {
       'claricle-gem': '0.3.15',
-      'claricle-crate': '0.4.12',
-      'eikogram-crate': '0.1.7',
+      'claricle-crate': '0.4.13',
+      'eikogram-crate': '0.1.8',
       'eikogram-svg-gem': '0.14.12',
+      'eikogram-svg-crate': '0.2.4',
       'eikogram-ps-gem': '0.2.9',
-      'eikogram-ps-crate': '0.1.6',
+      'eikogram-ps-crate': '0.1.7',
       'eikogram-pdf-gem': '0.8.19',
+      'eikogram-pdf-crate': '0.1.5',
       'eikogram-cgm-gem': '0.1.4',
       'eikogram-emf-gem': '0.2.7',
-      'eikogram-emf-crate': '0.1.1',
+      'eikogram-emf-crate': '0.1.2',
       'eikogram-ps-py': '0.1.2',
       'claricle-py': '0.1.0',
       'eikomatrix-py': '0.1.0',
-      eikopixel: '0.2.0',
+      eikopixel: '0.2.1',
       'eikopixel-png': '0.2.2',
+      'eikopixel-dib': '0.1.1',
+      'eikopixel-cms': '0.1.0',
+      'eikopixel-caps': '0.1.0',
+      'eikopixel-psd': '0.1.0',
+      'eikopixel-pnm': '0.1.0',
+      'eikopixel-tga': '0.1.0',
+      'eikopixel-qoi': '0.1.0',
+      'eikopixel-dds': '0.1.0',
     };
     expect(Object.keys(PACKAGES).sort()).toEqual(Object.keys(expected).sort());
     for (const [id, version] of Object.entries(expected)) {
@@ -621,13 +645,20 @@ describe('audiences, developers and roadmap data', () => {
       'AVIF',
       'HEIC',
       'JPEG XL',
-      'WMF',
-      '289 ordered pairs',
-      '256 wired',
+      'WMF writer',
+      '22 formats',
+      '484 ordered pairs',
+      '462 wired',
+      '299 faithful',
+      '136 lossy',
+      '27 refused',
+      'ConvertOptions',
       '2FA',
-      'Blend modes',
+      'blend modes',
       'ICC',
-      'PDF generation',
+      'PDF/X-4',
+      'PDF/X-1a',
+      'PDF/A-2b',
       'SVG 2',
       'Visio',
       'eikobar',
@@ -814,20 +845,20 @@ describe('built information architecture', () => {
       expect(text, `format ${slug}`).toContain(FORMATS[slug].name);
       expect(html, `format card ${slug}`).toContain(`href="${formatHref(slug)}"`);
     }
-    expect(text).toContain('Seventeen hub formats');
-    expect(text).toContain('every raster format traces to the five vector formats through the eikogram tracing lane');
-    expect(text).toContain('289 ordered pairs');
-    expect(text).toContain('256 wired conversions');
-    expect(text).toContain('148 faithful, 86 lossy and 22 refused');
-    expect(text).toContain('33 unsupported pairs');
-    expect(text).toContain('claricle 0.4.12');
-    expect(text).toContain('0.4.7');
+    expect(text).toContain('Twenty-two hub formats');
+    expect(text).toContain('every raster format traces to the six vector formats through the eikogram tracing lane');
+    expect(text).toContain('484 ordered pairs');
+    expect(text).toContain('462 wired conversions');
+    expect(text).toContain('299 faithful, 136 lossy and 27 refused');
+    expect(text).toContain('22 same-format pairs only');
+    expect(text).toContain('claricle 0.4.13');
+    expect(text).toContain('17-format, 289-pair ledger');
     expect(text).toContain('0.3.15');
     expect(text).toContain('0.14.12');
     expect(text).toContain('0.1.1');
-    expect(text).toContain('full 17-format wire table');
+    expect(text).toContain('17-format wire table');
     expect(text).toContain('LossReport');
-    expect(text).toContain('WMF is source-only: it plays into the Drawing Model');
+    expect(text).toContain('WMF converts both ways');
     expect(text).not.toContain('detect-only');
   });
 
@@ -836,11 +867,12 @@ describe('built information architecture', () => {
     const text = stripTags(html);
     expect(text).toContain('Conversion matrix coverage');
     expect(text).toContain('tests/fixtures/conversion-matrix.tsv');
-    expect(text).toContain('17');
-    expect(text).toContain('289');
-    expect(text).toContain('256');
-    expect(text).toContain('148 / 86 / 22');
-    expect(text).toContain('33 (17 same-format, 16 target-WMF)');
+    expect(text).toContain('22');
+    expect(text).toContain('484');
+    expect(text).toContain('462');
+    expect(text).toContain('299 / 136 / 27');
+    expect(text).toContain('22 (22 same-format)');
+    expect(text).toContain('17-format, 289-pair ledger');
   });
 
   it('renders the conformance status matrix on the measurements page with every format, profile and the JSON endpoint', () => {
@@ -859,8 +891,8 @@ describe('built information architecture', () => {
         .replace(/&amp;/g, '&');
     const text = decodeEntities(stripTags(section!));
     const stats = conformanceMatrixStats();
-    expect(stats.rows).toBe(68);
-    expect(stats.formats).toBe(17);
+    expect(stats.rows).toBe(73);
+    expect(stats.formats).toBe(22);
     for (const term of [
       'Formats with a lens',
       'Formats without a lens',
@@ -870,26 +902,26 @@ describe('built information architecture', () => {
       'Ruby 44',
       'Rust 5',
       'Both 8',
-      'None 11',
+      'None 16',
       '53 shipped',
       '4 partial',
-      '11 no lens',
-      '68',
+      '16 no lens',
+      '73',
       '57',
     ]) {
       expect(text, `matrix summary ${term}`).toContain(term);
     }
     expect(text).toContain('eikogram-conformance-matrix/1');
     expect(section).toContain(CONFORMANCE_MATRIX.note);
-    expect((section!.match(/class="format-block"/g) ?? []).length).toBe(17);
-    expect((section!.match(/class="ia-table conformance-matrix-table"/g) ?? []).length).toBe(17);
+    expect((section!.match(/class="format-block"/g) ?? []).length).toBe(22);
+    expect((section!.match(/class="ia-table conformance-matrix-table"/g) ?? []).length).toBe(22);
     expect((section!.match(/class="badge engine-ruby"/g) ?? []).length).toBe(44);
     expect((section!.match(/class="badge engine-rust"/g) ?? []).length).toBe(5);
     expect((section!.match(/class="badge engine-both"/g) ?? []).length).toBe(8 + 6);
-    expect((section!.match(/class="badge engine-none"/g) ?? []).length).toBe(11 + 11);
+    expect((section!.match(/class="badge engine-none"/g) ?? []).length).toBe(16 + 16);
     expect((section!.match(/class="status shipped"/g) ?? []).length).toBe(53 + 6);
     expect((section!.match(/class="status partial"/g) ?? []).length).toBe(4);
-    expect((section!.match(/class="status no-lens"/g) ?? []).length).toBe(11 + 11);
+    expect((section!.match(/class="status no-lens"/g) ?? []).length).toBe(16 + 16);
     expect((section!.match(/class="badge parity-verapdf"/g) ?? []).length).toBe(12);
     for (const entry of conformanceMatrixFormats()) {
       expect(text, `matrix format ${entry.format}`).toContain(entry.name);
@@ -942,8 +974,8 @@ describe('built information architecture', () => {
     const published = JSON.parse(readFileSync(join(outDir, 'conformance-matrix.json'), 'utf8'));
     expect(published).toEqual(CONFORMANCE_MATRIX);
     expect(published.schema).toBe('eikogram-conformance-matrix/1');
-    expect(published.formats).toHaveLength(17);
-    expect(published.rows).toHaveLength(68);
+    expect(published.formats).toHaveLength(22);
+    expect(published.rows).toHaveLength(73);
   });
 
   it('renders every format page with capabilities, profiles, targets and status', () => {
@@ -973,9 +1005,9 @@ describe('built information architecture', () => {
         expect(text, `${slug} package ${packageId}`).toContain(packageRef(packageId).name);
       }
       if (slug === 'wmf') {
-        expect(text).toContain('source-only');
-        expect(text).toContain('no inbound conversion targets WMF');
-        expect(text).toContain('WMF converts to 16 targets');
+        expect(text).toContain('bidirectional');
+        expect(text).toContain('WMF converts to 21 targets');
+        expect(text).toContain('WMF writer');
         expect(text).not.toContain('detect-only');
         expect(text).toContain('wmf-playback');
       }
@@ -1092,9 +1124,12 @@ describe('built information architecture', () => {
     expect(rust).toContain('Format::Png');
     expect(rust).toContain('Heic');
     expect(rust).toContain('Wmf');
+    expect(rust).toContain('0.4.13');
+    expect(rust).toContain('0.1.8');
+    expect(rust).toContain('0.2.4');
     expect(rust).toContain('0.4.12');
-    expect(rust).toContain('0.1.7');
-    expect(rust).toContain('0.2.3');
+    expect(rust).toContain('ConvertOptions');
+    expect(rust).toContain('C2PA');
     expect(rust).toContain('claricle-wasm');
     expect(rust).toContain('claricle 0.1.0');
     expect(rust).toContain('eikomatrix');
@@ -1155,16 +1190,16 @@ describe('built information architecture', () => {
     expect(html).toContain('id="provenance"');
     expect(html).toContain('id="verifiable-receipts"');
     expect(text).toContain('Conformance status matrix');
-    expect(text).toContain('68 rows across');
-    expect(text).toContain('17 formats');
-    expect(text).toContain('11 formats with no conform lens');
+    expect(text).toContain('73 rows across');
+    expect(text).toContain('22 formats');
+    expect(text).toContain('16 formats with no conform lens');
     expect(text).toContain('Error::NoConformLens');
     expect(text).toContain('conformance-matrix.json');
     expect(text).toContain('fuzz');
     expect(text).toContain('emf-rs');
     expect(text).toContain('eikogram-ps');
     expect(text).toContain('eikopixel-png');
-    for (const term of ['180/180', 'veraPDF 1.30.2', 'Ed25519', 'claricle.receipt', 'verify-receipt', 'claricle 0.4.12', '0.4.7', 'claricle-ffi 0.1.1', 'eikogram tracing lane', 'Comparative benchmarks']) {
+    for (const term of ['180/180', 'veraPDF 1.30.2', 'Ed25519', 'claricle.receipt', 'verify-receipt', 'claricle-rs main after the 0.4.13 release', '17-format, 289-pair ledger', 'claricle-ffi 0.1.1', 'eikogram tracing lane', 'Comparative benchmarks', 'C2PA']) {
       expect(text, `trust evidence ${term}`).toContain(term);
     }
     expect(html).toContain('href="/benchmarks/"');
@@ -1251,7 +1286,7 @@ describe('built information architecture', () => {
     expect(html).toContain('href="https://www.ribose.com/.well-known/security.txt"');
     expect(html).toContain('href="https://www.ribose.com/security"');
     expect(html).toContain('href="mailto:security.reports@ribose.com"');
-    expect(html).toContain('href="https://crates.io/api/v1/crates/claricle/0.4.12/dependencies"');
+    expect(html).toContain('href="https://crates.io/api/v1/crates/claricle/0.4.13/dependencies"');
   });
 
   it('renders the community page with trackers, architecture rulings, contribution rules, release train, roadmap process and the adoption snapshot', () => {
@@ -1410,9 +1445,9 @@ describe('built information architecture', () => {
     expect(text).toContain('180/180');
     expect(text).toContain('32 measured profile entries');
     expect(text).toContain('Raster → vector tracing is polygonal and lossy');
-    expect(text).toContain('289 ordered pairs');
-    expect(text).toContain('256 of them wired');
-    expect(text).toContain('148 faithful, 86 lossy and 22 refused');
+    expect(text).toContain('484 ordered pairs');
+    expect(text).toContain('462 of them wired');
+    expect(text).toContain('299 faithful, 136 lossy and 27 refused');
     // Recorded conformance evidence table and pointers.
     expect(html).toContain('id="conformance-evidence"');
     expect(text).toContain('Recorded veraPDF parity evidence');
@@ -1429,8 +1464,8 @@ describe('built information architecture', () => {
     expect(html).toContain('href="/measurements/#conformance-matrix"');
     expect(html).toContain('href="/conformance-matrix.json"');
     expect(text).toContain('conformance status matrix');
-    expect(text).toContain('68 format-and-profile rows across 17 formats');
-    expect(text).toContain('11 formats with no conform lens');
+    expect(text).toContain('73 format-and-profile rows across 22 formats');
+    expect(text).toContain('16 formats with no conform lens');
     for (const flavour of parityFlavours()) {
       expect(text, `compare conformance flavour ${flavour}`).toContain(flavour);
     }
@@ -1665,9 +1700,16 @@ describe('built information architecture', () => {
     const text = stripTags(html);
     for (const term of [
       'ImageMagick',
-      '289 ordered pairs',
-      '256 wired',
-      '148',
+      '484 ordered pairs',
+      '462 wired',
+      '299',
+      '22-format',
+      'WMF converts both ways',
+      'PSD',
+      'PNM',
+      'TGA',
+      'QOI',
+      'DDS',
       'LossReport',
       'alpha_dropped',
       'chroma_subsampling',

@@ -365,7 +365,7 @@ describe('conformance status matrix', () => {
     expect(CONFORMANCE_MATRIX).toEqual(rawMatrix);
     expect(CONFORMANCE_MATRIX.note.length).toBeGreaterThan(0);
     expect(CONFORMANCE_MATRIX.hub.repository).toBe('https://github.com/claricle/claricle-rs');
-    expect(CONFORMANCE_MATRIX.hub.version).toBe('0.4.12');
+    expect(CONFORMANCE_MATRIX.hub.version).toBe('0.4.13');
     expect(Object.keys(CONFORMANCE_MATRIX.definitions).sort()).toEqual([
       'engine',
       'parity',
@@ -378,9 +378,9 @@ describe('conformance status matrix', () => {
     }
   });
 
-  it('lists all 17 hub formats in hub order with honest lens/no-lens status', () => {
+  it('lists all 22 hub formats in hub order with honest lens/no-lens status', () => {
     expect(formats.map((entry) => entry.format)).toEqual(HUB_FORMATS);
-    expect(formats).toHaveLength(17);
+    expect(formats).toHaveLength(22);
     expect(ALL_FORMATS).toEqual(HUB_FORMATS);
     expect(conformanceFormatEntry('pdf')?.name).toBe('PDF');
     expect(conformanceFormatEntry('unknown' as FormatSlug)).toBeUndefined();
@@ -403,6 +403,11 @@ describe('conformance status matrix', () => {
       'avif',
       'jxl',
       'heic',
+      'psd',
+      'pnm',
+      'tga',
+      'qoi',
+      'dds',
       'qr',
     ]);
     for (const entry of formats) {
@@ -433,8 +438,8 @@ describe('conformance status matrix', () => {
     }
   });
 
-  it('publishes 68 rows across the 17 formats and derives its counts', () => {
-    expect(rows).toHaveLength(68);
+  it('publishes 73 rows across the 22 formats and derives its counts', () => {
+    expect(rows).toHaveLength(73);
     const perFormat = Object.fromEntries(
       formats.map((entry) => [entry.format, conformanceRowsForFormat(entry.format).length])
     );
@@ -455,22 +460,27 @@ describe('conformance status matrix', () => {
       avif: 1,
       jxl: 1,
       heic: 1,
+      psd: 1,
+      pnm: 1,
+      tga: 1,
+      qoi: 1,
+      dds: 1,
       qr: 1,
     });
     expect(conformanceMatrixStats()).toEqual({
-      formats: 17,
+      formats: 22,
       lensFormats: 6,
-      noLensFormats: 11,
-      rows: 68,
+      noLensFormats: 16,
+      rows: 73,
       profiles: 57,
       ruby: 44,
       rust: 5,
       both: 8,
-      none: 11,
+      none: 16,
       shipped: 53,
       partial: 4,
       planned: 0,
-      noLens: 11,
+      noLens: 16,
       verapdfParity: 12,
     });
   });
@@ -525,8 +535,8 @@ describe('conformance status matrix', () => {
         expect(row.rules, key).toBeGreaterThan(0);
       }
     }
-    expect(engineCounts).toEqual({ ruby: 44, rust: 5, both: 8, none: 11 });
-    expect(statusCounts).toEqual({ shipped: 53, partial: 4, 'no-lens': 11 });
+    expect(engineCounts).toEqual({ ruby: 44, rust: 5, both: 8, none: 16 });
+    expect(statusCounts).toEqual({ shipped: 53, partial: 4, 'no-lens': 16 });
   });
 
   it('matches every one of the 52 published measurement profiles exactly', () => {
@@ -768,7 +778,7 @@ describe('conformance status matrix', () => {
   });
 
   it('lists every no-lens format explicitly with Error::NoConformLens and the WMF caveat', () => {
-    for (const slug of ['wmf', 'dib', 'jpeg', 'webp', 'tiff', 'gif', 'bmp', 'avif', 'jxl', 'heic', 'qr'] as FormatSlug[]) {
+    for (const slug of ['wmf', 'dib', 'jpeg', 'webp', 'tiff', 'gif', 'bmp', 'avif', 'jxl', 'heic', 'psd', 'pnm', 'tga', 'qoi', 'dds', 'qr'] as FormatSlug[]) {
       const formatRows = conformanceRowsForFormat(slug);
       expect(formatRows, slug).toHaveLength(1);
       const row = formatRows[0];
@@ -787,6 +797,6 @@ describe('conformance status matrix', () => {
     expect(wmf.evidence.some((link) => link.url.endsWith('wmf.yml'))).toBe(true);
     const qr = conformanceRowsForFormat('qr')[0];
     expect(qr.scope).toContain('Eikomatrix Matrix');
-    expect(conformanceFormatEntry('wmf')?.summary).toContain('inspect and convert only');
+    expect(conformanceFormatEntry('wmf')?.summary).toContain('inspect and convert both ways');
   });
 });

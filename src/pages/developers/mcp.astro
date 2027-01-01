@@ -95,9 +95,12 @@ const ERROR_EXAMPLE = `{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"
           <code>png</code>, <code>dib</code>, <code>jpeg</code>,
           <code>webp</code>, <code>tiff</code>, <code>gif</code>,
           <code>bmp</code>, <code>avif</code>, <code>jxl</code>,
-          <code>heic</code> and <code>qr</code>, matched case-insensitively.
-          WMF is a source-only format: it converts to the other formats and no
-          pair targets it. <code>bytes_base64</code> is standard base64
+          <code>heic</code>, <code>psd</code>, <code>pnm</code>,
+          <code>tga</code>, <code>qoi</code>, <code>dds</code> and
+          <code>qr</code>, matched case-insensitively.
+          WMF converts both ways through playback and the eikogram-emf 0.1.2
+          WMF writer; only same-format pairs are unsupported.
+          <code>bytes_base64</code> is standard base64
           (RFC 4648, with or without padding), and converted bytes and loss
           entries have the same shape as the <code>claricle-wasm</code> binding’s convert
           result.
@@ -126,7 +129,7 @@ const ERROR_EXAMPLE = `{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"
             </tr>
             <tr>
               <th scope="row"><code>claricle_convert</code></th>
-              <td><code>&#123; bytes_base64, from, to &#125;</code></td>
+              <td><code>&#123; bytes_base64, from, to, page?, options? &#125;</code></td>
               <td><code>&#123; bytes_base64, loss: &#123; faithful, entries: [&#123; code, detail &#125;] &#125; &#125;</code></td>
             </tr>
             <tr>
@@ -146,7 +149,7 @@ const ERROR_EXAMPLE = `{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"
         <li><code>claricle_convert</code> returns a faithful-or-loud LossReport beside the converted bytes; a projection failure is an error result carrying the loss report rather than a damaged file.</li>
         <li><code>claricle_conform</code> runs the format’s Rust conformance lens: <code>pdf</code> accepts <code>pdfa4</code>, <code>pdfua2</code> and <code>wtpdf</code> (default <code>structural</code>); <code>cgm</code> accepts <code>webcgm21</code> (default); <code>ps</code> accepts <code>postscript-level-1</code>, <code>postscript-level-2</code> and <code>postscript-level-3</code> (the source’s <code>%%LanguageLevel</code> decides the default). A format without a lens answers a <code>no_conform_lens</code> error — never a fake pass.</li>
         <li><code>claricle_repair</code> deterministically repairs SVG bytes and returns the repaired bytes, the fixes applied in application order and whether the bytes changed. The fix codes match the Ruby implementation: <code>svg.illegal_character_removed</code>, <code>svg.xml_declaration_position</code>, <code>svg.namespace_declaration_added</code> and <code>viewbox_generation</code>; a no-op returns the input bytes verbatim, a non-SVG format answers <code>no_repair</code> and malformed SVG answers <code>decode</code>.</li>
-        <li>The conversion matrix is the claricle 0.4.12 hub matrix, unchanged from the 0.4.7 ledger: 17 formats, 289 ordered pairs, 256 wired conversions (148 faithful, 86 lossy, 22 refused on the canonical fixtures) and 33 unsupported pairs (17 same-format, 16 targeting source-only WMF), including every raster format tracing to the five vector targets.</li>
+        <li>The conversion matrix is the claricle-rs main hub matrix after 0.4.13 (Cargo.toml 0.4.13; the published claricle 0.4.13 crate carries the 17-format ledger): 22 formats, 484 ordered pairs, 462 wired conversions (299 faithful, 136 lossy, 27 refused on the canonical fixtures) and 22 unsupported pairs (same-format only), including every raster format tracing to the six vector targets. <code>claricle_convert</code> accepts zero-based <code>page</code> selection for multi-page PDF sources and an optional <code>options</code> ConvertOptions object (resize, color, tracing, background); invalid options answer <code>invalid_option</code>.</li>
       </ul>
     </section>
 
@@ -220,7 +223,7 @@ const ERROR_EXAMPLE = `{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"
         <li>The server exposes five tools — <code>claricle_formats</code>, <code>claricle_supports</code>, <code>claricle_convert</code>, <code>claricle_conform</code> and <code>claricle_repair</code>. Receipts, <code>verify-receipt</code> and inspection are not MCP tools yet; use the <a class="ia-link" href="/developers/cli/">claricle CLI</a> (0.3.15) for <code>claricle inspect</code>, <code>claricle convert --receipt</code> and <code>claricle verify-receipt</code>, and the <a class="ia-link" href="/developers/quickstarts/">quickstarts and MCP clients page</a> for the client snippets and registry quickstarts.</li>
         <li>It is a local stdio binary built from the <code>claricle-rs</code> workspace, not a hosted service and not a published crates.io crate; it needs no network access.</li>
         <li>Its conformance lens is the Rust hub lens: PDF profiles <code>pdfa4</code>, <code>pdfua2</code>, <code>wtpdf</code>; CGM <code>webcgm21</code>; and PostScript <code>postscript-level-1</code>/<code>2</code>/<code>3</code>; other formats answer <code>no_conform_lens</code>.</li>
-        <li>Conversion is the 17-format, 289-pair hub matrix of claricle 0.4.12 (256 wired, 33 unsupported); raster → vector tracing is polygonal and lossy, and every conversion returns its LossReport so the loss is visible to the agent.</li>
+        <li>Conversion is the 22-format, 484-pair hub matrix of claricle-rs main after 0.4.13 (462 wired, 22 same-format unsupported; the published claricle 0.4.13 crate carries the 17-format ledger); raster → vector tracing is polygonal and lossy, and every conversion returns its LossReport so the loss is visible to the agent. The C2PA embed/validate API is library-only and not an MCP tool yet.</li>
         <li>The <code>claricle-wasm</code> crate in the same workspace is a wasm-bindgen binding with a similar API, including <code>repair</code> and <code>convertPage</code>; its npm package is <code>claricle</code> 0.1.0 (renamed from <code>claricle-wasm</code>), built and packed with npm publication pending the owner’s 2FA. Python bindings for the hub and the three super-models are implemented: <code>claricle</code> 0.1.0 and <code>eikomatrix</code> 0.1.0 are published on PyPI, while <code>eikogram</code> 0.1.0 and <code>eikopixel</code> 0.1.0 wheels await a rate-limited upload; the <code>eikogram</code>, <code>eikopixel</code> and <code>eikomatrix</code> 0.1.0 TypeScript packages are built and packed, not yet published on npm.</li>
       </ul>
     </section>

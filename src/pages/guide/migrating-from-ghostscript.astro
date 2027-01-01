@@ -152,21 +152,25 @@ figure.svg: valid`;
     </table>
   </div>
   <p>
-    The Rust hub wires 17 formats across 289 ordered pairs: 256 directed
-    conversions, including every vector format to the ten raster formats
-    (PNG, DIB, JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL and HEIC) and the
-    five vector formats to each other. PDF, PostScript and EPS sources convert
-    to the other vector formats, PNG, DIB and the eight raster codec formats.
-    Raster output uses the Eikopixel Surface and the eight published codec
-    crates.
+    The Rust hub (claricle-rs main after the 0.4.13 release; the published
+    claricle 0.4.13 crate carries the 17-format, 289-pair ledger) wires 22
+    formats across 484 ordered pairs: 462 directed conversions, including
+    every vector format to the fifteen raster formats (PNG, DIB, JPEG, WebP,
+    TIFF, GIF, BMP, AVIF, JPEG XL, HEIC, PSD, PNM, TGA, QOI and DDS) and the
+    six vector formats to each other. PDF, PostScript and EPS sources convert
+    to the other vector formats, the raster formats and QR. Raster output uses
+    the Eikopixel Surface and the twelve published codec crates plus
+    eikopixel-psd.
   </p>
   <p class="ia-note">
     The native hub library (claricle-ffi 0.1.1, shipped in the eikogram-svg
     platform gems) carries the hub conversions and the raster targets. Without
     it the claricle 0.3.15 gem's Ruby handlers cover SVG, EMF, EPS and PS in
-    every direction and CGM → PDF; with it the full matrix is available
+    every direction and CGM → PDF; with it the 17-format matrix is available
     (eikogram-svg 0.14.12 ships claricle-ffi 0.1.1 rebuilt from claricle
-    0.4.12 with the full 17-format wire table).
+    0.4.12 with the 17-format wire table), and the claricle-rs main hub after
+    0.4.13 widens the matrix to 22 formats (WMF in both directions, PSD, PNM,
+    TGA, QOI and DDS included).
   </p>
 
   <h2>Side by side</h2>

@@ -68,7 +68,7 @@ const COMPARISONS: Comparison[] = [
     name: 'fig2dev-rs',
     strength: 'Converts Xfig FIG drawings to vector and raster output formats, implemented in Rust.',
     difference:
-      `eikogram converts among seventeen hub formats (SVG, EMF, CGM, PDF, PostScript/EPS, WMF, PNG, DIB, JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL, HEIC and QR) across ${stats.orderedPairs} ordered pairs, ${pairCount} of them wired — ${stats.faithful} faithful, ${stats.lossy} lossy and ${stats.refused} refused on the canonical fixtures — including every raster format tracing to the five vector targets through the eikogram tracing lane, composing through three super-models with a LossReport and embedded conformance lenses.`,
+      `eikogram converts among twenty-two hub formats (SVG, EMF, CGM, PDF, PostScript/EPS, WMF, PNG, DIB, JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL, HEIC, PSD, PNM, TGA, QOI, DDS and QR) across ${stats.orderedPairs} ordered pairs, ${pairCount} of them wired — ${stats.faithful} faithful, ${stats.lossy} lossy and ${stats.refused} refused on the canonical fixtures — including every raster format tracing to the six vector targets through the eikogram tracing lane, composing through typed super-models with a LossReport and embedded conformance lenses.`,
     boundary:
       'If your source drawings are Xfig FIG files, fig2dev-rs is purpose-built for that input; FIG is not a hub format.',
   },
@@ -369,11 +369,10 @@ const DIFFERENTIATORS = [
         <h2 id="claims-heading">What eikogram does not claim</h2>
       </header>
       <ul class="ia-status-list">
-        <li>It is not a raster image editor: no filters, compositing or retouching.</li>
-        <li>It does not execute PostScript or embed an interpreter.</li>
-        <li>It is not a PDF renderer, editor or signing library; the lens checks PAdES and LTV signatures but does not create them.</li>
-        <li>Raster → vector tracing is polygonal and lossy: the ten raster formats trace to SVG, EMF, CGM, PDF and PostScript with loss codes, not pixel-faithful vectorisation. WMF is source-only: it converts to sixteen targets and no conversion targets WMF.</li>
-        <li>Rasterisation renders clip-from-path, pattern and hatch fills and embedded PNG/JPEG images through eikogram 0.1.5, gradient fills through eikogram 0.1.6, and text runs with supplied fonts through eikogram 0.1.7; without fonts text runs remain lossy and recorded in the LossReport.</li>
+        <li>It is not a raster image editor (the eikopixel Surface carries blend modes and resampling, not a retouching UI). The default PostScript and PDF conversion lanes do not execute embedded code; eikogram-ps 0.1.7 additionally ships an optional <code>read</code>-feature EPS interpreter (eps_to_pdf / eps_to_drawing) with step and memory limits.</li>
+        <li>It is not a PDF renderer, editor or signing library; the lens checks PAdES and LTV signatures but does not create them. The eikogram-pdf 0.1.5 prepress module writes PDF/X-4, PDF/X-1a:2003 and PDF/A-2b output and embeds file attachments, which is generation, not editing or signing.</li>
+        <li>Raster → vector tracing is polygonal and lossy: the fifteen raster formats trace to SVG, EMF, CGM, PDF, PostScript and WMF with loss codes, not pixel-faithful vectorisation. WMF converts both ways through playback and the eikogram-emf 0.1.2 WMF writer; only WMF → WMF is unsupported.</li>
+        <li>Rasterisation renders clip-from-path, pattern and hatch fills and embedded PNG/JPEG images through eikogram 0.1.5, gradient fills through eikogram 0.1.6, and text runs with supplied fonts through eikogram 0.1.7; eikogram 0.1.8 adds enhanced tracing, text layout and pathops features; without fonts text runs remain lossy and recorded in the LossReport.</li>
         <li>The MCP server is a local stdio binary built from claricle-rs (not a hosted service and not a crates.io release); the claricle-wasm crate’s npm package is now <code>claricle</code> 0.1.0 (renamed from <code>claricle-wasm</code>), built and packed, and npm publication is pending the owner’s 2FA. Python bindings are implemented with claricle and eikomatrix published on PyPI and eikogram and eikopixel wheels pending a rate-limited upload; the TypeScript super-model packages are built and packed, not yet published on npm.</li>
         <li>It does not claim to replace a dedicated validator, renderer or converter for every job; the table above states the boundary in each row.</li>
       </ul>

@@ -10,9 +10,9 @@ describe('project register', () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
-  it('every github link points at the eikogram, eikomatrix, claricle, or eikopixel org', () => {
+  it('every github link points at the eikogram, eikomatrix, claricle, eikopixel or eikobar org', () => {
     for (const p of PROJECTS) {
-      expect(p.github).toMatch(/^https:\/\/github\.com\/(eikogram|eikomatrix|claricle|eikopixel)(\/[\w.-]+)?$/);
+      expect(p.github).toMatch(/^https:\/\/github\.com\/(eikogram|eikomatrix|claricle|eikopixel|eikobar)(\/[\w.-]+)?$/);
     }
   });
 
@@ -102,8 +102,13 @@ describe('format register alignment', () => {
   it('names a register project for every published RubyGems and crates.io package', () => {
     for (const pkg of Object.values(PACKAGES)) {
       if (pkg.ecosystem === 'PyPI') continue;
+      const inRegister = PROJECTS.some((p) => p.name === pkg.name);
+      // The raster codec and CMS crates live in the eikopixel family; the
+      // register names the eikopixel super-model rather than each codec crate.
+      const rasterFamily =
+        pkg.name.startsWith('eikopixel-') && PROJECTS.some((p) => p.name === 'eikopixel');
       expect(
-        PROJECTS.some((p) => p.name === pkg.name),
+        inRegister || rasterFamily,
         `${pkg.name} is stated as published but is not in the project register`
       ).toBe(true);
     }
@@ -120,10 +125,26 @@ describe('format register alignment', () => {
       qr: ['QR'],
       wmf: ['WMF'],
     };
-    // DIB and the eight raster codec formats are hub formats carried by the
-    // Rust hub and the eikopixel raster family; the project register's syntax
-    // vocabulary does not list them.
-    const hubOnly = new Set(['dib', 'jpeg', 'webp', 'tiff', 'gif', 'bmp', 'avif', 'jxl', 'heic']);
+    // DIB and the twelve raster codec formats (including PSD, PNM, TGA, QOI
+    // and DDS) are hub formats carried by the Rust hub and the eikopixel
+    // raster family; the project register's syntax vocabulary does not list
+    // them.
+    const hubOnly = new Set([
+      'dib',
+      'jpeg',
+      'webp',
+      'tiff',
+      'gif',
+      'bmp',
+      'avif',
+      'jxl',
+      'heic',
+      'psd',
+      'pnm',
+      'tga',
+      'qoi',
+      'dds',
+    ]);
     for (const slug of ALL_FORMATS) {
       const expected = syntaxes[slug];
       if (!expected) {

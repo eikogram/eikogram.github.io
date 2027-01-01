@@ -9,11 +9,12 @@
 // the ledger rows into the static JSON the data modules read.
 //
 // Usage:
-//   node scripts/generate-conversion-matrix.mjs [LEDGER.tsv] [--commit SHA]
+//   node scripts/generate-conversion-matrix.mjs [LEDGER.tsv] [--commit SHA] [--hub-version VERSION]
 //
 // With no argument, the ledger is read from the sibling claricle-rs checkout
 // ($CLARICLE_RS or ../claricle-rs relative to the repository root). The commit
-// defaults to the ledger repository's HEAD.
+// defaults to the ledger repository's HEAD. The hub version defaults to the
+// version declared in the ledger repository's Cargo.toml.
 
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -24,9 +25,13 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 let ledgerPath = null;
 let commit = null;
+let hubVersion = null;
 for (let i = 0; i < args.length; i += 1) {
   if (args[i] === '--commit') {
     commit = args[i + 1];
+    i += 1;
+  } else if (args[i] === '--hub-version') {
+    hubVersion = args[i + 1];
     i += 1;
   } else if (!args[i].startsWith('-')) {
     ledgerPath = resolve(args[i]);
@@ -47,6 +52,16 @@ if (!commit) {
     }).trim();
   } catch {
     commit = null;
+  }
+}
+
+if (!hubVersion) {
+  try {
+    const cargo = readFileSync(join(ledgerRepo, 'Cargo.toml'), 'utf8');
+    const match = cargo.match(/^version\s*=\s*"([^"]+)"/m);
+    hubVersion = match ? match[1] : 'unknown';
+  } catch {
+    hubVersion = 'unknown';
   }
 }
 
@@ -130,7 +145,9 @@ const data = {
   schema: 1,
   source: 'https://github.com/claricle/claricle-rs/blob/main/tests/fixtures/conversion-matrix.tsv',
   commit,
-  hub_version: '0.4.7',
+  hub_version: hubVersion,
+  hub_status:
+    'claricle-rs main after the 0.4.13 release (unreleased in the crate); the published claricle 0.4.13 crate carries the 17-format, 289-pair ledger.',
   formats,
   rows,
 };

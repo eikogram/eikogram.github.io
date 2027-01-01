@@ -12,7 +12,7 @@ The program assigns every project exactly one role. The super-models hold the fo
 
 | Role | Provides | Projects |
 |------|----------|----------|
-| Super-model | Format-free projection models | eikogram, eikopixel |
+| Super-model | Format-free projection models | eikogram, eikopixel, eikomatrix, eikobar |
 | Hub | One API and CLI over the package map | claricle (including the transformers `Claricle::Emfsvg` and `Claricle::Postsvg`) |
 | Format model | Typed, walkable, serializable representations of formats | eikogram-emf, eikogram-ps, eikogram-cgm, eikogram-pdf, eikogram-svg, qr-rs |
 | Binding | Native-extension bindings over an engine | eikomatrix-qr, qr-python, qr-ts |
@@ -34,8 +34,8 @@ The [conversion receipts page](/guide/conversion-receipts/) explains the determi
 The migration guides move existing conversion and validation jobs to claricle while stating the boundaries:
 
 - [Migrating from Ghostscript to claricle](/guide/migrating-from-ghostscript/): EPS, PostScript and PDF conversions to SVG and raster formats, conformance lenses, LossReports and receipts, and where Ghostscript remains the right tool.
-- [Migrating from ImageMagick to claricle](/guide/migrating-from-imagemagick/): the 17-format, 289-pair model-native matrix, deterministic LossReports, conformance checks and receipts, while ImageMagick keeps pixel editing.
-- [Migrating from vectory to claricle](/guide/migrating-from-vectory/): the retired `vectory` gem mapped class by class to `eikogram-svg` 0.14.12 and the claricle gem 0.3.15 / crate 0.4.12, with the Publish, Asciidoctor, PNG option and CLI tables.
+- [Migrating from ImageMagick to claricle](/guide/migrating-from-imagemagick/): the 22-format, 484-pair model-native matrix, deterministic LossReports, conformance checks and receipts, while ImageMagick keeps pixel editing.
+- [Migrating from vectory to claricle](/guide/migrating-from-vectory/): the retired `vectory` gem mapped class by class to `eikogram-svg` 0.14.12 and the claricle gem 0.3.15 / crate 0.4.13, with the Publish, Asciidoctor, PNG option and CLI tables.
 
 ## Whitepapers
 

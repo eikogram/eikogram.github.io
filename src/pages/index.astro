@@ -12,7 +12,7 @@ import { webPageLd } from '../data/seo';
 const featured = PROJECTS.filter((p) => p.featured);
 
 const HOME_DESCRIPTION =
-  'eikogram is the model-native conversion and conformance hub: three typed super-models, a LossReport on every conversion, embedded conformance lenses, and a permissive Rust and Ruby stack. No GPL, no Ghostscript.';
+  'eikogram is the model-native conversion and conformance hub: typed super-models (Eikogram Drawing, Eikopixel Surface, Eikomatrix Matrix and Eikobar Bar Symbol), a LossReport on every conversion, embedded conformance lenses, and a permissive Rust and Ruby stack. No GPL, no Ghostscript.';
 ---
 
 <BaseLayout
@@ -65,13 +65,15 @@ const HOME_DESCRIPTION =
       <p class="lede">
         Install the published package and convert a drawing in a few lines.
         The claricle-mcp stdio server exposes the same hub to agents; Python
-        bindings are implemented for the hub and the three super-models
+        bindings are implemented for the hub and the three hub super-models
         (claricle and eikomatrix 0.1.0 published on PyPI; eikogram and
         eikopixel wheels pending a rate-limited upload), and the TypeScript
         and WASM bindings (the claricle npm package, renamed from
         claricle-wasm, plus eikogram, eikopixel and eikomatrix 0.1.0) are
         built and packed with npm publication pending the owner’s 2FA. The
-        quickstarts page states each one’s status.
+        quickstarts page states each one’s status. The Eikobar Bar Symbol
+        Model is the linear bar-code sibling super-model (Code 128, EAN-13,
+        UPC-A, Code 39 and PDF417), with its site at eikobar.org.
       </p>
     </header>
     <DeveloperQuickstart ids={['rust', 'ruby', 'cli']} />
@@ -134,12 +136,7 @@ const HOME_DESCRIPTION =
       <p class="eyebrow">2027 roadmap</p>
       <h2 id="roadmap-heading">What is shipped, what is next</h2>
       <p>
-        Bidirectional conversions over 17 formats, raster codec parity (all
-        eight codecs including AVIF, JPEG XL and HEIC), WMF source conversion,
-        the MCP server, verifiable conversion receipts and benchmarks are
-        shipped; rendering fidelity (text runs, blends and ICC colour), PDF
-        engine depth and bindings/WASM carry their remaining work with the
-        status stated plainly.
+        Bidirectional conversions over 22 formats (484 ordered pairs, 462 wired, WMF in both directions through the eikogram-emf WMF writer), raster codec parity (all twelve codec crates, eikopixel 0.2.1 blend modes, resampling and eikopixel-cms ICC colour management), PDF prepress writers and attachments, the MCP server, verifiable conversion receipts, the C2PA manifest lane and benchmarks; rendering fidelity (text runs, tracing, layout and pathops), PDF engine depth and bindings/WASM carry their remaining work with the status stated plainly.
       </p>
       <div class="cta-actions">
         <a class="cta-primary" href="/roadmap/">Read the roadmap</a>

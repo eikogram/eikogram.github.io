@@ -1,9 +1,9 @@
 {
   "schema": "eikogram-conformance-matrix/1",
-  "note": "The conformance status matrix is assembled from the shipped lens repositories: the per-profile measurement sections of measurements.json (script/conformance_metrics.rb in eikogram-svg-ruby, eikogram-pdf-ruby, eikogram-cgm-ruby, eikogram-emf-ruby, eikogram-ps-ruby and eikopixel-png-ruby), the recorded veraPDF 1.30.2 parity evidence of eikogram-pdf 0.8.19 in conformance.json, and the Rust hub conform entry point of claricle 0.4.12 (src/lib.rs, src/emf_conform.rs, src/png_conform.rs and tests/conform.rs). It is a status record, not a live measurement: counts are the published lens counts, and the parity figure is the recorded veraPDF run in eikogram-pdf-ruby.",
+  "note": "The conformance status matrix is assembled from the shipped lens repositories: the per-profile measurement sections of measurements.json (script/conformance_metrics.rb in eikogram-svg-ruby, eikogram-pdf-ruby, eikogram-cgm-ruby, eikogram-emf-ruby, eikogram-ps-ruby and eikopixel-png-ruby), the recorded veraPDF 1.30.2 parity evidence of eikogram-pdf 0.8.19 in conformance.json, and the Rust hub conform entry point of claricle-rs main after the 0.4.13 release (Cargo.toml version 0.4.13) (src/lib.rs, src/emf_conform.rs, src/png_conform.rs and tests/conform.rs). It is a status record, not a live measurement: counts are the published lens counts, and the parity figure is the recorded veraPDF run in eikogram-pdf-ruby.",
   "hub": {
     "repository": "https://github.com/claricle/claricle-rs",
-    "version": "0.4.12",
+    "version": "0.4.13",
     "conform_entry": "claricle::conform (Rust) / Claricle conform (Ruby CLI)"
   },
   "definitions": {
@@ -98,9 +98,10 @@
       "lens": false,
       "engine": "none",
       "status": "no-lens",
-      "summary": "No hub conform lens: WMF is inspect and convert only (source-only, no writer); the Ruby eikogram-emf lens covers MS-WMF rules under its strict and tolerant profiles.",
+      "summary": "No hub conform lens: WMF is inspect and convert both ways (playback into the Drawing Model and a WMF writer); the Ruby eikogram-emf lens covers MS-WMF rules under its strict and tolerant profiles.",
       "notes": [
         "The hub conform answers Error::NoConformLens for WMF; the hub has no WMF conform lens.",
+        "The eikogram-emf 0.1.2 crate writes placeable WMF through eikogram_emf::eikogram::wmf::drawing_to_wmf with wmf-lower-* loss accounting, so WMF is a conversion target as well as a source.",
         "The Ruby eikogram-emf lens carries the MS-WMF requirement manifest (122 rows: 102 implemented, 2 blocked:model, 18 not_checkable) alongside the EMF and EMF+ rules."
       ]
     },
@@ -233,6 +234,71 @@
       "summary": "No conform lens: conversion only through the Eikopixel Surface codec lane; conform answers Error::NoConformLens.",
       "notes": [
         "No conform lens for HEIC; conversion only."
+      ]
+    },
+    {
+      "format": "psd",
+      "name": "PSD",
+      "long_name": "Adobe Photoshop Document (PSD/PSB)",
+      "kind": "raster",
+      "lens": false,
+      "engine": "none",
+      "status": "no-lens",
+      "summary": "No conform lens: conversion through the Eikopixel Surface and eikopixel-psd 0.1.0 (stored merged composite; layers_flattened); conform answers Error::NoConformLens.",
+      "notes": [
+        "No conform lens for PSD."
+      ]
+    },
+    {
+      "format": "pnm",
+      "name": "PNM",
+      "long_name": "Portable Any Map (Netpbm)",
+      "kind": "raster",
+      "lens": false,
+      "engine": "none",
+      "status": "no-lens",
+      "summary": "No conform lens: conversion through the Eikopixel Surface and eikopixel-pnm 0.1.0; conform answers Error::NoConformLens.",
+      "notes": [
+        "No conform lens for PNM."
+      ]
+    },
+    {
+      "format": "tga",
+      "name": "TGA",
+      "long_name": "Truevision TGA (Targa)",
+      "kind": "raster",
+      "lens": false,
+      "engine": "none",
+      "status": "no-lens",
+      "summary": "No conform lens: conversion through the Eikopixel Surface and eikopixel-tga 0.1.0; conform answers Error::NoConformLens.",
+      "notes": [
+        "No conform lens for TGA."
+      ]
+    },
+    {
+      "format": "qoi",
+      "name": "QOI",
+      "long_name": "Quite OK Image Format (QOI)",
+      "kind": "raster",
+      "lens": false,
+      "engine": "none",
+      "status": "no-lens",
+      "summary": "No conform lens: conversion through the Eikopixel Surface and eikopixel-qoi 0.1.0; conform answers Error::NoConformLens.",
+      "notes": [
+        "No conform lens for QOI."
+      ]
+    },
+    {
+      "format": "dds",
+      "name": "DDS",
+      "long_name": "DirectDraw Surface (DDS)",
+      "kind": "raster",
+      "lens": false,
+      "engine": "none",
+      "status": "no-lens",
+      "summary": "No conform lens: conversion through the Eikopixel Surface and eikopixel-dds 0.1.0; conform answers Error::NoConformLens.",
+      "notes": [
+        "No conform lens for DDS."
       ]
     },
     {
@@ -1966,7 +2032,7 @@
       "label": "No conform lens",
       "engine": "none",
       "status": "no-lens",
-      "scope": "No WMF conform lens: the hub conform answers Error::NoConformLens; WMF is inspect and convert only in the hub (source-only, no writer). The Ruby eikogram-emf lens carries the MS-WMF rule manifest (122 rows: 102 implemented, 2 blocked:model, 18 not_checkable) under its strict and tolerant profiles alongside EMF and EMF+.",
+      "scope": "No WMF conform lens: the hub conform answers Error::NoConformLens; WMF is inspect and convert only in the hub, with both playback (eikogram-emf 0.1.2) and the WMF writer (placeable WMF output; wmf-lower-* loss codes). The Ruby eikogram-emf lens carries the MS-WMF rule manifest (122 rows: 102 implemented, 2 blocked:model, 18 not_checkable) under its strict and tolerant profiles alongside EMF and EMF+.",
       "rules": null,
       "registered": null,
       "parity": "none",
@@ -1977,7 +2043,7 @@
           "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
         },
         {
-          "label": "Hub conform tests: NoConformLens asserted for the 11 no-lens formats (claricle-rs tests/conform.rs)",
+          "label": "Hub conform tests: NoConformLens asserted for the 16 no-lens formats (claricle-rs tests/conform.rs)",
           "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
         },
         {
@@ -1991,6 +2057,7 @@
       ],
       "notes": [
         "No hub conform lens: the claricle Ruby handler registers WMF for inspect and conversion only; conform answers Error::NoConformLens.",
+        "WMF converts both ways: playback into the Drawing Model and the WMF writer lower placeable WMF from a drawing (eikogram-emf 0.1.2).",
         "The Ruby eikogram-emf lens validates WMF records (MS-WMF manifest, 122 rows) under its strict and tolerant profiles; see the EMF rows."
       ],
       "parity_flavour": null
@@ -2270,7 +2337,7 @@
           "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
         },
         {
-          "label": "Hub conform tests: NoConformLens asserted for the 11 no-lens formats (claricle-rs tests/conform.rs)",
+          "label": "Hub conform tests: NoConformLens asserted for the 16 no-lens formats (claricle-rs tests/conform.rs)",
           "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
         }
       ],
@@ -2297,7 +2364,7 @@
           "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
         },
         {
-          "label": "Hub conform tests: NoConformLens asserted for the 11 no-lens formats (claricle-rs tests/conform.rs)",
+          "label": "Hub conform tests: NoConformLens asserted for the 16 no-lens formats (claricle-rs tests/conform.rs)",
           "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
         }
       ],
@@ -2324,7 +2391,7 @@
           "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
         },
         {
-          "label": "Hub conform tests: NoConformLens asserted for the 11 no-lens formats (claricle-rs tests/conform.rs)",
+          "label": "Hub conform tests: NoConformLens asserted for the 16 no-lens formats (claricle-rs tests/conform.rs)",
           "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
         }
       ],
@@ -2351,7 +2418,7 @@
           "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
         },
         {
-          "label": "Hub conform tests: NoConformLens asserted for the 11 no-lens formats (claricle-rs tests/conform.rs)",
+          "label": "Hub conform tests: NoConformLens asserted for the 16 no-lens formats (claricle-rs tests/conform.rs)",
           "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
         }
       ],
@@ -2378,7 +2445,7 @@
           "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
         },
         {
-          "label": "Hub conform tests: NoConformLens asserted for the 11 no-lens formats (claricle-rs tests/conform.rs)",
+          "label": "Hub conform tests: NoConformLens asserted for the 16 no-lens formats (claricle-rs tests/conform.rs)",
           "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
         }
       ],
@@ -2405,7 +2472,7 @@
           "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
         },
         {
-          "label": "Hub conform tests: NoConformLens asserted for the 11 no-lens formats (claricle-rs tests/conform.rs)",
+          "label": "Hub conform tests: NoConformLens asserted for the 16 no-lens formats (claricle-rs tests/conform.rs)",
           "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
         }
       ],
@@ -2432,7 +2499,7 @@
           "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
         },
         {
-          "label": "Hub conform tests: NoConformLens asserted for the 11 no-lens formats (claricle-rs tests/conform.rs)",
+          "label": "Hub conform tests: NoConformLens asserted for the 16 no-lens formats (claricle-rs tests/conform.rs)",
           "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
         }
       ],
@@ -2459,7 +2526,7 @@
           "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
         },
         {
-          "label": "Hub conform tests: NoConformLens asserted for the 11 no-lens formats (claricle-rs tests/conform.rs)",
+          "label": "Hub conform tests: NoConformLens asserted for the 16 no-lens formats (claricle-rs tests/conform.rs)",
           "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
         }
       ],
@@ -2486,12 +2553,147 @@
           "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
         },
         {
-          "label": "Hub conform tests: NoConformLens asserted for the 11 no-lens formats (claricle-rs tests/conform.rs)",
+          "label": "Hub conform tests: NoConformLens asserted for the 16 no-lens formats (claricle-rs tests/conform.rs)",
           "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
         }
       ],
       "notes": [
         "No conform lens for HEIC; the format is covered by conversion and receipts, not by a conformance lens, and conform answers Error::NoConformLens."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "psd",
+      "profile": null,
+      "aliases": [],
+      "label": "No conform lens",
+      "engine": "none",
+      "status": "no-lens",
+      "scope": "No conform lens: PSD is conversion only through the Eikopixel Surface; the hub conform answers Error::NoConformLens (never a fake pass).",
+      "rules": null,
+      "registered": null,
+      "parity": "none",
+      "parity_detail": "No conform lens, so no conformance verdict or parity evidence.",
+      "evidence": [
+        {
+          "label": "Hub conform entry: NoConformLens for the formats without a lens (claricle-rs src/lib.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
+        },
+        {
+          "label": "Hub conform tests: NoConformLens asserted for the 16 no-lens formats (claricle-rs tests/conform.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
+        }
+      ],
+      "notes": [
+        "No conform lens for PSD; conversions compose through the Eikopixel Surface and conform answers Error::NoConformLens."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "pnm",
+      "profile": null,
+      "aliases": [],
+      "label": "No conform lens",
+      "engine": "none",
+      "status": "no-lens",
+      "scope": "No conform lens: PNM is conversion only through the Eikopixel Surface; the hub conform answers Error::NoConformLens (never a fake pass).",
+      "rules": null,
+      "registered": null,
+      "parity": "none",
+      "parity_detail": "No conform lens, so no conformance verdict or parity evidence.",
+      "evidence": [
+        {
+          "label": "Hub conform entry: NoConformLens for the formats without a lens (claricle-rs src/lib.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
+        },
+        {
+          "label": "Hub conform tests: NoConformLens asserted for the 16 no-lens formats (claricle-rs tests/conform.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
+        }
+      ],
+      "notes": [
+        "No conform lens for PNM; conversions compose through the Eikopixel Surface and conform answers Error::NoConformLens."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "tga",
+      "profile": null,
+      "aliases": [],
+      "label": "No conform lens",
+      "engine": "none",
+      "status": "no-lens",
+      "scope": "No conform lens: TGA is conversion only through the Eikopixel Surface; the hub conform answers Error::NoConformLens (never a fake pass).",
+      "rules": null,
+      "registered": null,
+      "parity": "none",
+      "parity_detail": "No conform lens, so no conformance verdict or parity evidence.",
+      "evidence": [
+        {
+          "label": "Hub conform entry: NoConformLens for the formats without a lens (claricle-rs src/lib.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
+        },
+        {
+          "label": "Hub conform tests: NoConformLens asserted for the 16 no-lens formats (claricle-rs tests/conform.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
+        }
+      ],
+      "notes": [
+        "No conform lens for TGA; conversions compose through the Eikopixel Surface and conform answers Error::NoConformLens."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "qoi",
+      "profile": null,
+      "aliases": [],
+      "label": "No conform lens",
+      "engine": "none",
+      "status": "no-lens",
+      "scope": "No conform lens: QOI is conversion only through the Eikopixel Surface; the hub conform answers Error::NoConformLens (never a fake pass).",
+      "rules": null,
+      "registered": null,
+      "parity": "none",
+      "parity_detail": "No conform lens, so no conformance verdict or parity evidence.",
+      "evidence": [
+        {
+          "label": "Hub conform entry: NoConformLens for the formats without a lens (claricle-rs src/lib.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
+        },
+        {
+          "label": "Hub conform tests: NoConformLens asserted for the 16 no-lens formats (claricle-rs tests/conform.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
+        }
+      ],
+      "notes": [
+        "No conform lens for QOI; conversions compose through the Eikopixel Surface and conform answers Error::NoConformLens."
+      ],
+      "parity_flavour": null
+    },
+    {
+      "format": "dds",
+      "profile": null,
+      "aliases": [],
+      "label": "No conform lens",
+      "engine": "none",
+      "status": "no-lens",
+      "scope": "No conform lens: DDS is conversion only through the Eikopixel Surface; the hub conform answers Error::NoConformLens (never a fake pass).",
+      "rules": null,
+      "registered": null,
+      "parity": "none",
+      "parity_detail": "No conform lens, so no conformance verdict or parity evidence.",
+      "evidence": [
+        {
+          "label": "Hub conform entry: NoConformLens for the formats without a lens (claricle-rs src/lib.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
+        },
+        {
+          "label": "Hub conform tests: NoConformLens asserted for the 16 no-lens formats (claricle-rs tests/conform.rs)",
+          "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
+        }
+      ],
+      "notes": [
+        "No conform lens for DDS; conversions compose through the Eikopixel Surface and conform answers Error::NoConformLens."
       ],
       "parity_flavour": null
     },
@@ -2513,7 +2715,7 @@
           "url": "https://github.com/claricle/claricle-rs/blob/main/src/lib.rs"
         },
         {
-          "label": "Hub conform tests: NoConformLens asserted for the 11 no-lens formats (claricle-rs tests/conform.rs)",
+          "label": "Hub conform tests: NoConformLens asserted for the 16 no-lens formats (claricle-rs tests/conform.rs)",
           "url": "https://github.com/claricle/claricle-rs/blob/main/tests/conform.rs"
         }
       ],

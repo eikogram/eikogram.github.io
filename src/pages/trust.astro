@@ -97,13 +97,18 @@ const matrixStats = conformanceMatrixStats();
       </div>
       <p class="ia-note trust-note">
         The hub wires {pairCount} directed conversions across {HUB_FORMATS.length}
-        hub formats in claricle 0.4.12 (the unchanged 0.4.7 ledger) — {stats.orderedPairs} ordered pairs:
+        hub formats on claricle-rs main after the 0.4.13 release (Cargo.toml
+        0.4.13; the published claricle 0.4.13 crate carries the 17-format,
+        289-pair ledger) — {stats.orderedPairs} ordered pairs:
         {pairCount} wired and {stats.unsupported} unsupported ({stats.sameFormat}
-        same-format and {stats.targetWmf} targeting source-only WMF), with
+        same-format pairs only; WMF converts both ways through the
+        eikogram-emf 0.1.2 WMF writer), with
         {stats.faithful} faithful, {stats.lossy} lossy and {stats.refused}
         refused outcomes recorded on the canonical fixtures — including every
-        raster format tracing to the five vector targets through the eikogram
-        tracing lane and the Rust hub conform composing the SVG, PDF, CGM and
+        raster format tracing to the six vector targets through the eikogram
+        tracing lane, additive ConvertOptions (resize, colour management,
+        tracing presets, background) and the C2PA-compatible manifest lane;
+        the Rust hub conform composes the SVG, PDF, CGM and
         PostScript lenses plus the hub's PNG and EMF lenses; the correctness
         receipts publish what each Rust
         engine parsed, rejected and round-tripped over its corpus, with a
@@ -141,8 +146,9 @@ const matrixStats = conformanceMatrixStats();
           collects every format and profile in one place: {matrixStats.rows} rows across
           {matrixStats.formats} formats, with {matrixStats.profiles} profile and lens rows
           (Ruby profiles plus the Rust hub lenses) and {matrixStats.noLensFormats} formats with
-          no conform lens — WMF is inspect and convert only, and DIB, QR and the eight raster
-          codec formats are conversion only, where conform answers
+          no conform lens — WMF is inspect and convert only, and DIB, QR and the twelve
+          raster codec formats (JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL, HEIC, PSD, PNM, TGA, QOI and DDS, with
+          PSD through DDS added after the 17-format matrix) are conversion only, where conform answers
           <code>Error::NoConformLens</code> rather than a fake pass. Each row carries the
           engine availability, the requirement scope and counts, the parity evidence, the
           status and evidence links. The same matrix is published machine-readably at
@@ -221,10 +227,11 @@ const matrixStats = conformanceMatrixStats();
           <p>
             PDF inspection enforces a time bound and does not yet enforce a
             memory bound, so run it on trusted input or in a process you can
-            cap and kill. WMF is source-only: it converts to sixteen targets
-            and no conversion targets WMF. Raster → vector tracing is polygonal
-            and lossy: the ten raster formats trace to SVG, EMF, CGM, PDF and
-            PostScript with loss codes rather than a fidelity claim.
+            cap and kill. WMF converts both ways through playback and the
+            eikogram-emf 0.1.2 WMF writer (only WMF → WMF is unsupported).
+            Raster → vector tracing is polygonal
+            and lossy: the fifteen raster formats trace to SVG, EMF, CGM, PDF,
+            PostScript and WMF with loss codes rather than a fidelity claim.
           </p>
         </div>
       </div>
@@ -307,9 +314,13 @@ const matrixStats = conformanceMatrixStats();
         <div class="ia-card">
           <h3>Remaining work</h3>
           <p>
-            C2PA content credentials, SLSA build provenance for crate releases
-            and SBOM publication remain to be added. Extending provenance to
-            every gem and crate release is tracked on the
+            The C2PA-compatible manifest lane is available as a Rust library
+            API on claricle-rs main after 0.4.13 (embed_c2pa/validate_c2pa for
+            PNG, JPEG and PDF, binding a conversion receipt by SHA-256; unsigned
+            claim signature, not yet exposed through MCP or wasm). SLSA build
+            provenance for crate releases and SBOM publication remain to be
+            added. Extending provenance to every gem and crate release is
+            tracked on the
             <a class="ia-link" href="/roadmap/#verifiable-receipts">verifiable receipts workstream</a>.
           </p>
         </div>

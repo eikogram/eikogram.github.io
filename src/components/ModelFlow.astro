@@ -34,10 +34,11 @@
       <desc id="flow-desc">
         The claricle hub sits at the centre and projects through three typed
         super-models: the Eikogram Drawing Model for SVG, EMF, CGM, PDF,
-        PostScript/EPS and source-only WMF; the Eikopixel Surface for PNG, DIB,
-        JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL and HEIC; and the Eikomatrix
-        Matrix for QR. Every conversion returns a LossReport, and the embedded
-        conformance lenses check each format in diagnostics-v1.
+        PostScript/EPS and WMF (playback and writer); the Eikopixel Surface for
+        PNG, DIB, JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL, HEIC, PSD, PNM,
+        TGA, QOI and DDS; and the Eikomatrix Matrix for QR. Every conversion
+        returns a LossReport, and the embedded conformance lenses check each
+        format in diagnostics-v1.
       </desc>
 
       <defs>
@@ -78,17 +79,18 @@
         <rect x="80" y="26" width="760" height="110" rx="14"></rect>
         <text class="node-title" x="460" y="60">Eikogram Drawing Model</text>
         <text class="node-sub" x="460" y="80">vector super-model &middot; eikogram crate &middot; ToDrawing / FromDrawing</text>
-        <text class="node-formats" x="460" y="108">SVG &middot; EMF &middot; CGM &middot; PDF &middot; PostScript / EPS</text>
-        <text class="node-foot" x="460" y="125">WMF: source-only playback (no writer)</text>
+        <text class="node-formats" x="460" y="108">SVG &middot; EMF &middot; CGM &middot; PDF &middot; PostScript / EPS &middot; WMF</text>
+        <text class="node-foot" x="460" y="125">WMF playback and writer (eikogram-emf 0.1.2)</text>
       </g>
 
       <!-- Eikopixel Surface: the raster lane -->
       <g class="node node-surface">
-        <rect x="70" y="296" width="360" height="110" rx="14"></rect>
-        <text class="node-title" x="250" y="330">Eikopixel Surface</text>
-        <text class="node-sub" x="250" y="350">raster super-model &middot; ToSurface / FromSurface</text>
-        <text class="node-formats" x="250" y="370">PNG &middot; DIB &middot; JPEG &middot; WebP &middot; TIFF</text>
-        <text class="node-formats" x="250" y="388">GIF &middot; BMP &middot; AVIF &middot; JPEG XL &middot; HEIC</text>
+        <rect x="70" y="286" width="360" height="130" rx="14"></rect>
+        <text class="node-title" x="250" y="320">Eikopixel Surface</text>
+        <text class="node-sub" x="250" y="340">raster super-model &middot; ToSurface / FromSurface</text>
+        <text class="node-formats" x="250" y="360">PNG &middot; DIB &middot; JPEG &middot; WebP &middot; TIFF</text>
+        <text class="node-formats" x="250" y="378">GIF &middot; BMP &middot; AVIF &middot; JPEG XL &middot; HEIC</text>
+        <text class="node-formats" x="250" y="396">PSD &middot; PNM &middot; TGA &middot; QOI &middot; DDS</text>
       </g>
 
       <!-- Eikomatrix Matrix: the QR lane -->
@@ -112,12 +114,15 @@
     </svg>
     <figcaption class="flow-caption">
       Conversions compose <strong>through a super-model</strong>: a vector
-      drawing from SVG, EMF, CGM, PDF, PostScript/EPS or source-only WMF
-      projects to the Eikogram Drawing Model, a raster image in any of PNG,
-      DIB, JPEG, WebP, TIFF, GIF, BMP, AVIF, JPEG XL or HEIC projects to the
-      Eikopixel Surface, and a QR symbol projects to the Eikomatrix Matrix.
-      The claricle hub exposes the result as one API and one CLI, and the
-      embedded lenses check conformance in diagnostics-v1.
+      drawing from SVG, EMF, CGM, PDF, PostScript/EPS or WMF projects to the
+      Eikogram Drawing Model, a raster image in any of PNG, DIB, JPEG, WebP,
+      TIFF, GIF, BMP, AVIF, JPEG XL, HEIC, PSD, PNM, TGA, QOI or DDS projects
+      to the Eikopixel Surface, and a QR symbol projects to the Eikomatrix
+      Matrix. The claricle hub exposes the result as one API and one CLI, and
+      the embedded lenses check conformance in diagnostics-v1. The linear
+      bar-code sibling — the Eikobar Bar Symbol Model (<code>eikobar</code>,
+      Code 128, EAN-13, UPC-A, Code 39 and PDF417) — projects to the Eikogram
+      Drawing Model and is not yet part of the hub conversion matrix.
     </figcaption>
   </figure>
 </section>

@@ -24,7 +24,7 @@ The `postscript-rs` engine carries the PostScript tokenizer, the DSC header pars
 
 ## eikopixel: the raster codecs
 
-The eikopixel 0.2.0 Surface is the raster super-model, and the eight pure-Rust codec crates 0.1.0 published on crates.io implement its codec contract: `eikopixel-jpeg` (quality 85, 4:2:0), `eikopixel-webp` (lossless default), `eikopixel-tiff` (uncompressed default), `eikopixel-gif`, `eikopixel-bmp`, `eikopixel-avif` (heifer decode, ravif/rav1e encode, lossy), `eikopixel-jxl` (jxl-oxide decode, jixel encode, lossless distance 0 default) and `eikopixel-heic` (heifer decode and encode, lossy default). Each returns a loss report that the hub composes into the conversion LossReport.
+The eikopixel 0.2.1 Surface is the raster super-model (with blend modes, resampling and capability metadata), and the twelve pure-Rust codec crates 0.1.0 published on crates.io implement its codec contract: `eikopixel-jpeg` (quality 85, 4:2:0), `eikopixel-webp` (lossless default), `eikopixel-tiff` (uncompressed default), `eikopixel-gif`, `eikopixel-bmp`, `eikopixel-avif` (heifer decode, ravif/rav1e encode, lossy), `eikopixel-jxl` (jxl-oxide decode, jixel encode, lossless distance 0 default), `eikopixel-heic` (heifer decode and encode, lossy default), `eikopixel-pnm` (binary P5/P6/PAM), `eikopixel-tga` (run-length encoded), `eikopixel-qoi` (lossless) and `eikopixel-dds` (uncompressed textures). `eikopixel-psd` 0.1.0 adds the Photoshop PSD/PSB model, and `eikopixel-cms` 0.1.0 adds ICC v2/v4 colour management; each returns a loss report that the hub composes into the conversion LossReport.
 
 ## png-rs: the PNG chunk core
 
