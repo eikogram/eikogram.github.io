@@ -9,6 +9,7 @@ const isActive = (href: string) =>
 
 const links = [
   { href: '/projects/', label: 'Projects' },
+  { href: '/benchmarks/', label: 'Benchmarks' },
   { href: '/guide/', label: 'Guide' },
   { href: '/about', label: 'About' },
   { href: '/blog/', label: 'Blog' },
@@ -186,7 +187,7 @@ const links = [
   .nav-toggle[aria-expanded='true'] .icon-close {
     display: block;
   }
-  @media (max-width: 640px) {
+  @media (max-width: 840px) {
     .nav-inner {
       flex-wrap: wrap;
     }

@@ -1,0 +1,18 @@
+{
+  "schema": "eikogram-bench-trend/1",
+  "repo": "eikopixel/eikopixel-png-ruby",
+  "project": "eikopixel-png",
+  "sample": true,
+  "cases": [
+    {
+      "id": "png-decoding",
+      "label": "PNG decoding",
+      "budget": { "median_ms": 5, "peak_rss_bytes": 39845888 },
+      "points": [
+        { "date": "2026-12-14", "median_ms": 4.48, "peak_rss_bytes": 37748736 },
+        { "date": "2026-12-15", "median_ms": 3.64, "peak_rss_bytes": 34603008 },
+        { "date": "2026-12-16", "median_ms": 4, "peak_rss_bytes": 35651584 }
+      ]
+    }
+  ]
+}

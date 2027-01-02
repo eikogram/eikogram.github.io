@@ -1,0 +1,18 @@
+{
+  "schema": "eikogram-bench-trend/1",
+  "repo": "eikomatrix/eikomatrix-qr-ts",
+  "project": "qr-ts",
+  "sample": true,
+  "cases": [
+    {
+      "id": "qr-code-encoding",
+      "label": "QR code encoding",
+      "budget": { "median_ms": 2, "peak_rss_bytes": 45088768 },
+      "points": [
+        { "date": "2026-12-14", "median_ms": 1.792, "peak_rss_bytes": 42991616 },
+        { "date": "2026-12-15", "median_ms": 1.456, "peak_rss_bytes": 39845888 },
+        { "date": "2026-12-16", "median_ms": 1.6, "peak_rss_bytes": 40894464 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": "eikogram-bench-trend/1",
+  "repo": "claricle/lens_core",
+  "project": "lens_core",
+  "sample": true,
+  "cases": [
+    {
+      "id": "diagnostic-rendering",
+      "label": "Diagnostic rendering",
+      "budget": { "median_ms": 0.25, "peak_rss_bytes": 27262976 },
+      "points": [
+        { "date": "2026-12-14", "median_ms": 0.224, "peak_rss_bytes": 25165824 },
+        { "date": "2026-12-15", "median_ms": 0.182, "peak_rss_bytes": 22020096 },
+        { "date": "2026-12-16", "median_ms": 0.2, "peak_rss_bytes": 23068672 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": "eikogram-bench-trend/1",
+  "repo": "eikogram/eikogram-postsvg",
+  "project": "eikogram-postsvg",
+  "sample": true,
+  "cases": [
+    {
+      "id": "postscript-to-svg-conversion",
+      "label": "PostScript to SVG conversion",
+      "budget": { "median_ms": 11.25, "peak_rss_bytes": 42991616 },
+      "points": [
+        { "date": "2026-12-14", "median_ms": 10.08, "peak_rss_bytes": 40894464 },
+        { "date": "2026-12-15", "median_ms": 8.19, "peak_rss_bytes": 37748736 },
+        { "date": "2026-12-16", "median_ms": 9, "peak_rss_bytes": 38797312 }
+      ]
+    }
+  ]
+}

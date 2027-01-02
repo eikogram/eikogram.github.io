@@ -1,0 +1,18 @@
+{
+  "schema": "eikogram-bench-trend/1",
+  "repo": "eikogram/eikogram-postscript",
+  "project": "postscript-rs",
+  "sample": true,
+  "cases": [
+    {
+      "id": "postscript-parsing",
+      "label": "PostScript parsing",
+      "budget": { "median_ms": 1.375, "peak_rss_bytes": 13631488 },
+      "points": [
+        { "date": "2026-12-14", "median_ms": 1.232, "peak_rss_bytes": 11534336 },
+        { "date": "2026-12-15", "median_ms": 1.001, "peak_rss_bytes": 8388608 },
+        { "date": "2026-12-16", "median_ms": 1.1, "peak_rss_bytes": 9437184 }
+      ]
+    }
+  ]
+}

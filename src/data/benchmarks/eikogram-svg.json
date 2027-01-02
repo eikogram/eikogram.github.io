@@ -1,0 +1,28 @@
+{
+  "schema": "eikogram-bench-trend/1",
+  "repo": "eikogram/eikogram-svg",
+  "project": "eikogram-svg",
+  "sample": true,
+  "cases": [
+    {
+      "id": "svg-parsing",
+      "label": "SVG parsing",
+      "budget": { "median_ms": 0.625, "peak_rss_bytes": 11534336 },
+      "points": [
+        { "date": "2026-12-14", "median_ms": 0.56, "peak_rss_bytes": 9437184 },
+        { "date": "2026-12-15", "median_ms": 0.455, "peak_rss_bytes": 6291456 },
+        { "date": "2026-12-16", "median_ms": 0.42, "peak_rss_bytes": 12582912 }
+      ]
+    },
+    {
+      "id": "svg-serialization",
+      "label": "SVG serialization",
+      "budget": { "median_ms": 0.1875, "peak_rss_bytes": 10485760 },
+      "points": [
+        { "date": "2026-12-14", "median_ms": 0.168, "peak_rss_bytes": 8388608 },
+        { "date": "2026-12-15", "median_ms": 0.1365, "peak_rss_bytes": 5242880 },
+        { "date": "2026-12-16", "median_ms": 0.15, "peak_rss_bytes": 6291456 }
+      ]
+    }
+  ]
+}
