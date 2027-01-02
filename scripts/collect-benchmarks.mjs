@@ -83,9 +83,11 @@ export function mergeSummary(trend, { summary, commit, date }, source) {
     }
     seen.add(id);
     const points = series.get(id)?.points ?? [];
-    if (points.some((point) => point.commit === commit || point.date === date)) continue;
-    if (points.length && points.at(-1).date > date) continue;
-    series.set(id, { id, label, budget, points: [...points, { date, commit, ...measurement }] });
+    if (points.some((point) => point.commit === commit)) continue;
+    const lastDate = points.at(-1)?.date;
+    if (lastDate && lastDate > date) continue;
+    const history = lastDate === date ? points.slice(0, -1) : points;
+    series.set(id, { id, label, budget, points: [...history, { date, commit, ...measurement }] });
     changed = true;
   }
   if (!changed) return trend;

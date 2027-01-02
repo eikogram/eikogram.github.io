@@ -74,13 +74,34 @@ describe('benchmark collection', () => {
     };
     expect(first.cases[0].points).toEqual([point]);
     const revision = { ...summary, commit: next.commit, cases: [row] };
-    expect(mergeSummary(first, { ...next, summary: revision, date: night.date }, svg)).toBe(first);
     const second = mergeSummary(first, { ...next, summary: revision }, svg);
     expect(second.cases[0].points).toEqual([point, { ...point, date: next.date, commit: next.commit }]);
     expect(second.cases[1]).toEqual(first.cases[1]);
     expect(mergeSummary(second, { ...night, date: '2027-01-03' }, svg)).toBe(second);
     const reversed = { ...summary, cases: [...summary.cases].reverse() };
     expect(JSON.stringify(mergeSummary(sample, { ...night, summary: reversed }, svg))).toBe(JSON.stringify(first));
+  });
+
+  it('replaces the same UTC night with the latest revision just as a fresh collection would', () => {
+    const first = mergeSummary(sample, night, svg);
+    const revised = {
+      ...next, date: night.date,
+      summary: {
+        ...summary, commit: next.commit,
+        cases: summary.cases.map((row) => ({ ...row, peak_rss_bytes: row.peak_rss_bytes + 1024 })),
+      },
+    };
+    const updated = mergeSummary(first, revised, svg);
+    expect(JSON.stringify(updated)).toBe(JSON.stringify(mergeSummary(sample, revised, svg)));
+    expect(mergeSummary(updated, revised, svg)).toBe(updated);
+    expect(first.cases[0].points[0].commit).toBe(night.commit);
+
+    const priorCommit = 'b'.repeat(40);
+    const prior = mergeSummary(sample, {
+      date: '2026-12-31', commit: priorCommit, summary: { ...summary, commit: priorCommit },
+    }, svg);
+    const history = mergeSummary(prior, night, svg);
+    expect(mergeSummary(history, revised, svg)).toEqual(mergeSummary(prior, revised, svg));
   });
 
   it('separates EMF backends and stages, converts MiB to bytes and leaves the budget empty', () => {
