@@ -40,8 +40,13 @@ describe('nightly benchmarks', () => {
         expect(Object.keys(row).sort()).toEqual(['budget', 'id', 'label', 'points']);
         expect(row.id).toMatch(/^[a-z0-9-]+$/);
         expect(row.label.trim().length).toBeGreaterThan(0);
-        expect(Object.keys(row.budget).sort()).toEqual(['median_ms', 'peak_rss_bytes']);
-        checkMetrics(row.budget);
+        if (row.budget === null) {
+          expect(trend.sample).toBe(false);
+          expect(['eikogram/eikogram-emf-ruby', 'claricle/svgpng']).toContain(trend.repo);
+        } else {
+          expect(Object.keys(row.budget).sort()).toEqual(['median_ms', 'peak_rss_bytes']);
+          checkMetrics(row.budget);
+        }
         expect(row.points.length).toBeGreaterThan(0);
         let previous = '';
         const commits = new Set<string>();

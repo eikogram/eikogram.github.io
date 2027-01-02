@@ -15,7 +15,7 @@ export type BenchmarkMetrics = Pick<BenchmarkBudget, 'median_ms' | 'peak_rss_byt
 export interface BenchmarkSeries {
   id: string;
   label: string;
-  budget: BenchmarkMetrics;
+  budget: BenchmarkMetrics | null;
   points: BenchmarkPoint[];
 }
 

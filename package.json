@@ -6,6 +6,7 @@
   "description": "Public site for eikogram — the internal vector image model: one model per format, transformers between models.",
   "scripts": {
     "dev": "astro dev",
+    "bench:collect": "node scripts/collect-benchmarks.mjs",
     "build": "astro build && pagefind --site dist && node scripts/emit-newsml.mjs",
     "check:conformance": "node scripts/site-conformance-check.mjs",
     "preview": "astro preview",

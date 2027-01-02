@@ -23,6 +23,15 @@ npm test         # vitest — register sanity (links, roles, MECE)
 npm run build    # production build into dist/
 ```
 
+## Nightly benchmarks
+
+With Node.js 22 and the GitHub CLI signed in (`gh auth login`), run
+`npm run bench:collect` to refresh `src/data/benchmarks/` from the latest
+completed nightly artifacts on each project's main branch. The command
+uses the run's UTC date and commit. It skips missing artifacts and reports
+download or validation failures. The nightly workflow uses the same command
+and opens a pull request against `feat/site` when the data changes.
+
 ## Structure
 
 - `src/data/projects.ts` — the project register (single source of truth for

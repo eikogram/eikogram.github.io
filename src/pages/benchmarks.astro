@@ -52,8 +52,8 @@ const metrics = [
                       })}
                     </span>
                   )}
-                  <p>Budget {format(budget[key])}</p>
-                  {latest[key] > budget[key] && <strong class="over">Over budget</strong>}
+                  <p>{budget ? `Budget ${format(budget[key])}` : 'No budget yet'}</p>
+                  {budget && latest[key] > budget[key] && <strong class="over">Over budget</strong>}
                 </div>
               ))}
               <details>
