@@ -1,0 +1,18 @@
+{
+  "schema": "eikogram-bench-trend/1",
+  "repo": "claricle/claricle",
+  "project": "claricle",
+  "sample": true,
+  "cases": [
+    {
+      "id": "emf-to-svg-conversion",
+      "label": "EMF to SVG conversion",
+      "budget": { "median_ms": 15, "peak_rss_bytes": 58720256 },
+      "points": [
+        { "date": "2026-12-14", "median_ms": 13.44, "peak_rss_bytes": 56623104 },
+        { "date": "2026-12-15", "median_ms": 10.92, "peak_rss_bytes": 53477376 },
+        { "date": "2026-12-16", "median_ms": 15.7, "peak_rss_bytes": 52428800 }
+      ]
+    }
+  ]
+}

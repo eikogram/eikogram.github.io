@@ -1,0 +1,18 @@
+{
+  "schema": "eikogram-bench-trend/1",
+  "repo": "eikogram/eikogram-svg-conform",
+  "project": "eikogram-svg-conform",
+  "sample": true,
+  "cases": [
+    {
+      "id": "svg-validation",
+      "label": "SVG validation",
+      "budget": { "median_ms": 7.5, "peak_rss_bytes": 37748736 },
+      "points": [
+        { "date": "2026-12-14", "median_ms": 6.72, "peak_rss_bytes": 35651584 },
+        { "date": "2026-12-15", "median_ms": 5.46, "peak_rss_bytes": 32505856 },
+        { "date": "2026-12-16", "median_ms": 6, "peak_rss_bytes": 33554432 }
+      ]
+    }
+  ]
+}

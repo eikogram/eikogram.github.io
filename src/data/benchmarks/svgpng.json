@@ -1,0 +1,18 @@
+{
+  "schema": "eikogram-bench-trend/1",
+  "repo": "claricle/svgpng",
+  "project": "svgpng",
+  "sample": true,
+  "cases": [
+    {
+      "id": "svg-rasterization",
+      "label": "SVG rasterization",
+      "budget": { "median_ms": 8.75, "peak_rss_bytes": 49283072 },
+      "points": [
+        { "date": "2026-12-14", "median_ms": 7.84, "peak_rss_bytes": 47185920 },
+        { "date": "2026-12-15", "median_ms": 6.37, "peak_rss_bytes": 44040192 },
+        { "date": "2026-12-16", "median_ms": 7, "peak_rss_bytes": 45088768 }
+      ]
+    }
+  ]
+}

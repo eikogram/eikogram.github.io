@@ -1,0 +1,18 @@
+{
+  "schema": "eikogram-bench-trend/1",
+  "repo": "eikogram/eikogram-emf-testsuite",
+  "project": "eikogram-emf-testsuite",
+  "sample": true,
+  "cases": [
+    {
+      "id": "emf-corpus-loading",
+      "label": "EMF corpus loading",
+      "budget": { "median_ms": 21.25, "peak_rss_bytes": 27262976 },
+      "points": [
+        { "date": "2026-12-14", "median_ms": 19.04, "peak_rss_bytes": 25165824 },
+        { "date": "2026-12-15", "median_ms": 15.47, "peak_rss_bytes": 22020096 },
+        { "date": "2026-12-16", "median_ms": 17, "peak_rss_bytes": 23068672 }
+      ]
+    }
+  ]
+}
