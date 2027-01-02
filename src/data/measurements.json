@@ -507,9 +507,9 @@
         "description": "WebCGM 2.1 profile (W3C Recommendation 17 December 2008) over the typed CGM model",
         "fixtures": null,
         "profile": "webcgm-2.1",
-        "registered": 29,
+        "registered": 32,
         "registered_percent": 100.0,
-        "rules": 29,
+        "rules": 32,
         "specification": "https://www.w3.org/TR/WebCGM21/"
       }
     ],
