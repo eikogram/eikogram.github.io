@@ -1,11 +1,18 @@
-import { describe, expect, it } from 'vitest';
+import { assert, describe, expect, expectTypeOf, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PROJECTS, type Format } from '../src/data/projects';
+import * as safety from '../src/data/safety-results';
 import receipts from '../src/data/receipts.json';
 import { FIGURE_PIPELINE_BASE, FIGURE_PIPELINE_RECEIPT as receipt } from '../src/data/figure-pipeline';
+
+function safetyResults(): safety.SafetyReport['SAFETY_RESULTS'] {
+  assert('SAFETY_RESULTS' in safety, 'The parser measurement report is missing SAFETY_RESULTS');
+  assert(Array.isArray(safety.SAFETY_RESULTS), 'SAFETY_RESULTS must be an array');
+  return safety.SAFETY_RESULTS;
+}
 
 /**
  * The quickstart snippets must point at projects that exist in the register,
@@ -14,6 +21,98 @@ import { FIGURE_PIPELINE_BASE, FIGURE_PIPELINE_RECEIPT as receipt } from '../src
  * page lists everything, so we assert the register is complete there).
  */
 describe('site sanity', () => {
+  it('exports the parser safety results and batch metadata at runtime', () => {
+    expect(safety).toMatchObject({
+      SAFETY_RESULTS: expect.any(Array),
+      measuredOn: expect.any(String),
+      memoryLimitMiB: expect.any(Number),
+    });
+  });
+
+  it('lists each of the seven registered parsers once in the safety results', () => {
+    const names = safetyResults().map((result) => result.name);
+    const register = PROJECTS.map((project) => project.name);
+    expect(names.toSorted()).toEqual([
+      'cgm-rs',
+      'eikogram-postscript',
+      'eikogram-postsvg',
+      'eikogram-svg-conform',
+      'eikopixel-png',
+      'emf-rs',
+      'pdf-rs',
+    ]);
+    for (const name of names) expect(register).toContain(name);
+  });
+
+  it('requires a valid calendar date for the parser safety batch', () => {
+    assert('measuredOn' in safety, 'Missing measurement date');
+    const { measuredOn } = safety;
+    assert.isString(measuredOn);
+    expect(measuredOn).toEqual(expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/));
+    expect(new Date(`${measuredOn}T00:00:00Z`).toISOString().slice(0, 10)).toBe(measuredOn);
+  });
+
+  it('requires a positive memory limit for the parser safety batch', () => {
+    assert('memoryLimitMiB' in safety, 'Missing memory limit in MiB');
+    const { memoryLimitMiB } = safety;
+    assert.isNumber(memoryLimitMiB);
+    expect(Number.isFinite(memoryLimitMiB)).toBe(true);
+    expect(memoryLimitMiB).toBeGreaterThan(0);
+  });
+
+  it('requires batch metadata and reserves unmeasured entries for parsers without a harness', () => {
+    expectTypeOf<safety.SafetyReport['measuredOn']>().toEqualTypeOf<string>();
+    expectTypeOf<safety.SafetyReport['memoryLimitMiB']>().toEqualTypeOf<number>();
+    expectTypeOf<Extract<safety.SafetyResult, { covered: false }>['harness']>().toEqualTypeOf<false>();
+    expectTypeOf<Extract<safety.SafetyResult, { covered: true }>['harness']>().toEqualTypeOf<true>();
+  });
+
+  it.each([
+    'emf-rs',
+    'eikogram-postscript',
+    'eikogram-postsvg',
+    'eikogram-svg-conform',
+    'eikopixel-png',
+  ])('includes a measured result for the documented parser %s', (name) => {
+    expect(safetyResults()).toContainEqual(
+      expect.objectContaining({ name, harness: true, covered: true, status: 'measured' }),
+    );
+  });
+
+  it('requires measurements for every parser unless its harness is confirmed absent', () => {
+    for (const result of safetyResults()) {
+      expect(result.covered, result.name).toBe(result.harness);
+      if (!result.covered) {
+        expect(result).toStrictEqual({
+          name: result.name,
+          harness: false,
+          covered: false,
+          status: 'not measured',
+        });
+      }
+    }
+  });
+
+  it('includes parser measurements with run details and a common time budget', () => {
+    const measured = safetyResults().filter((result) => result.covered);
+    expect(measured.length).toBeGreaterThan(0);
+    for (const result of measured) {
+      expect(result.harness).toBe(true);
+      expect(result.status).toBe('measured');
+      expect(Number.isSafeInteger(result.executions)).toBe(true);
+      expect(result.executions).toBeGreaterThan(0);
+      expect(Number.isSafeInteger(result.panics)).toBe(true);
+      expect(result.panics).toBeGreaterThanOrEqual(0);
+      expect(result.peakRssMiB).toBeGreaterThan(0);
+      expect(Number.isFinite(result.peakRssMiB)).toBe(true);
+      expect(result.durationSeconds).toBeGreaterThan(0);
+      expect(result.durationSeconds).toBe(measured[0].durationSeconds);
+      expect(result.tool).toMatch(/\S/);
+      expect(result.toolVersion).toMatch(/\S/);
+      expect(result.commit).toMatch(/^[0-9a-f]{40}$/);
+    }
+  });
+
   it('builds the About safety statement and document pipeline guide with every published file and receipt', () => {
     // Keep this build separate from the NewsML spec's dist directory.
     const outDir = mkdtempSync(join(tmpdir(), 'eikogram-guide-'));
