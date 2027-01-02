@@ -80,6 +80,8 @@ describe('site sanity', () => {
       for (const format of ['SVG', 'EMF', 'WMF', 'PostScript', 'EPS', 'PNG']) {
         expect(contract, format).toContain(format);
       }
+      expect(contract).toContain('<code>%!PS-Adobe-3.0</code> for PostScript');
+      expect(contract).toContain('<code>%!PS-Adobe-3.0 EPSF-3.0</code> for EPS');
       expect(overview).toContain('href="/guide/document-pipeline/"');
       for (const path of ['source.adoc', receipt.input, 'receipt.json', ...receipt.outputs.map((output) => output.path)]) {
         const url = `${FIGURE_PIPELINE_BASE}${path.replace(/^\.\//, '')}`;
