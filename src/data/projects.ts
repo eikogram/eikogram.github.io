@@ -288,6 +288,23 @@ export const PROJECTS: Project[] = [
     order: 8,
   },
   {
+    id: 'eikogram-svg-ruby',
+    name: 'eikogram-svg-ruby',
+    title: 'eikogram-svg (Ruby)',
+    tagline: 'Read, edit and write SVG documents in Ruby.',
+    description:
+      'The eikogram-svg gem parses Scalable Vector Graphics into a Ruby model that applications can inspect, modify and serialize.',
+    role: 'format-model',
+    syntaxes: ['SVG'],
+    packaging: 'pure',
+    github: 'https://github.com/eikogram/eikogram-svg-ruby',
+    rubygems: 'https://rubygems.org/gems/eikogram-svg',
+    status: 'released',
+    language: 'ruby',
+    featured: false,
+    order: 28,
+  },
+  {
     id: 'qr-rs',
     name: 'qr-rs',
     title: 'qr-rs',

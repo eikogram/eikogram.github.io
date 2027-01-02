@@ -15,12 +15,14 @@ export type BenchmarkMetrics = Pick<BenchmarkBudget, 'median_ms' | 'peak_rss_byt
 export interface BenchmarkSeries {
   id: string;
   label: string;
-  budget: BenchmarkMetrics;
+  budget: BenchmarkMetrics | null;
   points: BenchmarkPoint[];
 }
 
 export interface BenchmarkPoint extends BenchmarkMetrics {
   date: string;
+  /** Only illustrative sample points lack a source revision. */
+  commit?: string;
 }
 
 const files = import.meta.glob<BenchmarkTrend>('./benchmarks/*.json', {

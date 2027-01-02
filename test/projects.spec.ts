@@ -15,12 +15,12 @@ describe('project register', () => {
     }
   });
 
-  it('every rubygems link points at rubygems.org under the register name', () => {
-    // Every renamed gem has been republished under its eikogram-style name, so
-    // the RubyGems link names the register entry.
+  it('links every Ruby package to its published gem name', () => {
+    // The Ruby gem shares its name with the SVG crate, so its register id adds -ruby.
     for (const p of PROJECTS) {
       if (!p.rubygems) continue;
-      expect(p.rubygems).toBe(`https://rubygems.org/gems/${p.name}`);
+      const gem = p.id === 'eikogram-svg-ruby' ? 'eikogram-svg' : p.name;
+      expect(p.rubygems).toBe(`https://rubygems.org/gems/${gem}`);
     }
   });
 

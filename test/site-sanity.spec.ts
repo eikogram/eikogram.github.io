@@ -39,11 +39,16 @@ describe('site sanity', () => {
           expect(summary.includes('Sample')).toBe(sample);
           expect(summary).toContain(formatMs(latest.median_ms));
           expect(summary).toContain(formatBytes(latest.peak_rss_bytes));
-          expect(summary).toContain(formatMs(budget.median_ms));
-          expect(summary).toContain(formatBytes(budget.peak_rss_bytes));
-          const exceeded = Number(latest.median_ms > budget.median_ms) +
-            Number(latest.peak_rss_bytes > budget.peak_rss_bytes);
-          expect(summary.match(/Over budget/g) ?? []).toHaveLength(exceeded);
+          if (budget) {
+            expect(summary).toContain(formatMs(budget.median_ms));
+            expect(summary).toContain(formatBytes(budget.peak_rss_bytes));
+            const exceeded = Number(latest.median_ms > budget.median_ms) +
+              Number(latest.peak_rss_bytes > budget.peak_rss_bytes);
+            expect(summary.match(/Over budget/g) ?? []).toHaveLength(exceeded);
+          } else {
+            expect(summary.match(/No budget yet/g)).toHaveLength(2);
+            expect(summary).not.toContain('Over budget');
+          }
           const rows = article!.match(/<tr\b[^>]*>[\s\S]*?<\/tr>/g)?.slice(1);
           expect(rows).toHaveLength(points.length);
           points.forEach((point, index) => {

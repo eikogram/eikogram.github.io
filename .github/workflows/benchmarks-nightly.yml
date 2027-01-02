@@ -1,0 +1,63 @@
+name: Nightly benchmarks
+
+on:
+  schedule:
+    - cron: '37 8 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+  pull-requests: write
+
+concurrency: benchmarks-nightly
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/site
+          persist-credentials: false
+      # Carry forward unmerged nights when updating the same data PR.
+      - name: Find the pending benchmark update
+        id: pending
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh pr list --base feat/site --head automation/nightly-benchmarks --state open \
+            --json headRefOid,isCrossRepository \
+            --jq '.[] | select(.isCrossRepository == false) | "revision=" + .headRefOid' >> "$GITHUB_OUTPUT"
+      - if: steps.pending.outputs.revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.pending.outputs.revision }}
+          path: .pending-benchmarks
+          sparse-checkout: src/data/benchmarks
+          persist-credentials: false
+      - if: steps.pending.outputs.revision
+        run: |
+          for file in .pending-benchmarks/src/data/benchmarks/{eikogram-svg-ruby,eikogram-emf-ruby,svgpng}.json; do
+            if test -f "$file"; then cp "$file" src/data/benchmarks/; fi
+          done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Collect the latest scheduled benchmarks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: npm run bench:collect
+      - name: Verify trend data and the rendered budgets
+        run: npm test -- test/collect-benchmarks.spec.ts test/benchmarks.spec.ts test/projects.spec.ts test/site-sanity.spec.ts
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          base: feat/site
+          branch: automation/nightly-benchmarks
+          add-paths: src/data/benchmarks/*.json
+          commit-message: Append nightly benchmark measurements
+          title: Append nightly benchmark measurements
+          body: Update measured benchmark trends from the latest scheduled runs on main.
