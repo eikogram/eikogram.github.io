@@ -4,7 +4,7 @@ title: "The eikogram guide"
 description: "The guide explains the program role by role: how drawings become models, how models convert between formats, how conformance is checked, how pixels are produced, and where the native engines fit."
 ---
 
-The guide documents the eikogram program role by role. Each page covers one role from the project register, states what the role provides, names the projects that provide it, and points at their repositories for interface documentation.
+The guide documents the eikogram program role by role. It describes what each role provides, names the projects that provide it, and points at their repositories for interface documentation.
 
 ## The roles
 
@@ -18,7 +18,7 @@ The program assigns every project exactly one role. The super-models hold the fo
 | Binding | Native-extension bindings over an engine | eikomatrix-qr, qr-python, qr-ts |
 | Transformer | Conversion from one model to another | eikogram-emfsvg, eikogram-postsvg (absorbed into claricle 0.3.0) |
 | Lens | Conformance views and diagnostics | eikogram-svg-conform, eikopixel-png, lens_core |
-| Rasterization | Deterministic projection onto pixels | svgpng |
+| Rasterization | Projection onto pixels under the [canonical serialization contract](/guide/determinism/) | svgpng |
 | Engine | Rust native cores beneath the format models | emf-rs, pdf-rs, cgm-rs, postscript-rs, png-rs |
 | Test suite | Shared corpus and oracle manifest per format family | eikogram-pdf-testsuite, eikogram-emf-testsuite, eikogram-cgm-testsuite, eikogram-svg-testsuite |
 

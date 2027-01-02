@@ -10,6 +10,8 @@ The `svgpng` library renders an SVG document to PNG, and it treats the projectio
 
 The library renders with explicit font selection and a pinned PNG encoder, and it accepts no input from the filesystem, the network or a system loader, so the bytes it produces depend on nothing outside the call. Two runs of the same drawing through the same version produce the same bytes. This is the property a publication pipeline needs when it must reproduce an image months later, and it is the same discipline the transformers follow when their output is compared byte for byte against a corpus.
 
+The [canonical serialization contract](/guide/determinism/) specifies which bytes the PNG encoder writes and how the same guarantee applies to vector output.
+
 ## Fonts
 
 Font selection is explicit because host-installed fonts are the most common source of irreproducible raster output. The caller states which fonts the render uses, and the render does not silently substitute what the machine happens to have installed.
