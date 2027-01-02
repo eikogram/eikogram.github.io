@@ -188,6 +188,13 @@ describe('site sanity', () => {
     }
   });
 
+  it('PDF is provided by a released Ruby project', () => {
+    expect(
+      PROJECTS.some((p) => p.language === 'ruby' && p.status === 'released' && p.syntaxes.includes('PDF') && p.role === 'format-model'),
+      'PDF has no released Ruby format model'
+    ).toBe(true);
+  });
+
   it('every project link is structurally valid', () => {
     const github = /^https:\/\/github\.com\/[\w.-]+(\/[\w.-]+)?$/;
     const rubygems = /^https:\/\/rubygems\.org\/gems\/[\w.-]+$/;
