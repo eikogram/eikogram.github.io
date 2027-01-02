@@ -69,11 +69,11 @@ export const SOLUTIONS: Solution[] = [
       },
       {
         title: 'CGM to SVG and PDF',
-        body: 'The hub converts CGM to twenty-one targets — every other hub format, WMF included — and cgm → pdf runs in pure Ruby while the remaining targets run through the claricle-rs main hub after 0.4.13 (the published claricle 0.4.13 crate carries the 17-format ledger). CGM inspect and conform are registered in the claricle 0.3.15 Ruby CLI.',
+        body: 'The hub converts CGM to twenty-one targets — every other hub format, WMF included — and cgm → pdf runs in pure Ruby while the remaining targets run through claricle 0.4.17 (the published claricle 0.4.17 crate carries the 22-format ledger). CGM inspect and conform are registered in the claricle 0.3.15 Ruby CLI.',
       },
       {
         title: 'EMF, SVG, PostScript and PDF conversions',
-        body: 'claricle 0.3.15 carries the svg ↔ emf and svg ↔ ps/eps transformers, the WMF handler, the eight raster codec hub-only handlers with Ruby magic detection, and the legacy 0.13.7 parity surface (Claricle::Publish, PNG render options, Claricle.image_resize and the Asciidoctor extension). The Rust hub on claricle-rs main after 0.4.13 wires 462 directed pairs among the twenty-two hub formats (484 ordered pairs, only the 22 same-format pairs unsupported) — including raster-to-vector tracing of the fifteen raster formats, the twelve raster codec crates, the WMF writer, additive ConvertOptions (resize, colour management, tracing presets, background) and the C2PA manifest lane — each with a LossReport.',
+        body: 'claricle 0.3.15 carries the svg ↔ emf and svg ↔ ps/eps transformers, the WMF handler, the eight raster codec hub-only handlers with Ruby magic detection, and the legacy 0.13.7 parity surface (Claricle::Publish, PNG render options, Claricle.image_resize and the Asciidoctor extension). The Rust hub on claricle 0.4.17 wires 462 directed pairs among the twenty-two hub formats (484 ordered pairs, only the 22 same-format pairs unsupported) — including raster-to-vector tracing of the fifteen raster formats, the twelve raster codec crates, the WMF writer, additive ConvertOptions (resize, colour management, tracing presets, background) and the C2PA manifest lane — each with a LossReport.',
       },
       {
         title: 'Verifiable conversion receipts',
@@ -215,7 +215,7 @@ eikopixel validate figure.png --profile archive --json`,
       },
       {
         title: 'WTPDF and PDF/UA-2 in the Rust hub',
-        body: 'The Rust hub crate claricle (main after 0.4.13; Cargo.toml 0.4.13) composes the folded PDF lens under the pdfua2 and wtpdf profiles, with structural as the default, returning the diagnostics-v1 report model shared with the Ruby gems.',
+        body: 'The Rust hub crate claricle (claricle 0.4.17; Cargo.toml 0.4.17) composes the folded PDF lens under the pdfua2 and wtpdf profiles, with structural as the default, returning the diagnostics-v1 report model shared with the Ruby gems.',
       },
       {
         title: 'veraPDF parity evidence',
@@ -233,7 +233,7 @@ eikopixel validate figure.png --profile archive --json`,
     formats: ['pdf', 'svg'],
     guarantees: [
       'PDF/UA-1, PDF/UA-2, WTPDF 1.0 wt1a/wt1r, PDF/UA-2-deep, PDF/UA-tagging-deep, tagged PDF and structure elements.',
-      'WTPDF and PDF/UA-2 profiles in the Rust hub (claricle-rs main after 0.4.13).',
+      'WTPDF and PDF/UA-2 profiles in the Rust hub (claricle 0.4.17).',
       'veraPDF 1.30.2 parity: 180/180 verdicts agree across 12 flavours.',
       'Diagnostics-v1 with requirement identifiers and object paths.',
       'No fake pass for formats without a lens.',

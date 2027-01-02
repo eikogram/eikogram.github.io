@@ -365,7 +365,7 @@ describe('conformance status matrix', () => {
     expect(CONFORMANCE_MATRIX).toEqual(rawMatrix);
     expect(CONFORMANCE_MATRIX.note.length).toBeGreaterThan(0);
     expect(CONFORMANCE_MATRIX.hub.repository).toBe('https://github.com/claricle/claricle-rs');
-    expect(CONFORMANCE_MATRIX.hub.version).toBe('0.4.13');
+    expect(CONFORMANCE_MATRIX.hub.version).toBe('0.4.17');
     expect(Object.keys(CONFORMANCE_MATRIX.definitions).sort()).toEqual([
       'engine',
       'parity',

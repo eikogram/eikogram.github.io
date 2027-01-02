@@ -7,14 +7,14 @@ const DESCRIPTION =
   'Security and licence FAQ for the eikogram stack: the offline, in-process conversion model and its boundaries, published parser and decompression limits (including the Ruby hub and eikogram-pdf defaults), the SVG DOCTYPE and deterministic repair policy, Ed25519 receipts verified offline, the clean-room no-GPL licence table and the Ribose vulnerability disclosure channel.';
 
 const LICENSES = [
-  { pkg: 'claricle', ruby: '0.3.15 · BSD-2-Clause', crate: '0.4.13 · BSD-2-Clause' },
+  { pkg: 'claricle', ruby: '0.3.15 · BSD-2-Clause', crate: '0.4.17 · BSD-2-Clause' },
   { pkg: 'claricle-ffi', ruby: '—', crate: '0.1.1 · BSD-2-Clause' },
-  { pkg: 'eikogram-svg', ruby: '0.14.12 · BSD-3-Clause', crate: '0.2.4 · BSD-2-Clause' },
+  { pkg: 'eikogram-svg', ruby: '0.14.12 · BSD-3-Clause', crate: '0.2.7 · BSD-2-Clause' },
   { pkg: 'eikogram-emf', ruby: '0.2.7 · BSD-3-Clause', crate: '0.1.2 · BSD-2-Clause' },
   { pkg: 'eikogram-cgm', ruby: '0.1.4 · BSD-3-Clause', crate: '0.1.2 · BSD-3-Clause' },
-  { pkg: 'eikogram-pdf', ruby: '0.8.19 · BSD-2-Clause', crate: '0.1.5 · BSD-3-Clause' },
+  { pkg: 'eikogram-pdf', ruby: '0.8.19 · BSD-2-Clause', crate: '0.1.9 · BSD-3-Clause' },
   { pkg: 'eikogram-ps', ruby: '0.2.9 · BSD-3-Clause', crate: '0.1.7 · BSD-2-Clause' },
-  { pkg: 'eikogram', ruby: '0.1.4 · BSD-3-Clause', crate: '0.1.8 · BSD-2-Clause' },
+  { pkg: 'eikogram', ruby: '0.1.4 · BSD-3-Clause', crate: '0.1.9 · BSD-2-Clause' },
   { pkg: 'eikopixel', ruby: '0.1.2 · BSD-3-Clause', crate: '0.2.1 · BSD-2-Clause' },
   { pkg: 'eikopixel-png', ruby: '0.2.3 · BSD-3-Clause', crate: '0.2.2 · BSD-2-Clause' },
   { pkg: 'eikomatrix / eikomatrix-qr', ruby: '0.1.2 · BSD-2-Clause', crate: '0.1.1 / 0.1.2 · BSD-2-Clause' },
@@ -74,7 +74,7 @@ const PGP_KEY =
           eikogram converts, inspects and validates drawings on the machine
           that calls it. The Rust hub crate <code>claricle</code> takes
           input bytes and returns output bytes plus a <code>LossReport</code>;
-          its direct dependency list at 0.4.13 contains only the
+          its direct dependency list at 0.4.17 contains only the
           eikogram-family model crates, <code>serde</code> and
           <code>serde_json</code> — no HTTP client, socket library or
           process-spawning crate — and the hub library neither contacts a
@@ -535,7 +535,7 @@ const PGP_KEY =
         <li><a class="ia-link" href="https://github.com/claricle/claricle-rs" target="_blank" rel="noopener">claricle-rs</a> — the Rust hub README (conformance lens limits, SVG repair, stdio MCP server, wasm build).</li>
         <li><a class="ia-link" href="https://github.com/eikogram/eikogram-svg-ruby" target="_blank" rel="noopener">eikogram-svg-ruby</a> — the SVG input policy, DOCTYPE rule and renderer allocation bounds.</li>
         <li><a class="ia-link" href="https://github.com/eikogram/eikogram-pdf-ruby" target="_blank" rel="noopener">eikogram-pdf-ruby</a> — the delegate configuration defaults and the RFC 3161 timestamp client.</li>
-        <li><a class="ia-link" href="https://crates.io/api/v1/crates/claricle/0.4.13/dependencies" target="_blank" rel="noopener">claricle 0.4.13 dependency metadata</a> — the Rust hub's direct dependencies on crates.io.</li>
+        <li><a class="ia-link" href="https://crates.io/api/v1/crates/claricle/0.4.17/dependencies" target="_blank" rel="noopener">claricle 0.4.17 dependency metadata</a> — the Rust hub's direct dependencies on crates.io.</li>
         <li><a class="ia-link" href="/guide/clean-room-no-gpl/">Clean-room, no-GPL conversion guide</a> — per-package licences and codec dependency licences.</li>
         <li><a class="ia-link" href="/guide/conversion-receipts/">Conversion receipts guide</a> — receipt schema, signing and verification.</li>
         <li><a class="ia-link" href="/trust/">Trust and evidence</a> — conformance measurements, provenance and verifiable receipts.</li>

@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "source": "https://github.com/claricle/claricle-rs/blob/main/tests/fixtures/conversion-matrix.tsv",
-  "commit": "95c465c70d3bea0c00b613550c2b4318a6e3fcdf",
-  "hub_version": "0.4.13",
-  "hub_status": "claricle-rs main after the 0.4.13 release (unreleased in the crate); the published claricle 0.4.13 crate carries the 17-format, 289-pair ledger.",
+  "commit": "fbbbc72116e0590a26305d4ed5be43f9e73cf244",
+  "hub_version": "0.4.17",
+  "hub_status": "the published claricle 0.4.17 crate carries the 22-format, 484-pair ledger.",
   "formats": [
     "svg",
     "emf",

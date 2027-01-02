@@ -147,7 +147,7 @@ const data = {
   commit,
   hub_version: hubVersion,
   hub_status:
-    'claricle-rs main after the 0.4.13 release (unreleased in the crate); the published claricle 0.4.13 crate carries the 17-format, 289-pair ledger.',
+    'the published claricle 0.4.17 crate carries the 22-format, 484-pair ledger.',
   formats,
   rows,
 };

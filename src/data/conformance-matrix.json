@@ -1,9 +1,9 @@
 {
   "schema": "eikogram-conformance-matrix/1",
-  "note": "The conformance status matrix is assembled from the shipped lens repositories: the per-profile measurement sections of measurements.json (script/conformance_metrics.rb in eikogram-svg-ruby, eikogram-pdf-ruby, eikogram-cgm-ruby, eikogram-emf-ruby, eikogram-ps-ruby and eikopixel-png-ruby), the recorded veraPDF 1.30.2 parity evidence of eikogram-pdf 0.8.19 in conformance.json, and the Rust hub conform entry point of claricle-rs main after the 0.4.13 release (Cargo.toml version 0.4.13) (src/lib.rs, src/emf_conform.rs, src/png_conform.rs and tests/conform.rs). It is a status record, not a live measurement: counts are the published lens counts, and the parity figure is the recorded veraPDF run in eikogram-pdf-ruby.",
+  "note": "The conformance status matrix is assembled from the shipped lens repositories: the per-profile measurement sections of measurements.json (script/conformance_metrics.rb in eikogram-svg-ruby, eikogram-pdf-ruby, eikogram-cgm-ruby, eikogram-emf-ruby, eikogram-ps-ruby and eikopixel-png-ruby), the recorded veraPDF 1.30.2 parity evidence of eikogram-pdf 0.8.19 in conformance.json, and the Rust hub conform entry point of claricle 0.4.17 (Cargo.toml version 0.4.17) (src/lib.rs, src/emf_conform.rs, src/png_conform.rs and tests/conform.rs). It is a status record, not a live measurement: counts are the published lens counts, and the parity figure is the recorded veraPDF run in eikogram-pdf-ruby.",
   "hub": {
     "repository": "https://github.com/claricle/claricle-rs",
-    "version": "0.4.13",
+    "version": "0.4.17",
     "conform_entry": "claricle::conform (Rust) / Claricle conform (Ruby CLI)"
   },
   "definitions": {
