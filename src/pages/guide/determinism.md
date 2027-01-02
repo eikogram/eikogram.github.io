@@ -34,4 +34,6 @@ The PNG signature precedes the header (`IHDR`), the optional color declaration (
 
 ## Checking the contract
 
-The projects record the SHA-256 digest of each fixture's output in a manifest. A fresh process serializes the fixture again and compares the digest of the complete file with the recorded value. An intentional change to the bytes requires review of the output and its new digest together.
+The two SVG transformers check the contract in different ways. For a fixed sample of drawings, eikogram-emfsvg compares canonical SVG bytes with committed SVG files. A separate test converts the same metafile twice in one process and compares the two results byte for byte.
+
+For each PostScript input expected to convert successfully, eikogram-postsvg runs the conversion twice in the same process. It compares both outputs with the reference SVG file and checks the SHA-256 digest of that file against the value in the manifest.

@@ -82,6 +82,11 @@ describe('site sanity', () => {
       }
       expect(contract).toContain('<code>%!PS-Adobe-3.0</code> for PostScript');
       expect(contract).toContain('<code>%!PS-Adobe-3.0 EPSF-3.0</code> for EPS');
+      const checks = contract.match(/<h2\b[^>]*>Checking the contract<\/h2>([\s\S]*?)<\/div>/)?.[1];
+      expect(checks).toMatch(/eikogram-emfsvg[^.]*canonical SVG bytes[^.]*committed SVG files/);
+      expect(checks).toMatch(/eikogram-postsvg[^.]*twice in the same process/);
+      expect(checks).toMatch(/reference SVG file[^.]*SHA-256[^.]*manifest/);
+      expect(checks).not.toContain('A fresh process serializes');
       expect(overview).toContain('href="/guide/document-pipeline/"');
       for (const path of ['source.adoc', receipt.input, 'receipt.json', ...receipt.outputs.map((output) => output.path)]) {
         const url = `${FIGURE_PIPELINE_BASE}${path.replace(/^\.\//, '')}`;
