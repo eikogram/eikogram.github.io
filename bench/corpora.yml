@@ -1,5 +1,6 @@
 figure:
   repo: eikogram/eikogram.github.io
+  snapshot: fixtures/figure
   commit: 43555a5d122552aed9531bc10c4651b1eb0a39ad
   files:
     public/examples/figure-pipeline/figure.emf: 61be010f928bdfa7b9c66c16b67778606fabb941a9bf44ea9a7fbff4dbea2548

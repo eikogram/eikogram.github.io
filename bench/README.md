@@ -1,10 +1,10 @@
 # Conversion benchmarks
 
-Run `bin/bench` from the repository root or this directory. It runs all
-registered adapters on every pinned file three times. The runner needs Git,
-a checkout with the pinned history and Ruby 3.1 or newer. It uses the Ruby
-standard library. No network access or installed converter is needed for
-the smoke test.
+Run `bin/bench` from the harness root. It runs all registered adapters
+on every pinned file three times. The runner needs a Git checkout with
+a HEAD commit and Ruby 3.1 or newer. It uses the Ruby standard library.
+The smoke test works offline in a shallow checkout or a separate Git
+repository containing just this directory.
 
 ```sh
 bin/bench --adapter dummy
@@ -22,15 +22,17 @@ Each key in `corpora.yml` names a corpus. Its `repo` identifies the
 source, `commit` is the full Git commit ID, and `files` maps paths
 relative to the repository root to lowercase SHA-256 digests.
 
-The included figure corpus reads Git blobs directly from the named commit
-in this repository. This keeps the input revision independent of harness
-changes. Shallow checkouts must include that commit and its blobs.
+Each entry selects exactly one source, relative to `corpora.yml`.
+The included `snapshot: fixtures/figure` contains the two original files
+at their upstream paths and a `REVISION` file recording the source commit.
+The runner compares that revision to the manifest and verifies each file's
+digest. The harness repository only supplies its own HEAD for the report.
 
-For a separate repository, add `checkout: corpora/my-corpus` under its
-entry and place the Git checkout there, relative to `corpora.yml`. The
-runner checks the checkout root and HEAD, then stages the listed working
-files and verifies every digest. Only listed files participate. Paths
-must stay inside the checkout and cannot traverse symbolic links.
+For a live checkout, use `checkout: corpora/my-corpus` and place the Git
+checkout there. The runner checks the checkout root and HEAD, then stages
+the listed working files and verifies every digest. For both sources,
+only listed inputs participate. Paths must stay inside the source
+directory and cannot traverse symbolic links.
 
 ## Adapters
 

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Bench
-  # Stage either a pinned Git snapshot or the verified files from a local checkout.
+  # Stage verified inputs from a bundled snapshot or a local Git checkout.
   class Corpus
     attr_reader :name, :repo, :commit, :inputs
 
@@ -22,8 +22,7 @@ module Bench
       @commit = entry['commit']
       files = entry['files']
       validate_pins(files)
-      @checkout = File.realpath(entry.fetch('checkout'), base) if entry.key?('checkout')
-      verify_commit
+      verify_source(entry, base)
       @inputs = files.map { |path, digest| stage(path, digest, dir) }
     end
 
@@ -35,16 +34,20 @@ module Bench
       raise Error, "#{name}: missing files" unless files.is_a?(Hash) && !files.empty?
     end
 
-    def verify_commit
-      if @checkout
-        root = Bench.git(@checkout, 'rev-parse', '--show-toplevel').strip
-        raise Error, "#{name}: expected checkout root #{@checkout}" unless File.identical?(root, @checkout)
+    def verify_source(entry, base)
+      sources = entry.keys & %w[checkout snapshot]
+      raise Error, "#{name}: specify exactly one checkout or snapshot" unless sources.one?
 
-        actual = Bench.git(@checkout, 'rev-parse', 'HEAD').strip
-      else
-        actual = Bench.git(ROOT, 'rev-parse', '--verify', "#{commit}^{commit}").strip
-      end
-      raise Error, "#{name}: expected commit #{commit}, got #{actual}" unless actual == commit
+      @root = File.realpath(entry.fetch(sources.first), base)
+      actual = entry.key?('checkout') ? checkout_commit : File.read(source_file('REVISION')).strip
+      raise Error, "#{name}: expected commit #{@commit}, got #{actual}" unless actual == @commit
+    end
+
+    def checkout_commit
+      root = Bench.git(@root, 'rev-parse', '--show-toplevel').strip
+      raise Error, "#{name}: expected checkout root #{@root}" unless File.identical?(root, @root)
+
+      Bench.git(@root, 'rev-parse', 'HEAD').strip
     end
 
     def valid_path?(path)
@@ -56,20 +59,18 @@ module Bench
 
       source = File.join(dir, path)
       FileUtils.mkdir_p(File.dirname(source))
-      copy_input(path, source)
+      FileUtils.copy_file(source_file(path), source)
       actual = Digest::SHA256.file(source).hexdigest
       raise Error, "#{name}/#{path}: expected SHA-256 #{digest}, got #{actual}" unless actual == digest
 
       { corpus: name, path: path, sha256: actual, source: source }
     end
 
-    def copy_input(path, source)
-      return File.binwrite(source, Bench.git(ROOT, 'cat-file', 'blob', "#{commit}:#{path}")) unless @checkout
+    def source_file(path)
+      file = File.join(@root, path)
+      raise Error, "#{name}: invalid corpus file #{path}" unless File.file?(file) && File.realpath(file) == file
 
-      file = File.join(@checkout, path)
-      raise Error, "#{name}: invalid checkout file #{path}" unless File.file?(file) && File.realpath(file) == file
-
-      FileUtils.copy_file(file, source)
+      file
     end
   end
 end

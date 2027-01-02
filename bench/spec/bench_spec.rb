@@ -21,18 +21,61 @@ module BenchFixtures
 
   def run_with(entries)
     Dir.mktmpdir do |dir|
+      FileUtils.cp_r(File.join(Bench::ROOT, 'fixtures'), dir)
       path = File.join(dir, 'corpora.yml')
       File.write(path, entries.to_yaml)
       Bench.run(names: ['dummy'], manifest: path)
     end
   end
 
-  def cli_report(*args)
+  def cli_report(*args, root: Bench::ROOT)
     Dir.mktmpdir do |dir|
-      output, status = Open3.capture2e(File.join(Bench::ROOT, 'bin/bench'), *args, chdir: dir)
+      output, status = Open3.capture2e(File.join(root, 'bin/bench'), *args, chdir: dir)
       expect(status).to be_success, output
       JSON.parse(File.read(File.join(dir, 'results.json')))
     end
+  end
+end
+
+RSpec.describe 'standalone harness' do
+  include BenchFixtures
+
+  it 'runs from only the harness files with no corpus commit in its Git history' do
+    Dir.mktmpdir do |dir|
+      FileUtils.cp_r(Dir.glob(File.join(Bench::ROOT, '{bin,lib,adapters,corpora.yml,fixtures}')), dir)
+      # Import just the current HEAD into a fresh repository without checking out the site.
+      Bench.git(dir, 'init', '--initial-branch=empty')
+      source = Bench.git(Bench::ROOT, 'rev-parse', '--show-toplevel').strip
+      Bench.git(dir, 'fetch', '--no-tags', '--depth=1', source, 'HEAD:refs/heads/harness')
+      Bench.git(dir, 'symbolic-ref', 'HEAD', 'refs/heads/harness')
+      commit = manifest.fetch('figure').fetch('commit')
+      expect { Bench.git(dir, 'cat-file', '-e', "#{commit}^{commit}") }.to raise_error(Bench::Error)
+
+      report = cli_report('--adapter', 'dummy', root: dir)
+      expect(report.dig('environment', 'harness_commit')).to eq(head)
+      expect(report.dig('environment', 'corpora', 'figure', 'commit')).to eq(commit)
+      expect(report.fetch('results').map { |row| row.dig('input', 'sha256') })
+        .to match_array(manifest.fetch('figure').fetch('files').values)
+    end
+  end
+end
+
+RSpec.describe 'bundled snapshot' do
+  include BenchFixtures
+
+  it 'rejects a snapshot whose recorded revision differs from the pin' do
+    entries = manifest
+    entries.fetch('figure')['commit'] = '0' * 40
+    expect(dummy).not_to receive(:convert)
+    expect { run_with(entries) }.to raise_error(Bench::Error, /expected commit .*got #{manifest['figure']['commit']}/)
+  end
+
+  it 'checks bundled bytes even when the revision matches' do
+    entries = manifest
+    files = entries.fetch('figure').fetch('files')
+    files[files.keys.first] = '0' * 64
+    expect(dummy).not_to receive(:convert)
+    expect { run_with(entries) }.to raise_error(Bench::Error, %r{figure/.*SHA-256})
   end
 end
 
@@ -41,10 +84,11 @@ RSpec.describe Bench::Corpus do
 
   let(:pins) do
     checkout = Bench.git(Bench::ROOT, 'rev-parse', '--show-toplevel').strip
-    files = manifest.fetch('figure').fetch('files').keys.to_h do |path|
-      [path, Digest::SHA256.file(File.join(checkout, path)).hexdigest]
+    prefix = Bench.git(Bench::ROOT, 'rev-parse', '--show-prefix').strip
+    files = %w[README.md corpora.yml].to_h do |path|
+      ["#{prefix}#{path}", Digest::SHA256.file(File.join(Bench::ROOT, path)).hexdigest]
     end
-    { 'repo' => 'eikogram/eikogram.github.io', 'checkout' => checkout, 'commit' => head, 'files' => files }
+    { 'repo' => 'local/harness', 'checkout' => checkout, 'commit' => head, 'files' => files }
   end
 
   it 'rejects a different HEAD even when all file hashes match' do
