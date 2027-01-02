@@ -256,9 +256,9 @@ export const PROJECTS: Project[] = [
     id: 'eikogram-pdf',
     name: 'eikogram-pdf',
     title: 'eikogram-pdf',
-    tagline: 'The Arlington-model-driven PDF library, and the eikogram-pdf-testsuite oracle.',
+    tagline: 'A Ruby model for reading and writing Portable Document Format (PDF) files.',
     description:
-      'Pure-Ruby PDF library: a byte-level reader, a typed domain model sourced from the Arlington PDF Model tables of ISO 32000-2, and a serializer. It is the reference implementation that pdf-rs ports and the oracle that gates the eikogram-pdf-testsuite manifest.',
+      'To inspect a drawing without rendering it, eikogram-pdf (formerly pdfrb) reads the file into a typed model based on the Arlington PDF Model tables for ISO 32000-2. The pure Ruby library also serializes the model back to PDF. It serves as the reference for pdf-rs and supplies the expected results for eikogram-pdf-testsuite.',
     role: 'format-model',
     syntaxes: ['PDF'],
     packaging: 'pure',
