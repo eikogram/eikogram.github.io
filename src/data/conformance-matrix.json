@@ -53,7 +53,7 @@
       "lens": true,
       "engine": "both",
       "status": "shipped",
-      "summary": "One profile, WebCGM 2.1 (29 diagnostic codes), shared by the Ruby lens and the Rust hub lens.",
+      "summary": "One profile, WebCGM 2.1 (32 diagnostic codes), shared by the Ruby lens and the Rust hub lens.",
       "notes": [
         "The Ruby lens exposes profile webcgm-2.1; the Rust hub accepts webcgm21 and writes report profile id webcgm-2.1.",
         "No profile fixture corpus is shipped."
@@ -773,8 +773,8 @@
       "engine": "both",
       "status": "shipped",
       "scope": "WebCGM 2.1 profile (W3C Recommendation 17 December 2008) over the typed CGM model: binary encoding, permitted element set, required delimiters and descriptors, single picture, metafile versions 1-4, metric scaling mode, 8-bit character coding announcer, ProfileId/ProfileEd/ColourClass, non-zero VDC extents and clip rectangles, permitted precision values, and font/character-set lists for graphical text.",
-      "rules": 29,
-      "registered": 29,
+      "rules": 32,
+      "registered": 32,
       "parity": "self-reported",
       "parity_detail": "Self-reported by script/conformance_metrics.rb in eikogram-cgm-ruby; no external validator comparison recorded.",
       "evidence": [
@@ -804,7 +804,7 @@
         }
       ],
       "notes": [
-        "The Rust hub accepts the profile argument name webcgm21 and writes report profile id webcgm-2.1; it composes the folded eikogram-cgm lens over the same 29 WebCGM 2.1 diagnostic codes (requirement ids webcgm.<code>).",
+        "The Rust hub accepts the profile argument name webcgm21 and writes report profile id webcgm-2.1; it composes the folded eikogram-cgm lens over the same 32 WebCGM 2.1 diagnostic codes (requirement ids webcgm.<code>).",
         "Both binary CGM and ISO/IEC 8632-4 clear-text CGM are decoded by the lens.",
         "One profile only: no profile fixture corpus is shipped."
       ],

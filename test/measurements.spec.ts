@@ -601,8 +601,8 @@ describe('conformance status matrix', () => {
     );
     const cgm = conformanceMatrixRow('cgm', 'webcgm-2.1');
     expect(cgm?.aliases).toEqual(['webcgm21']);
-    expect(cgm?.rules).toBe(29);
-    expect(cgm?.notes.join(' ')).toContain('same 29 WebCGM 2.1 diagnostic codes');
+    expect(cgm?.rules).toBe(32);
+    expect(cgm?.notes.join(' ')).toContain('same 32 WebCGM 2.1 diagnostic codes');
     expect(conformanceMatrixRow('pdf', 'pdf_a/a4')?.notes.join(' ')).toContain(
       'PDFA4-001..008'
     );
