@@ -20,4 +20,4 @@ The `claricle` library is the hub surface: it carries the transformer layer itse
 
 ## Conversion discipline
 
-The program does not convert between byte streams; every conversion path passes through models in both directions. The compatibility of each transformer is a measured property rather than a claim, and the [engines page](/guide/engines/) describes the native cores that carry the same conversions in Rust as they reach release.
+The program does not convert between byte streams; every conversion path passes through models in both directions. The project measures the compatibility of each transformer. The [engines page](/guide/engines/) describes the native Rust cores that implement the format models and parsers.
