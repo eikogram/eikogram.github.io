@@ -188,11 +188,17 @@ describe('site sanity', () => {
     }
   });
 
-  it('PDF is provided by a released Ruby project', () => {
-    expect(
-      PROJECTS.some((p) => p.language === 'ruby' && p.status === 'released' && p.syntaxes.includes('PDF') && p.role === 'format-model'),
-      'PDF has no released Ruby format model'
-    ).toBe(true);
+  it('eikogram-pdf provides a released pure Ruby format model for PDF', () => {
+    const pdf = PROJECTS.find((p) => p.name === 'eikogram-pdf');
+    expect(pdf).toMatchObject({
+      role: 'format-model',
+      syntaxes: ['PDF'],
+      language: 'ruby',
+      packaging: 'pure',
+      status: 'released',
+      github: 'https://github.com/eikogram/eikogram-pdf-ruby',
+      rubygems: 'https://rubygems.org/gems/eikogram-pdf',
+    });
   });
 
   it('every project link is structurally valid', () => {
