@@ -1,0 +1,18 @@
+{
+  "schema": "eikogram-bench-trend/1",
+  "repo": "eikogram/eikogram-pdf-testsuite",
+  "project": "eikogram-pdf-testsuite",
+  "sample": true,
+  "cases": [
+    {
+      "id": "pdf-corpus-loading",
+      "label": "PDF corpus loading",
+      "budget": { "median_ms": 17.5, "peak_rss_bytes": 24117248 },
+      "points": [
+        { "date": "2026-12-14", "median_ms": 15.68, "peak_rss_bytes": 22020096 },
+        { "date": "2026-12-15", "median_ms": 12.74, "peak_rss_bytes": 18874368 },
+        { "date": "2026-12-16", "median_ms": 14, "peak_rss_bytes": 19922944 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": "eikogram-bench-trend/1",
+  "repo": "eikogram/eikogram-pdf-ruby",
+  "project": "eikogram-pdf",
+  "sample": true,
+  "cases": [
+    {
+      "id": "pdf-parsing",
+      "label": "PDF parsing",
+      "budget": { "median_ms": 10, "peak_rss_bytes": 44040192 },
+      "points": [
+        { "date": "2026-12-14", "median_ms": 8.96, "peak_rss_bytes": 41943040 },
+        { "date": "2026-12-15", "median_ms": 7.28, "peak_rss_bytes": 38797312 },
+        { "date": "2026-12-16", "median_ms": 8, "peak_rss_bytes": 39845888 }
+      ]
+    }
+  ]
+}

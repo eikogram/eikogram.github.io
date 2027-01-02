@@ -1,0 +1,18 @@
+{
+  "schema": "eikogram-bench-trend/1",
+  "repo": "eikogram/eikogram-emf-ruby",
+  "project": "eikogram-emf",
+  "sample": true,
+  "cases": [
+    {
+      "id": "emf-parsing",
+      "label": "EMF parsing",
+      "budget": { "median_ms": 5, "peak_rss_bytes": 35651584 },
+      "points": [
+        { "date": "2026-12-14", "median_ms": 4.48, "peak_rss_bytes": 33554432 },
+        { "date": "2026-12-15", "median_ms": 3.64, "peak_rss_bytes": 30408704 },
+        { "date": "2026-12-16", "median_ms": 4, "peak_rss_bytes": 31457280 }
+      ]
+    }
+  ]
+}

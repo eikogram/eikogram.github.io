@@ -4,6 +4,8 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PROJECTS, type Format } from '../src/data/projects';
+import { BENCHMARKS } from '../src/data/benchmarks';
+import { formatBytes, formatMs } from '../src/data/measurements';
 import receipts from '../src/data/receipts.json';
 import { FIGURE_PIPELINE_BASE, FIGURE_PIPELINE_RECEIPT as receipt } from '../src/data/figure-pipeline';
 
@@ -14,11 +16,43 @@ import { FIGURE_PIPELINE_BASE, FIGURE_PIPELINE_RECEIPT as receipt } from '../src
  * page lists everything, so we assert the register is complete there).
  */
 describe('site sanity', () => {
-  it('builds the About safety statement and document pipeline guide with every published file and receipt', () => {
+  it('builds the benchmark histories, About safety statement and document pipeline guide with every published file and receipt', () => {
     // Keep this build separate from the NewsML spec's dist directory.
     const outDir = mkdtempSync(join(tmpdir(), 'eikogram-guide-'));
     try {
       execFileSync('node', ['node_modules/astro/bin/astro.mjs', 'build', '--outDir', outDir], { stdio: 'pipe' });
+      const benchmarks = readFileSync(join(outDir, 'benchmarks/index.html'), 'utf8');
+      const home = readFileSync(join(outDir, 'index.html'), 'utf8');
+      for (const tag of ['header', 'footer']) {
+        const region = home.match(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?</${tag}>`))?.[0];
+        expect(region, tag).toContain('href="/benchmarks/"');
+      }
+      const articles = benchmarks.match(/<article\b[^>]*>[\s\S]*?<\/article>/g) ?? [];
+      for (const { project, cases, sample } of BENCHMARKS) {
+        expect(PROJECTS).toContain(project);
+        for (const { id, budget, points } of cases) {
+          const key = `${project.id}-${id}`;
+          const article = articles.find((entry) => entry.includes(`id="${key}"`));
+          expect(article, key).toBeDefined();
+          const summary = article!.split('<details')[0];
+          const latest = points[points.length - 1];
+          expect(summary.includes('Sample')).toBe(sample);
+          expect(summary).toContain(formatMs(latest.median_ms));
+          expect(summary).toContain(formatBytes(latest.peak_rss_bytes));
+          expect(summary).toContain(formatMs(budget.median_ms));
+          expect(summary).toContain(formatBytes(budget.peak_rss_bytes));
+          const exceeded = Number(latest.median_ms > budget.median_ms) +
+            Number(latest.peak_rss_bytes > budget.peak_rss_bytes);
+          expect(summary.match(/Over budget/g) ?? []).toHaveLength(exceeded);
+          const rows = article!.match(/<tr\b[^>]*>[\s\S]*?<\/tr>/g)?.slice(1);
+          expect(rows).toHaveLength(points.length);
+          points.forEach((point, index) => {
+            expect(rows![index]).toContain(point.date);
+            expect(rows![index]).toContain(formatMs(point.median_ms));
+            expect(rows![index]).toContain(formatBytes(point.peak_rss_bytes));
+          });
+        }
+      }
       const about = readFileSync(join(outDir, 'about/index.html'), 'utf8');
       const safety = about.match(/<section\b[^>]*>\s*<h2\b[^>]*>Parser safety<\/h2>[\s\S]*?<\/section>/)?.[0];
       expect(safety, 'About page parser safety section').toBeDefined();

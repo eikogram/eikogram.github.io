@@ -1,0 +1,158 @@
+---
+import BaseLayout from '../components/BaseLayout.astro';
+import { BENCHMARKS } from '../data/benchmarks';
+import { formatBytes, formatMs } from '../data/measurements';
+
+const metrics = [
+  { key: 'median_ms', label: 'Median time', format: formatMs },
+  { key: 'peak_rss_bytes', label: 'Peak memory', format: formatBytes },
+] as const;
+---
+
+<BaseLayout
+  title="Benchmarks — eikogram"
+  description="Nightly benchmarks compare median elapsed time and peak memory with the budgets for each operation."
+>
+  <div class="benchmarks">
+    <header class="prose">
+      <h1>Benchmarks</h1>
+      <p>
+        An operation can finish within its time budget and still use too much memory.
+        Each nightly run tracks the median elapsed time per operation and the
+        largest amount of physical memory the process held at once. Each percentage
+        shows the change since the preceding run.
+      </p>
+      <p>
+        Figures marked “Sample” illustrate how the two measures can change from
+        night to night. The <a href="/measurements/">published measurements</a>
+        give the recorded results for parsing and serializing Scalable Vector Graphics (SVG).
+      </p>
+    </header>
+
+    {BENCHMARKS.map(({ project, cases, sample }) => (
+      <section>
+        <h2><a href={project.github}>{project.name}</a></h2>
+        {cases.map(({ id, label, points, budget }) => {
+          const latest = points[points.length - 1];
+          const previous = points[points.length - 2];
+          return (
+            <article id={`${project.id}-${id}`}>
+              <div>
+                <h3>{label}</h3>
+                <p>{sample && 'Sample · '}<time datetime={latest.date}>{latest.date}</time></p>
+              </div>
+              {metrics.map(({ key, label, format }) => (
+                <div>
+                  <p>{label}</p>
+                  <strong>{format(latest[key])}</strong>
+                  {previous && (
+                    <span class="change">
+                      {((latest[key] - previous[key]) / previous[key]).toLocaleString('en', {
+                        style: 'percent', signDisplay: 'exceptZero', maximumFractionDigits: 1,
+                      })}
+                    </span>
+                  )}
+                  <p>Budget {format(budget[key])}</p>
+                  {latest[key] > budget[key] && <strong class="over">Over budget</strong>}
+                </div>
+              ))}
+              <details>
+                <summary>Nightly trend</summary>
+                <table>
+                  <caption class="sr-only">{project.name} · {label}</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Night</th>
+                      {metrics.map((metric) => <th scope="col">{metric.label}</th>)}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {points.map((point) => (
+                      <tr>
+                        <th scope="row"><time datetime={point.date}>{point.date}</time></th>
+                        {metrics.map(({ key, format }) => <td>{format(point[key])}</td>)}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </details>
+            </article>
+          );
+        })}
+      </section>
+    ))}
+  </div>
+</BaseLayout>
+
+<style>
+  .benchmarks {
+    max-width: 920px;
+    margin: 4rem auto;
+    padding: 0 1.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+  header {
+    max-width: 70ch;
+  }
+  h2 {
+    font-size: 1.1rem;
+    overflow-wrap: anywhere;
+  }
+  h2 a:hover, summary {
+    color: var(--color-ink-brand);
+  }
+  article {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 1rem;
+    padding: 1rem;
+    border-top: 1px solid var(--color-line);
+    background: var(--color-canvas-soft);
+  }
+  h3 {
+    font-size: 1rem;
+    margin: 0 0 0.4rem;
+  }
+  article p, summary {
+    font-size: 0.875rem;
+  }
+  article p {
+    color: var(--color-ink-muted);
+  }
+  .change {
+    margin-left: 0.5rem;
+    font-size: 0.875rem;
+  }
+  .over {
+    color: var(--color-ink-brand-deep);
+  }
+  details {
+    grid-column: 1 / -1;
+    overflow-x: auto;
+  }
+  summary {
+    cursor: pointer;
+  }
+  table {
+    width: 100%;
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+    text-align: right;
+  }
+  th, td {
+    padding: 0.4rem;
+    border-top: 1px solid var(--color-line);
+  }
+  th:first-child {
+    text-align: left;
+    white-space: nowrap;
+  }
+  @media (max-width: 640px) {
+    article {
+      grid-template-columns: 1fr 1fr;
+    }
+    article > div:first-child {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

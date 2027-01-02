@@ -1,0 +1,18 @@
+{
+  "schema": "eikogram-bench-trend/1",
+  "repo": "eikogram/eikogram-cgm-ruby",
+  "project": "eikogram-cgm",
+  "sample": true,
+  "cases": [
+    {
+      "id": "cgm-parsing",
+      "label": "CGM parsing",
+      "budget": { "median_ms": 3.75, "peak_rss_bytes": 29360128 },
+      "points": [
+        { "date": "2026-12-14", "median_ms": 3.36, "peak_rss_bytes": 27262976 },
+        { "date": "2026-12-15", "median_ms": 2.73, "peak_rss_bytes": 24117248 },
+        { "date": "2026-12-16", "median_ms": 3, "peak_rss_bytes": 25165824 }
+      ]
+    }
+  ]
+}
