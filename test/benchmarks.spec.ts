@@ -44,8 +44,16 @@ describe('nightly benchmarks', () => {
         checkMetrics(row.budget);
         expect(row.points.length).toBeGreaterThan(0);
         let previous = '';
+        const commits = new Set<string>();
         for (const point of row.points) {
-          expect(Object.keys(point).sort()).toEqual(['date', 'median_ms', 'peak_rss_bytes']);
+          const keys = ['date', 'median_ms', 'peak_rss_bytes'];
+          if (!trend.sample) {
+            keys.unshift('commit');
+            expect(point.commit).toMatch(/^[0-9a-f]{40}$/);
+            expect(commits.has(point.commit!)).toBe(false);
+            commits.add(point.commit!);
+          }
+          expect(Object.keys(point).sort()).toEqual(keys);
           expect(point.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
           expect(new Date(point.date).toISOString().slice(0, 10)).toBe(point.date);
           expect(point.date > previous, `${file} · ${row.id}`).toBe(true);

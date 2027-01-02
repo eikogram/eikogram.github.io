@@ -21,6 +21,8 @@ export interface BenchmarkSeries {
 
 export interface BenchmarkPoint extends BenchmarkMetrics {
   date: string;
+  /** Only illustrative sample points lack a source revision. */
+  commit?: string;
 }
 
 const files = import.meta.glob<BenchmarkTrend>('./benchmarks/*.json', {
