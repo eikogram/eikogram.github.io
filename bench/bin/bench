@@ -1,0 +1,27 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require 'json'
+require 'optparse'
+require_relative '../lib/bench'
+
+Dir[File.expand_path('../adapters/*.rb', __dir__)].sort.each { |file| require file }
+
+runs = 3
+names = []
+parser = OptionParser.new do |opts|
+  opts.banner = 'Usage: bin/bench [--adapter NAME]... [--runs N]'
+  opts.on('--adapter NAME', 'Select a converter (default: all)') { |name| names << name }
+  opts.on('--runs N', Integer, 'Runs per input (default: 3)') { |n| runs = n }
+end
+
+begin
+  parser.parse!
+  raise OptionParser::InvalidArgument, ARGV.join(' ') unless ARGV.empty?
+
+  report = Bench.run(names: names, runs: runs)
+  File.write('results.json', "#{JSON.pretty_generate(report)}\n")
+rescue OptionParser::ParseError, Bench::Error, Psych::Exception, SystemCallError => e
+  warn "bench: #{e.message}"
+  exit 1
+end
