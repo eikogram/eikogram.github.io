@@ -206,9 +206,9 @@ describe('format register and conversion matrix', () => {
       expect(row.from, `${row.from}->${row.to}`).toBe(row.to);
       expect(row.reason, `${row.from}->${row.to}`).toBe('same-format');
     }
-    expect(MATRIX_SOURCE.hubVersion).toBe('0.4.13');
-    expect(MATRIX_SOURCE.hubStatus).toContain('main after the 0.4.13 release');
-    expect(MATRIX_SOURCE.hubStatus).toContain('17-format, 289-pair ledger');
+    expect(MATRIX_SOURCE.hubVersion).toBe('0.4.17');
+    expect(MATRIX_SOURCE.hubStatus).toContain('claricle 0.4.17');
+    expect(MATRIX_SOURCE.hubStatus).toContain('22-format, 484-pair ledger');
     expect(MATRIX_SOURCE.commit).toMatch(/^[0-9a-f]{40}$/);
   });
 
@@ -438,14 +438,14 @@ describe('format register and conversion matrix', () => {
   it('states only the published package versions', () => {
     const expected: Record<string, string> = {
       'claricle-gem': '0.3.15',
-      'claricle-crate': '0.4.13',
-      'eikogram-crate': '0.1.8',
+      'claricle-crate': '0.4.17',
+      'eikogram-crate': '0.1.9',
       'eikogram-svg-gem': '0.14.12',
-      'eikogram-svg-crate': '0.2.4',
+      'eikogram-svg-crate': '0.2.7',
       'eikogram-ps-gem': '0.2.9',
       'eikogram-ps-crate': '0.1.7',
       'eikogram-pdf-gem': '0.8.19',
-      'eikogram-pdf-crate': '0.1.5',
+      'eikogram-pdf-crate': '0.1.9',
       'eikogram-cgm-gem': '0.1.4',
       'eikogram-emf-gem': '0.2.7',
       'eikogram-emf-crate': '0.1.2',
@@ -851,8 +851,8 @@ describe('built information architecture', () => {
     expect(text).toContain('462 wired conversions');
     expect(text).toContain('299 faithful, 136 lossy and 27 refused');
     expect(text).toContain('22 same-format pairs only');
-    expect(text).toContain('claricle 0.4.13');
-    expect(text).toContain('17-format, 289-pair ledger');
+    expect(text).toContain('claricle 0.4.17');
+    expect(text).toContain('22-format, 484-pair ledger');
     expect(text).toContain('0.3.15');
     expect(text).toContain('0.14.12');
     expect(text).toContain('0.1.1');
@@ -872,7 +872,7 @@ describe('built information architecture', () => {
     expect(text).toContain('462');
     expect(text).toContain('299 / 136 / 27');
     expect(text).toContain('22 (22 same-format)');
-    expect(text).toContain('17-format, 289-pair ledger');
+    expect(text).toContain('22-format, 484-pair ledger');
   });
 
   it('renders the conformance status matrix on the measurements page with every format, profile and the JSON endpoint', () => {
@@ -1124,9 +1124,9 @@ describe('built information architecture', () => {
     expect(rust).toContain('Format::Png');
     expect(rust).toContain('Heic');
     expect(rust).toContain('Wmf');
-    expect(rust).toContain('0.4.13');
-    expect(rust).toContain('0.1.8');
-    expect(rust).toContain('0.2.4');
+    expect(rust).toContain('0.4.17');
+    expect(rust).toContain('0.1.9');
+    expect(rust).toContain('0.2.7');
     expect(rust).toContain('0.4.12');
     expect(rust).toContain('ConvertOptions');
     expect(rust).toContain('C2PA');
@@ -1199,7 +1199,7 @@ describe('built information architecture', () => {
     expect(text).toContain('emf-rs');
     expect(text).toContain('eikogram-ps');
     expect(text).toContain('eikopixel-png');
-    for (const term of ['180/180', 'veraPDF 1.30.2', 'Ed25519', 'claricle.receipt', 'verify-receipt', 'claricle-rs main after the 0.4.13 release', '17-format, 289-pair ledger', 'claricle-ffi 0.1.1', 'eikogram tracing lane', 'Comparative benchmarks', 'C2PA']) {
+    for (const term of ['180/180', 'veraPDF 1.30.2', 'Ed25519', 'claricle.receipt', 'verify-receipt', 'claricle 0.4.17', '22-format, 484-pair ledger', 'claricle-ffi 0.1.1', 'eikogram tracing lane', 'Comparative benchmarks', 'C2PA']) {
       expect(text, `trust evidence ${term}`).toContain(term);
     }
     expect(html).toContain('href="/benchmarks/"');
@@ -1286,7 +1286,7 @@ describe('built information architecture', () => {
     expect(html).toContain('href="https://www.ribose.com/.well-known/security.txt"');
     expect(html).toContain('href="https://www.ribose.com/security"');
     expect(html).toContain('href="mailto:security.reports@ribose.com"');
-    expect(html).toContain('href="https://crates.io/api/v1/crates/claricle/0.4.13/dependencies"');
+    expect(html).toContain('href="https://crates.io/api/v1/crates/claricle/0.4.17/dependencies"');
   });
 
   it('renders the community page with trackers, architecture rulings, contribution rules, release train, roadmap process and the adoption snapshot', () => {

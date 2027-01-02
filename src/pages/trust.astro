@@ -97,9 +97,9 @@ const matrixStats = conformanceMatrixStats();
       </div>
       <p class="ia-note trust-note">
         The hub wires {pairCount} directed conversions across {HUB_FORMATS.length}
-        hub formats on claricle-rs main after the 0.4.13 release (Cargo.toml
-        0.4.13; the published claricle 0.4.13 crate carries the 17-format,
-        289-pair ledger) — {stats.orderedPairs} ordered pairs:
+        hub formats on claricle 0.4.17 (Cargo.toml
+        0.4.17; the published claricle 0.4.17 crate carries the 22-format,
+        484-pair ledger) — {stats.orderedPairs} ordered pairs:
         {pairCount} wired and {stats.unsupported} unsupported ({stats.sameFormat}
         same-format pairs only; WMF converts both ways through the
         eikogram-emf 0.1.2 WMF writer), with
@@ -315,7 +315,7 @@ const matrixStats = conformanceMatrixStats();
           <h3>Remaining work</h3>
           <p>
             The C2PA-compatible manifest lane is available as a Rust library
-            API on claricle-rs main after 0.4.13 (embed_c2pa/validate_c2pa for
+            API on claricle 0.4.17 (embed_c2pa/validate_c2pa for
             PNG, JPEG and PDF, binding a conversion receipt by SHA-256; unsigned
             claim signature, not yet exposed through MCP or wasm). SLSA build
             provenance for crate releases and SBOM publication remain to be

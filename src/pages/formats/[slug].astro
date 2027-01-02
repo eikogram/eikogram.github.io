@@ -224,8 +224,8 @@ const description = `${entry.summary} Detect, inspect, conform and convert ${ent
       {targets.length > 0 && entry.withoutNativeHub.length === 0 && (
         <p class="ia-note conversion-note">
           {slug === 'wmf'
-            ? `WMF converts both ways through the native hub lane: playback into the Drawing Model and the eikogram-emf 0.1.2 WMF writer (placeable WMF output). The published claricle-ffi 0.1.1 (rebuilt from claricle 0.4.12 in the eikogram-svg 0.14.12 platform gems) carries the 17-format wire table; the claricle-rs main hub after 0.4.13 wires all 22 formats, and the claricle ${gemVersion} Ruby handler inspects WMF and converts it through that lane.`
-            : `Conversions for ${entry.name} run through the native hub library: the published claricle-ffi 0.1.1 (eikogram-svg 0.14.12 platform gems) carries the 17-format claricle 0.4.12 wire table, and the claricle-rs main hub after 0.4.13 wires all 22 formats.`}
+            ? `WMF converts both ways through the native hub lane: playback into the Drawing Model and the eikogram-emf 0.1.2 WMF writer (placeable WMF output). The published claricle-ffi 0.1.1 (rebuilt from claricle 0.4.12 in the eikogram-svg 0.14.12 platform gems) carries the 17-format wire table; claricle 0.4.17 wires all 22 formats, and the claricle ${gemVersion} Ruby handler inspects WMF and converts it through that lane.`
+            : `Conversions for ${entry.name} run through the native hub library: the published claricle-ffi 0.1.1 (eikogram-svg 0.14.12 platform gems) carries the 17-format claricle 0.4.12 wire table, and claricle 0.4.17 wires all 22 formats.`}
         </p>
       )}
       {isRaster(slug) && (

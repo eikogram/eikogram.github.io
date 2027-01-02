@@ -49,15 +49,14 @@ const subnav = DEVELOPER_SUBNAV;
         The CLI ships in the claricle {quickstart.version} gem. With the native
         hub library loaded (claricle-ffi 0.1.1; eikogram-svg 0.14.12 ships the
         library rebuilt from claricle 0.4.12 through claricle-ffi 0.1.1, with
-        the 17-format wire table, eikogram-svg 0.2.4, eikogram-emf 0.1.2
+        the 17-format wire table, eikogram-svg 0.2.7, eikogram-emf 0.1.2
         and eikogram-ps 0.1.7) the 17-format, 256-pair matrix is
         available: WMF conversions, the eight raster codec formats
         (detected in Ruby by the claricle 0.3.15 handlers), raster → vector
         tracing and the Rust SVG, PNG, EMF, PDF, CGM and PostScript conform
-        lenses. The published Rust hub crate claricle 0.4.13 carries the same
-        17-format ledger; claricle-rs main after 0.4.13 wires 22 formats and
-        484 ordered pairs (462 wired, 22 same-format unsupported), the WMF
-        writer and ConvertOptions. Without the library the Ruby
+        lenses. The published Rust hub crate claricle 0.4.17 carries the 22-format,
+        484-pair ledger (462 wired, 22 same-format unsupported), the WMF writer
+        and ConvertOptions. Without the library the Ruby
         handlers cover SVG, EMF, EPS and PS conversions plus CGM → PDF and WMF
         inspect, and the Ruby detector still recognises the eight raster codec
         formats by their signatures.
