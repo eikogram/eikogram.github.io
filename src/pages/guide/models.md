@@ -8,7 +8,7 @@ The model libraries turn the bytes of a format into typed objects that a program
 
 ## eikogram-emf: the Windows Metafile family
 
-The `eikogram-emf` library is a clean-room Ruby parser that reads Microsoft metafile records into an object-oriented domain model and serializes the model back to binary. It covers WMF, EMF, and the EMF+ extension, and it carries an optional Rust native backend that accelerates parsing on the platforms where the backend is packaged.
+The `eikogram-emf` library is a clean-room Ruby parser that reads Microsoft metafile records into an object-oriented domain model and serializes the model back to binary. It covers WMF, EMF, and the EMF+ extension, and it carries an optional Rust native backend for parsing on the platforms where the backend is packaged.
 
 ## eikogram-postscript: PostScript and EPS
 

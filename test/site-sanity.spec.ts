@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PROJECTS, type Format } from '../src/data/projects';
@@ -89,6 +89,15 @@ describe('site sanity', () => {
       rmSync(outDir, { recursive: true, force: true });
     }
   }, 120_000);
+
+  it('the guide makes no throughput or speed comparison', () => {
+    const dir = 'src/pages/guide';
+    for (const page of readdirSync(dir)) {
+      const text = readFileSync(join(dir, page), 'utf8').replace(/\s+/g, ' ').toLowerCase();
+      expect(text, page).not.toContain('higher throughput');
+      expect(text, page).not.toContain('faster than');
+    }
+  });
 
   it('the featured grid is a subset of the register', () => {
     const featured = PROJECTS.filter((p) => p.featured);
